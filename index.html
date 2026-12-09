@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="HIROcook">
-    <meta name="theme-color" content="#0B162C">
+    <meta name="theme-color" content="#0B1528">
     <title>HIROcook | AI在庫・ボディメイク・特売最適化シェフアプリ</title>
 
     <!-- Tailwind CSS -->
@@ -31,8 +31,8 @@
                     colors: {
                         navy: {
                             950: '#060D1A',
-                            900: '#0B162C',
-                            800: '#13223F',
+                            900: '#0B1528',
+                            800: '#13223D',
                             700: '#1B2D50',
                             600: '#253D6A',
                         },
@@ -60,7 +60,7 @@
         }
 
         body {
-            background-color: #0B162C;
+            background-color: #0B1528;
             color: #FFFFFF;
             font-family: 'Noto Sans JP', 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
@@ -81,7 +81,7 @@
             -webkit-text-fill-color: transparent;
         }
         .lounge-card {
-            background: linear-gradient(160deg, #13223F 0%, #0B162C 100%);
+            background: linear-gradient(160deg, #13223D 0%, #0B1528 100%);
             border: 1px solid rgba(212, 175, 55, 0.28);
         }
         .gold-glow {
@@ -141,7 +141,7 @@
                     class="w-24 h-24 mx-auto rounded-3xl border-2 border-gold-400/70 shadow-2xl bg-navy-900 object-cover">
                 <div>
                     <h1 class="text-2xl font-black tracking-widest gold-text">HIROcook</h1>
-                    <p class="text-[11px] text-slate-400 tracking-widest mt-0.5">MEMBERS ONLY CHEF SUITE</p>
+                    <p class="text-[11px] text-slate-400 tracking-widest mt-0.5">MEMBERS ONLY ACCESS</p>
                 </div>
             </div>
 
@@ -249,7 +249,7 @@
         <!-- メインコンテンツ -->
         <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-28">
 
-            <!-- ==================== TAB 1: 提案・検索（ホーム） ==================== -->
+            <!-- ==================== TAB 1: レシピ提案（ホーム） ==================== -->
             <section id="tab-home" class="space-y-4">
 
                 <!-- 期限間近「レスキュー提案」アラートバナー -->
@@ -261,7 +261,7 @@
                         </div>
                     </div>
                     <button onclick="runRescueProposal()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-black text-xs active:scale-[0.98] transition flex items-center justify-center gap-1.5">
-                        <span>🚑</span><span>期限間近の食材を最優先で使い切る3択を提案！</span>
+                        <span>🚑</span><span>期限間近レスキュー提案（優先使い切り3択）</span>
                     </button>
                 </div>
 
@@ -284,10 +284,10 @@
                     <div class="space-y-1.5">
                         <label class="text-[11px] text-slate-300 font-bold">🏋️ ボディメイク目的</label>
                         <div class="grid grid-cols-4 gap-1.5" id="bodyModeBtns">
-                            <button onclick="setBodyMode('any')" id="body-any" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300">指定なし</button>
+                            <button onclick="setBodyMode('any')" id="body-any" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300">通常</button>
                             <button onclick="setBodyMode('cut')" id="body-cut" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300">🔥 減量飯</button>
                             <button onclick="setBodyMode('bulk')" id="body-bulk" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300">💪 増量飯</button>
-                            <button onclick="setBodyMode('maint')" id="body-maint" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300">⚖️ メンテ</button>
+                            <button onclick="setBodyMode('maint')" id="body-maint" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300">⚖️ メンテ飯</button>
                         </div>
                     </div>
 
@@ -411,7 +411,7 @@
                     </div>
                 </div>
 
-                <!-- 近隣店舗の特売最適化（3つの解決策） -->
+                <!-- 近隣店舗の特売最適化 -->
                 <div class="bg-navy-800/90 rounded-2xl p-3.5 border border-gold-400/35 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-bold text-white flex items-center gap-1.5">📍 近隣スーパー＆特売チラシ最適化</h3>
@@ -433,7 +433,7 @@
                         </button>
                     </div>
 
-                    <!-- 解決策3: チラシ撮影AIチェック -->
+                    <!-- チラシ撮影AIチェック -->
                     <div class="pt-2 border-t border-slate-700/60 space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold text-gold-200">📸 チラシ撮影・スクショAI特売チェック</span>
@@ -558,11 +558,11 @@
                 <div id="inventoryListHost" class="space-y-2"></div>
             </section>
 
-            <!-- ==================== TAB 4: 記録・アルバム（PFC & 日付付き写真） ==================== -->
+            <!-- ==================== TAB 4: 食事記録・アルバム ==================== -->
             <section id="tab-records" class="hidden space-y-4">
                 <div class="flex items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-lg font-black text-white">記録 &amp; 料理アルバム</h2>
+                        <h2 class="text-lg font-black text-white">食事記録 &amp; 料理アルバム</h2>
                         <p class="text-xs text-slate-400">1日のPFC達成率＆日付スタンプ付き写真保存</p>
                     </div>
                     <input type="date" id="recordDatePicker" onchange="renderRecordsTab()"
@@ -602,7 +602,7 @@
 
                 <!-- 料理写真＆食事記録を追加ボタン -->
                 <button onclick="openMealLogModal(null)" class="w-full py-3.5 rounded-2xl gold-gradient text-navy-950 font-black text-sm gold-glow active:scale-[0.98] transition flex items-center justify-center gap-2">
-                    <span>📷</span><span>作った料理を日付付き写真＆PFC記録する</span>
+                    <span>📷</span><span>作った料理を日付付き撮影＆PFC記録する</span>
                 </button>
 
                 <!-- 5シーン別の記録一覧 -->
@@ -637,7 +637,7 @@
                         <div class="flex justify-between"><span class="text-slate-400">端末ID</span><span id="settingsDeviceId" class="font-mono text-slate-300">-</span></div>
                     </div>
                     <button onclick="openAdminAuthModal()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs gold-glow active:scale-[0.98] transition flex items-center justify-center gap-1.5">
-                        <span>🔐</span><span>オーナー管理パネル（PIN認証・AIキー共有）</span>
+                        <span>🔐</span><span>オーナー管理パネル（PIN: 8472・AIキー共有）</span>
                         <span id="settingsAdminPendingPill" class="hidden bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0件待ち</span>
                     </button>
                 </div>
@@ -726,7 +726,7 @@
         </nav>
     </div>
 
-    <!-- ==================== オーナー管理パネル（PIN認証 + ユーザー管理 + Gemini共有キー） ==================== -->
+    <!-- ==================== オーナー管理パネル（PIN認証 + ユーザー管理 + Gemini共有キー + 自動モデル診断） ==================== -->
     <div id="adminModal" class="hidden fixed inset-0 z-[60] bg-navy-950/95 backdrop-blur-md flex flex-col">
         <div class="sticky top-0 z-10 bg-navy-900 border-b border-gold-400/30 px-4 py-3 flex items-center justify-between" style="padding-top: calc(0.75rem + var(--safe-top));">
             <h2 class="text-sm font-black gold-text">🔐 HIROcook オーナー管理パネル</h2>
@@ -760,20 +760,32 @@
             </div>
 
             <!-- Gemini APIキー共有設定 -->
-            <div class="bg-navy-800 rounded-2xl p-4 border border-gold-400/35 space-y-2.5">
+            <div class="bg-navy-800 rounded-2xl p-4 border border-gold-400/35 space-y-3">
                 <div class="flex items-center justify-between">
                     <p class="text-xs font-bold text-gold-200">✨ Gemini APIキー共有設定（AIカメラ用）</p>
                     <span id="adminApiKeyStatus" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-slate-400">未設定</span>
                 </div>
                 <p class="text-[11px] text-slate-300 leading-relaxed">
-                    Google AI Studio（無料）で取得したAPIキーをここに保存すると、<code class="text-gold-200">hirocook_config</code> 経由で承認メンバー全員が設定不要でレシート・冷蔵庫・チラシAI認識を使えます。
+                    Google AI Studio（無料枠）で発行したキーを保存すると、<code class="text-gold-200">hirocook_config</code> 経由で承認メンバー全員が設定不要でAIカメラ認識を使えます。
                 </p>
-                <input type="password" id="adminGeminiKeyInput" placeholder="AIzaSy...（Gemini APIキー）"
-                    class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
+
+                <!-- 入力欄＋表示/隠すトグル -->
+                <div class="flex items-center gap-1.5">
+                    <input type="password" id="adminGeminiKeyInput" placeholder="AIzaSy...（Gemini APIキー）"
+                        class="flex-1 bg-navy-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
+                    <button type="button" onclick="toggleGeminiKeyVisibility()" id="toggleKeyVisBtn"
+                        class="shrink-0 px-3 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-xs font-bold text-gold-200 active:scale-95 transition">
+                        👁 表示
+                    </button>
+                </div>
+
+                <!-- 接続テスト結果バナー（詳細診断表示） -->
+                <div id="adminApiTestBanner" class="hidden rounded-xl p-3 text-xs space-y-1"></div>
+
                 <div class="grid grid-cols-3 gap-1.5">
-                    <button onclick="saveSharedGeminiKey()" class="py-2 rounded-xl gold-gradient text-navy-950 font-black text-xs active:scale-95 transition">Firebase保存</button>
-                    <button onclick="testSharedGeminiKey()" class="py-2 rounded-xl bg-navy-700 text-gold-200 border border-gold-400/40 font-bold text-xs active:scale-95 transition">接続テスト</button>
-                    <button onclick="clearSharedGeminiKey()" class="py-2 rounded-xl bg-navy-900 text-slate-400 border border-slate-700 text-xs">削除</button>
+                    <button onclick="saveSharedGeminiKey()" class="py-2.5 rounded-xl gold-gradient text-navy-950 font-black text-xs active:scale-95 transition">Firebase保存</button>
+                    <button onclick="testSharedGeminiKey()" id="adminTestKeyBtn" class="py-2.5 rounded-xl bg-navy-700 text-gold-200 border border-gold-400/40 font-bold text-xs active:scale-95 transition">接続テスト</button>
+                    <button onclick="clearSharedGeminiKey()" class="py-2.5 rounded-xl bg-navy-900 text-slate-400 border border-slate-700 text-xs">削除</button>
                 </div>
             </div>
 
@@ -839,10 +851,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1">食事シーン</label>
                     <select id="logDishScene" class="w-full bg-navy-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-gold-200">
-                        <option value="朝ごはん">🌅 朝ごはん</option>
-                        <option value="昼ごはん">☀️ 昼ごはん</option>
-                        <option value="軽食・間食">🍎 軽食・間食</option>
-                        <option value="晩ごはん">🌙 晩ごはん</option>
+                        <option value="朝食">🌅 朝食</option>
+                        <option value="昼食">☀️ 昼食</option>
+                        <option value="軽食">🍎 軽食</option>
+                        <option value="夕食">🌙 夕食</option>
                         <option value="夜食">🌃 夜食</option>
                     </select>
                 </div>
@@ -857,7 +869,7 @@
             <!-- 写真撮影＆プレビュー -->
             <div class="bg-navy-800 rounded-2xl p-3.5 border border-gold-400/35 space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-gold-200">📸 料理写真（自動で日付スタンプ合成）</span>
+                    <span class="text-xs font-bold text-gold-200">📸 料理写真（右下に日付スタンプ合成）</span>
                     <div class="flex gap-1.5">
                         <label class="cursor-pointer text-[11px] gold-gradient text-navy-950 font-black px-2.5 py-1.5 rounded-lg">
                             カメラ撮影
@@ -899,7 +911,7 @@
          * ===================================================================== */
         const SVG_FALLBACK_ICON = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-                <rect width="200" height="200" rx="40" fill="#0B162C"/>
+                <rect width="200" height="200" rx="40" fill="#0B1528"/>
                 <rect x="10" y="10" width="180" height="180" rx="32" fill="none" stroke="#D4AF37" stroke-width="5"/>
                 <rect x="18" y="18" width="164" height="164" rx="26" fill="none" stroke="#D4AF37" stroke-width="2" opacity="0.7"/>
                 <path d="M62 104 C44 104 38 82 54 70 C54 48 80 38 100 48 C120 38 146 48 146 70 C162 82 156 104 138 104 L135 128 L65 128 Z" fill="#FFFFFF" stroke="#D4AF37" stroke-width="5" stroke-linejoin="round"/>
@@ -930,11 +942,11 @@
         function showToast(msg) {
             const host = document.getElementById('toastHost');
             host.innerHTML = `<div class="toast-item bg-navy-950/95 border border-gold-400 text-gold-100 text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap max-w-[90vw] truncate">${escapeHtml(msg)}</div>`;
-            setTimeout(() => { host.innerHTML = ''; }, 2800);
+            setTimeout(() => { host.innerHTML = ''; }, 3000);
         }
 
         /* =====================================================================
-         * 1. Firebase 承認制 & オーナー管理 & Gemini APIキー共有
+         * 1. Firebase 承認制 & オーナー管理 & Gemini 動的モデル自動検出
          * ===================================================================== */
         const firebaseConfig = {
             apiKey: "AIzaSyA3Ob6kpF9WiDUVvOCw7T8O0wCanUZZjiE",
@@ -956,7 +968,13 @@
         let adminAuthenticated = false;
         let adminFilter = 'pending';
         let isEditingPending = false;
-        let sharedGeminiApiKey = localStorage.getItem('hirocook_shared_gemini_key') || '';
+
+        function sanitizeApiKey(raw) {
+            return String(raw || '').trim().replace(/[\s\r\n"']/g, '');
+        }
+
+        let sharedGeminiApiKey = sanitizeApiKey(localStorage.getItem('hirocook_shared_gemini_key') || '');
+        let activeGeminiModel = localStorage.getItem('hirocook_active_gemini_model') || '';
 
         function getOrCreateDeviceId() {
             let id = localStorage.getItem('hirocook_device_id');
@@ -995,10 +1013,19 @@
                 fbDb.ref(`${DB_CONFIG_PATH}/geminiApiKey`).on('value', (snap) => {
                     const key = snap.val();
                     if (key && typeof key === 'string') {
-                        sharedGeminiApiKey = key.trim();
+                        sharedGeminiApiKey = sanitizeApiKey(key);
                         localStorage.setItem('hirocook_shared_gemini_key', sharedGeminiApiKey);
                     }
                     updateAiStatusTags();
+                });
+
+                // 共有動作モデル名もリアルタイム取得
+                fbDb.ref(`${DB_CONFIG_PATH}/geminiModel`).on('value', (snap) => {
+                    const mod = snap.val();
+                    if (mod && typeof mod === 'string') {
+                        activeGeminiModel = mod.trim();
+                        localStorage.setItem('hirocook_active_gemini_model', activeGeminiModel);
+                    }
                 });
 
                 // 自端末の承認ステータス監視
@@ -1229,44 +1256,187 @@
             showToast('削除しました');
         }
 
+        /* 表示/隠す トグル */
+        function toggleGeminiKeyVisibility() {
+            const inp = document.getElementById('adminGeminiKeyInput');
+            const btn = document.getElementById('toggleKeyVisBtn');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                btn.textContent = '🙈 隠す';
+            } else {
+                inp.type = 'password';
+                btn.textContent = '👁 表示';
+            }
+        }
+
+        function formatGeminiHttpError(status, rawMsg) {
+            const detail = rawMsg ? String(rawMsg).slice(0, 140) : '';
+            if (status === 400) return { title: '400: APIキーが無効または形式エラーです', detail };
+            if (status === 403) return { title: '403: Google AI Studio側でAPI権限が無効または制限されています', detail };
+            if (status === 404) return { title: '404: 利用可能なGeminiモデルが見つかりません', detail };
+            if (status === 429) return { title: '429: 無料枠の回数制限です。1分ほど待ってください', detail };
+            return { title: `${status || '通信'}: 接続エラーが発生しました`, detail };
+        }
+
+        /* 動的モデル検出 + 軽量疎通テスト（フォールバック付き） */
+        async function discoverAndVerifyGeminiModel(apiKey) {
+            const preferredOrder = [
+                'gemini-2.5-flash',
+                'gemini-2.0-flash',
+                'gemini-2.0-flash-lite',
+                'gemini-1.5-flash'
+            ];
+
+            // 1. GET /v1beta/models で利用可能モデル一覧を取得
+            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+            if (!listRes.ok) {
+                let errText = '';
+                try { const j = await listRes.json(); errText = j?.error?.message || ''; } catch (e) {}
+                throw { status: listRes.status, message: errText };
+            }
+            const listData = await listRes.json();
+            const models = (listData.models || []).filter(m =>
+                Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent')
+            );
+
+            if (models.length === 0) {
+                throw { status: 404, message: 'No generateContent models returned for this API key' };
+            }
+
+            const shortNames = models.map(m => m.name.replace(/^models\//, ''));
+            const candidates = [];
+
+            // 優先候補を順に積む
+            preferredOrder.forEach(p => {
+                const exact = shortNames.find(n => n === p);
+                if (exact && !candidates.includes(exact)) candidates.push(exact);
+            });
+            // その他の flash モデルを積む
+            shortNames.forEach(n => {
+                if (n.toLowerCase().includes('flash') && !candidates.includes(n)) candidates.push(n);
+            });
+            // 最後にその他モデルをフォールバックに追加
+            shortNames.forEach(n => {
+                if (!candidates.includes(n)) candidates.push(n);
+            });
+
+            // 2. 候補モデルで順番に軽量 generateContent を実行して確実に動くモデルを確定
+            let lastErr = { status: 404, message: 'No responsive model' };
+            for (const modelName of candidates.slice(0, 6)) {
+                try {
+                    const testRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: 'OK' }] }] })
+                    });
+                    if (testRes.ok) {
+                        return modelName;
+                    }
+                    let errMsg = '';
+                    try { const j = await testRes.json(); errMsg = j?.error?.message || ''; } catch (e) {}
+                    lastErr = { status: testRes.status, message: errMsg };
+                    // 400 / 403 はキー自体が拒否されているため即終了
+                    if (testRes.status === 400 || testRes.status === 403) break;
+                } catch (netErr) {
+                    lastErr = { status: 0, message: netErr?.message || 'Network error' };
+                }
+            }
+            throw lastErr;
+        }
+
         async function saveSharedGeminiKey() {
-            const val = document.getElementById('adminGeminiKeyInput').value.trim();
+            const inp = document.getElementById('adminGeminiKeyInput');
+            const val = sanitizeApiKey(inp.value);
             if (!val) { showToast('APIキーを入力してください'); return; }
+            inp.value = val;
             sharedGeminiApiKey = val;
             localStorage.setItem('hirocook_shared_gemini_key', val);
             if (fbDb) await fbDb.ref(`${DB_CONFIG_PATH}/geminiApiKey`).set(val);
             updateAiStatusTags();
             showToast('Gemini APIキーをFirebaseへ共有保存しました ✨');
         }
+
         async function clearSharedGeminiKey() {
             sharedGeminiApiKey = '';
+            activeGeminiModel = '';
             localStorage.removeItem('hirocook_shared_gemini_key');
+            localStorage.removeItem('hirocook_active_gemini_model');
             document.getElementById('adminGeminiKeyInput').value = '';
-            if (fbDb) await fbDb.ref(`${DB_CONFIG_PATH}/geminiApiKey`).remove();
+            document.getElementById('adminApiTestBanner').classList.add('hidden');
+            if (fbDb) {
+                await fbDb.ref(`${DB_CONFIG_PATH}/geminiApiKey`).remove();
+                await fbDb.ref(`${DB_CONFIG_PATH}/geminiModel`).remove();
+            }
             updateAiStatusTags();
             showToast('APIキーを削除しました');
         }
+
         async function testSharedGeminiKey() {
-            const val = document.getElementById('adminGeminiKeyInput').value.trim() || sharedGeminiApiKey;
-            if (!val) { showToast('先にAPIキーを入力してください'); return; }
-            showToast('Gemini APIへ接続テスト中...');
+            const inp = document.getElementById('adminGeminiKeyInput');
+            const typedClean = sanitizeApiKey(inp.value);
+            if (typedClean) inp.value = typedClean;
+
+            // 入力欄が空でなければ優先し、空なら保存済みキーにフォールバック
+            const targetKey = typedClean || sharedGeminiApiKey || sanitizeApiKey(localStorage.getItem('hirocook_shared_gemini_key'));
+            const banner = document.getElementById('adminApiTestBanner');
+            const btn = document.getElementById('adminTestKeyBtn');
+
+            if (!targetKey) {
+                banner.className = 'rounded-xl p-3 text-xs space-y-1 bg-amber-950/70 border border-amber-500/50 text-amber-200';
+                banner.innerHTML = `<p class="font-bold">⚠️ APIキーが入力されていません</p><p class="text-[11px] opacity-90">Google AI Studioで発行した「AIza...」のキーを貼り付けてください。</p>`;
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'テスト中...';
+            banner.className = 'rounded-xl p-3 text-xs space-y-1 bg-navy-900 border border-gold-400/40 text-gold-200';
+            banner.innerHTML = `<p class="font-bold">🔄 利用可能なGeminiモデルを自動検出してテスト中...</p>`;
+
             try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(val)}`, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: 'OK' }] }] })
-                });
-                if (!res.ok) throw new Error();
-                showToast('接続成功！AIカメラ機能が使えます ✨');
-            } catch (e) {
-                showToast('接続に失敗しました。APIキーをご確認ください');
+                const workingModel = await discoverAndVerifyGeminiModel(targetKey);
+
+                // 動作したキーとモデルを自動保存（Firebase + localStorage）
+                sharedGeminiApiKey = targetKey;
+                activeGeminiModel = workingModel;
+                inp.value = targetKey;
+                localStorage.setItem('hirocook_shared_gemini_key', targetKey);
+                localStorage.setItem('hirocook_active_gemini_model', workingModel);
+
+                if (fbDb) {
+                    await fbDb.ref(DB_CONFIG_PATH).update({
+                        geminiApiKey: targetKey,
+                        geminiModel: workingModel,
+                        updatedAt: Date.now()
+                    });
+                }
+                updateAiStatusTags();
+
+                banner.className = 'rounded-xl p-3 text-xs space-y-1 bg-emerald-950/75 border border-emerald-400/60 text-emerald-200';
+                banner.innerHTML = `
+                    <p class="font-black text-emerald-300">✅ 接続成功！（使用モデル: ${escapeHtml(workingModel)}）</p>
+                    <p class="text-[11px] text-emerald-100/90">クリーンなキーと動作モデルをFirebaseへ自動保存しました。AIカメラ機能がすぐ使えます。</p>
+                `;
+                showToast('接続成功＆Firebaseへ自動保存しました！✨');
+            } catch (err) {
+                const diag = formatGeminiHttpError(err?.status, err?.message);
+                banner.className = 'rounded-xl p-3 text-xs space-y-1.5 bg-red-950/80 border border-red-400/60 text-red-200';
+                banner.innerHTML = `
+                    <p class="font-black text-red-300">❌ ${escapeHtml(diag.title)}</p>
+                    ${diag.detail ? `<p class="text-[10px] font-mono bg-black/40 p-2 rounded-lg text-red-200/90 break-all">${escapeHtml(diag.detail)}</p>` : ''}
+                `;
+                showToast('接続テストに失敗しました');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '接続テスト';
             }
         }
+
         function updateAiStatusTags() {
             const has = !!sharedGeminiApiKey;
             const t1 = document.getElementById('invAiStatusTag');
             const t2 = document.getElementById('adminApiKeyStatus');
             if (t1) {
-                t1.textContent = has ? 'AI準備OK ✓' : 'APIキー未設定';
+                t1.textContent = has ? (activeGeminiModel ? `AI準備OK (${activeGeminiModel})` : 'AI準備OK ✓') : 'APIキー未設定';
                 t1.className = has ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
             }
             if (t2) {
@@ -1389,43 +1559,41 @@
                 list.push({ id: `r_${seq++}`, ...r });
             }
 
-            // (A) 厳選ボディメイク＆人気定番レシピ (24品)
             const signatures = [
-                { name: '鶏むね肉のしっとりネギ塩レモン', genre: '和食', scenes: ['昼ごはん', '晩ごはん'], bodyMode: 'cut', time: 12, kcal: 310, p: 38, f: 7, c: 8, ingredients: ['鶏むね肉', '長ねぎ', 'ごま油', '鶏ガラスープの素'], steps: ['鶏むね肉をそぎ切りにし酒少々を揉み込む。', 'フライパンで両面を蓋をして各3分蒸し焼きにする。', '刻み長ねぎ・ごま油・鶏ガラスープの素・レモン汁を絡めて完成。'], tips: '弱火で蒸し焼きにすると驚くほどしっとり仕上がります。' },
-                { name: 'ささみとブロッコリーの無限塩昆布和え', genre: '和食', scenes: ['朝ごはん', '軽食・間食', '夜食'], bodyMode: 'cut', time: 8, kcal: 210, p: 32, f: 4, c: 9, ingredients: ['鶏ささみ', 'ブロッコリー', '塩昆布', 'ごま油'], steps: ['ささみとブロッコリーを耐熱皿に入れレンジで3分半加熱する。', 'ささみをほぐし、塩昆布とごま油少々で和える。'], tips: '減量中の鉄板高タンパク副菜・夜食にも最適です。' },
-                { name: 'オートミール鮭だし茶漬け', genre: '和食', scenes: ['朝ごはん', '夜食'], bodyMode: 'cut', time: 5, kcal: 290, p: 24, f: 7, c: 32, ingredients: ['オートミール', '鮭', '白だし', '大葉'], steps: ['オートミールに水と白だしを加えてレンジで1分半加熱。', 'ほぐした焼き鮭と千切り大葉を乗せて完成。'], tips: '朝5分で作れる低GI・高タンパク朝ごはん。' },
-                { name: '豚バラとキャベツの増量スタミナ丼', genre: '中華', scenes: ['昼ごはん', '晩ごはん'], bodyMode: 'bulk', time: 12, kcal: 780, p: 32, f: 30, c: 92, ingredients: ['ご飯', '豚バラ肉', 'キャベツ', '卵', '焼肉のたれ'], steps: ['豚バラとキャベツを強火で3分炒める。', '焼肉のたれを絡め、大盛りご飯と卵黄を乗せて完成。'], tips: 'トレ後のカーボ＆脂質補給に最強の一杯です。' },
-                { name: '鶏もも肉と卵の特製パワー親子丼', genre: '和食', scenes: ['昼ごはん', '晩ごはん'], bodyMode: 'bulk', time: 15, kcal: 710, p: 44, f: 20, c: 86, ingredients: ['ご飯', '鶏もも肉', '卵', '玉ねぎ', 'めんつゆ'], steps: ['めんつゆと水で玉ねぎと鶏もも肉を6分煮る。', '溶き卵を2回に分けて回し入れ、半熟でご飯に乗せる。'], tips: 'タンパク質40g超えの王道バルクアップ飯。' },
-                { name: '鮭とアボカドのわさび醤油ポキ丼', genre: '和洋折衷', scenes: ['昼ごはん', '晩ごはん'], bodyMode: 'maint', time: 8, kcal: 540, p: 28, f: 18, c: 64, ingredients: ['ご飯', '鮭', 'アボカド', '醤油', 'ごま油'], steps: ['鮭とアボカドを角切りにし、醤油・ごま油・わさびで和える。', '温かいご飯に乗せて完成。'], tips: '良質な脂質（オメガ3＆オレイン酸）が摂れるメンテナンス飯。' },
-                { name: '豆腐とツナのふわとろレンジ茶碗蒸し', genre: '和食', scenes: ['朝ごはん', '軽食・間食', '夜食'], bodyMode: 'cut', time: 6, kcal: 195, p: 21, f: 6, c: 7, ingredients: ['豆腐', 'ツナ缶', '卵', '白だし'], steps: ['ボウルに卵・白だし・水100mlを混ぜ、豆腐とツナを入れる。', 'ふんわりラップしレンジ500Wで3分加熱。'], tips: '夜食でも罪悪感ゼロの高タンパクメニュー。' },
-                { name: '明太バター醤油パスタ', genre: '和洋折衷', scenes: ['昼ごはん', '晩ごはん'], bodyMode: 'bulk', time: 12, kcal: 620, p: 22, f: 19, c: 84, ingredients: ['パスタ', '明太子', '大葉', 'バター', '醤油'], steps: ['パスタを茹でる。', 'ボウルに明太子・バター・醤油・茹で汁を混ぜ、熱いパスタを絡める。', '大葉を散らして完成。'], tips: '火にかけず余熱で絡めるのがプロ仕上げのコツ。' },
-                { name: 'さば缶とトマトの旨辛チーズ焼き', genre: 'イタリアン', scenes: ['晩ごはん', '軽食・間食'], bodyMode: 'maint', time: 15, kcal: 440, p: 29, f: 24, c: 14, ingredients: ['さば缶', 'トマト', 'チーズ', 'オリーブオイル'], steps: ['耐熱皿にさば缶と一口大トマトを並べる。', 'チーズを乗せてトースターで8分こんがり焼く。'], tips: 'EPA・DHA豊富なさば缶を5分でイタリアンに。' },
-                { name: '納豆チーズオムレツ', genre: '和洋折衷', scenes: ['朝ごはん', '軽食・間食'], bodyMode: 'maint', time: 6, kcal: 330, p: 22, f: 20, c: 12, ingredients: ['卵', '納豆', 'チーズ', '醤油'], steps: ['卵2個を溶き、付属タレを混ぜた納豆とチーズを加える。', 'フライパンでふんわり焼き上げる。'], tips: '忙しい朝にタンパク質22gが即チャージできます。' }
+                { name: '鶏むね肉のしっとりネギ塩レモン', genre: '和食', scenes: ['昼食', '夕食'], bodyMode: 'cut', time: 12, kcal: 310, p: 38, f: 7, c: 8, ingredients: ['鶏むね肉', '長ねぎ', 'ごま油', '鶏ガラスープの素'], steps: ['鶏むね肉をそぎ切りにし酒少々を揉み込む。', 'フライパンで両面を蓋をして各3分蒸し焼きにする。', '刻み長ねぎ・ごま油・鶏ガラスープの素・レモン汁を絡めて完成。'], tips: '弱火で蒸し焼きにすると驚くほどしっとり仕上がります。' },
+                { name: 'ささみとブロッコリーの無限塩昆布和え', genre: '和食', scenes: ['朝食', '軽食', '夜食'], bodyMode: 'cut', time: 8, kcal: 210, p: 32, f: 4, c: 9, ingredients: ['鶏ささみ', 'ブロッコリー', '塩昆布', 'ごま油'], steps: ['ささみとブロッコリーを耐熱皿に入れレンジで3分半加熱する。', 'ささみをほぐし、塩昆布とごま油少々で和える。'], tips: '減量中の鉄板高タンパク副菜・夜食にも最適です。' },
+                { name: 'オートミール鮭だし茶漬け', genre: '和食', scenes: ['朝食', '夜食'], bodyMode: 'cut', time: 5, kcal: 290, p: 24, f: 7, c: 32, ingredients: ['オートミール', '鮭', '白だし', '大葉'], steps: ['オートミールに水と白だしを加えてレンジで1分半加熱。', 'ほぐした焼き鮭と千切り大葉を乗せて完成。'], tips: '朝5分で作れる低GI・高タンパク朝食。' },
+                { name: '豚バラとキャベツの増量スタミナ丼', genre: '中華', scenes: ['昼食', '夕食'], bodyMode: 'bulk', time: 12, kcal: 780, p: 32, f: 30, c: 92, ingredients: ['ご飯', '豚バラ肉', 'キャベツ', '卵', '焼肉のたれ'], steps: ['豚バラとキャベツを強火で3分炒める。', '焼肉のたれを絡め、大盛りご飯と卵黄を乗せて完成。'], tips: 'トレ後のカーボ＆脂質補給に最強の一杯です。' },
+                { name: '鶏もも肉と卵の特製パワー親子丼', genre: '和食', scenes: ['昼食', '夕食'], bodyMode: 'bulk', time: 15, kcal: 710, p: 44, f: 20, c: 86, ingredients: ['ご飯', '鶏もも肉', '卵', '玉ねぎ', 'めんつゆ'], steps: ['めんつゆと水で玉ねぎと鶏もも肉を6分煮る。', '溶き卵を2回に分けて回し入れ、半熟でご飯に乗せる。'], tips: 'タンパク質40g超えの王道バルクアップ飯。' },
+                { name: '鮭とアボカドのわさび醤油ポキ丼', genre: '和洋折衷', scenes: ['昼食', '夕食'], bodyMode: 'maint', time: 8, kcal: 540, p: 28, f: 18, c: 64, ingredients: ['ご飯', '鮭', 'アボカド', '醤油', 'ごま油'], steps: ['鮭とアボカドを角切りにし、醤油・ごま油・わさびで和える。', '温かいご飯に乗せて完成。'], tips: '良質な脂質が摂れるメンテナンス飯。' },
+                { name: '豆腐とツナのふわとろレンジ茶碗蒸し', genre: '和食', scenes: ['朝食', '軽食', '夜食'], bodyMode: 'cut', time: 6, kcal: 195, p: 21, f: 6, c: 7, ingredients: ['豆腐', 'ツナ缶', '卵', '白だし'], steps: ['ボウルに卵・白だし・水100mlを混ぜ、豆腐とツナを入れる。', 'ふんわりラップしレンジ500Wで3分加熱。'], tips: '夜食でも罪悪感ゼロの高タンパクメニュー。' },
+                { name: '明太バター醤油パスタ', genre: '和洋折衷', scenes: ['昼食', '夕食'], bodyMode: 'bulk', time: 12, kcal: 620, p: 22, f: 19, c: 84, ingredients: ['パスタ', '明太子', '大葉', 'バター', '醤油'], steps: ['パスタを茹でる。', 'ボウルに明太子・バター・醤油・茹で汁を混ぜ、熱いパスタを絡める。', '大葉を散らして完成。'], tips: '火にかけず余熱で絡めるのがプロ仕上げのコツ。' },
+                { name: 'さば缶とトマトの旨辛チーズ焼き', genre: 'イタリアン', scenes: ['夕食', '軽食'], bodyMode: 'maint', time: 15, kcal: 440, p: 29, f: 24, c: 14, ingredients: ['さば缶', 'トマト', 'チーズ', 'オリーブオイル'], steps: ['耐熱皿にさば缶と一口大トマトを並べる。', 'チーズを乗せてトースターで8分こんがり焼く。'], tips: 'EPA・DHA豊富なさば缶を5分でイタリアンに。' },
+                { name: '納豆チーズオムレツ', genre: '和洋折衷', scenes: ['朝食', '軽食'], bodyMode: 'maint', time: 6, kcal: 330, p: 22, f: 20, c: 12, ingredients: ['卵', '納豆', 'チーズ', '醤油'], steps: ['卵2個を溶き、付属タレを混ぜた納豆とチーズを加える。', 'フライパンでふんわり焼き上げる。'], tips: '忙しい朝にタンパク質22gが即チャージできます。' }
             ];
             signatures.forEach(add);
 
-            // (B) 肉×野菜 系統的マスタ (250品)
             const meats = [
-                { name: '鶏むね肉', p: 28, f: 4, c: 0, kcal: 155, mode: 'cut' },
-                { name: '鶏ささみ', p: 29, f: 2, c: 0, kcal: 135, mode: 'cut' },
-                { name: '鶏もも肉', p: 22, f: 14, c: 0, kcal: 240, mode: 'maint' },
-                { name: '豚バラ肉', p: 16, f: 28, c: 0, kcal: 330, mode: 'bulk' },
-                { name: '豚こま肉', p: 21, f: 12, c: 0, kcal: 215, mode: 'maint' },
-                { name: '豚ロース', p: 22, f: 14, c: 0, kcal: 240, mode: 'maint' },
-                { name: '牛こま肉', p: 20, f: 18, c: 0, kcal: 260, mode: 'bulk' },
-                { name: '合いびき肉', p: 19, f: 19, c: 0, kcal: 265, mode: 'bulk' },
-                { name: '鶏ひき肉', p: 23, f: 7, c: 0, kcal: 165, mode: 'cut' },
-                { name: 'サラダチキン', p: 26, f: 2, c: 1, kcal: 125, mode: 'cut' }
+                { name: '鶏むね肉', p: 28, f: 4, c: 0, kcal: 155 },
+                { name: '鶏ささみ', p: 29, f: 2, c: 0, kcal: 135 },
+                { name: '鶏もも肉', p: 22, f: 14, c: 0, kcal: 240 },
+                { name: '豚バラ肉', p: 16, f: 28, c: 0, kcal: 330 },
+                { name: '豚こま肉', p: 21, f: 12, c: 0, kcal: 215 },
+                { name: '豚ロース', p: 22, f: 14, c: 0, kcal: 240 },
+                { name: '牛こま肉', p: 20, f: 18, c: 0, kcal: 260 },
+                { name: '合いびき肉', p: 19, f: 19, c: 0, kcal: 265 },
+                { name: '鶏ひき肉', p: 23, f: 7, c: 0, kcal: 165 },
+                { name: 'サラダチキン', p: 26, f: 2, c: 1, kcal: 125 }
             ];
             const vegs = ['キャベツ', '玉ねぎ', 'もやし', 'ブロッコリー', 'ピーマン', 'なす', '長ねぎ', 'ほうれん草', '小松菜', 'しめじ', '白菜', '大根', 'ニラ'];
             const meatStyles = [
-                { suf: 'のガリバタ醤油炒め', genre: '和洋折衷', time: 10, seas: ['バター', '醤油', 'にんにく'], addK: 110, addF: 9, addC: 6, scenes: ['昼ごはん', '晩ごはん'], step: (m, v) => [`${m}と${v}を食べやすく切る。`, `バターとにんにくで${m}を3分焼き、${v}を加えて2分炒める。`, `醤油を鍋肌から回し入れて1分絡める。`] },
-                { suf: 'のさっぱりポン酢蒸し', genre: '和食', time: 10, seas: ['ポン酢', '料理酒'], addK: 45, addF: 1, addC: 7, scenes: ['昼ごはん', '晩ごはん', '夜食'], step: (m, v) => [`フライパンに${v}を敷き、上に${m}を乗せて酒を振る。`, `蓋をして中火で6分蒸し焼きにする。`, `ポン酢をかけてさっぱり仕上げる。`] },
-                { suf: 'の旨だれ生姜焼き', genre: '和食', time: 12, seas: ['醤油', 'みりん', 'しょうが'], addK: 85, addF: 3, addC: 12, scenes: ['昼ごはん', '晩ごはん'], step: (m, v) => [`${m}を3分焼き、${v}を加えて2分炒める。`, `醤油・みりん・しょうがを絡めて照りを出す。`] },
-                { suf: 'のコク旨オイスター炒め', genre: '中華', time: 10, seas: ['オイスターソース', 'ごま油'], addK: 95, addF: 6, addC: 9, scenes: ['昼ごはん', '晩ごはん'], step: (m, v) => [`ごま油で${m}と${v}を強火で4分炒める。`, `オイスターソースで手早く味を絡める。`] },
-                { suf: 'の味噌マヨチーズ焼き', genre: '和洋折衷', time: 15, seas: ['味噌', 'マヨネーズ', 'チーズ'], addK: 185, addF: 15, addC: 7, scenes: ['晩ごはん'], step: (m, v) => [`${m}と${v}を軽く炒めて耐熱皿へ入れる。`, `味噌マヨを塗りチーズを乗せてトースターで6分焼く。`] },
-                { suf: 'の柚子胡椒塩炒め', genre: '和食', time: 10, seas: ['柚子胡椒', '鶏ガラスープの素'], addK: 55, addF: 3, addC: 5, scenes: ['昼ごはん', '晩ごはん', '夜食'], step: (m, v) => [`${m}と${v}を中火で4分炒める。`, `鶏ガラスープの素と柚子胡椒で香り高く仕上げる。`] },
-                { suf: 'のトマトチーズ煮込み', genre: 'イタリアン', time: 18, seas: ['トマト缶', 'コンソメ', 'チーズ'], addK: 140, addF: 8, addC: 12, scenes: ['晩ごはん'], step: (m, v) => [`${m}と${v}を2分炒める。`, `トマト缶とコンソメで10分煮込みチーズを溶かす。`] }
+                { suf: 'のガリバタ醤油炒め', genre: '和洋折衷', time: 10, seas: ['バター', '醤油', 'にんにく'], addK: 110, addF: 9, addC: 6, scenes: ['昼食', '夕食'], step: (m, v) => [`${m}と${v}を食べやすく切る。`, `バターとにんにくで${m}を3分焼き、${v}を加えて2分炒める。`, `醤油を鍋肌から回し入れて1分絡める。`] },
+                { suf: 'のさっぱりポン酢蒸し', genre: '和食', time: 10, seas: ['ポン酢', '料理酒'], addK: 45, addF: 1, addC: 7, scenes: ['昼食', '夕食', '夜食'], step: (m, v) => [`フライパンに${v}を敷き、上に${m}を乗せて酒を振る。`, `蓋をして中火で6分蒸し焼きにする。`, `ポン酢をかけてさっぱり仕上げる。`] },
+                { suf: 'の旨だれ生姜焼き', genre: '和食', time: 12, seas: ['醤油', 'みりん', 'しょうが'], addK: 85, addF: 3, addC: 12, scenes: ['昼食', '夕食'], step: (m, v) => [`${m}を3分焼き、${v}を加えて2分炒める。`, `醤油・みりん・しょうがを絡めて照りを出す。`] },
+                { suf: 'のコク旨オイスター炒め', genre: '中華', time: 10, seas: ['オイスターソース', 'ごま油'], addK: 95, addF: 6, addC: 9, scenes: ['昼食', '夕食'], step: (m, v) => [`ごま油で${m}と${v}を強火で4分炒める。`, `オイスターソースで手早く味を絡める。`] },
+                { suf: 'の味噌マヨチーズ焼き', genre: '和洋折衷', time: 15, seas: ['味噌', 'マヨネーズ', 'チーズ'], addK: 185, addF: 15, addC: 7, scenes: ['夕食'], step: (m, v) => [`${m}と${v}を軽く炒めて耐熱皿へ入れる。`, `味噌マヨを塗りチーズを乗せてトースターで6分焼く。`] },
+                { suf: 'の柚子胡椒塩炒め', genre: '和食', time: 10, seas: ['柚子胡椒', '鶏ガラスープの素'], addK: 55, addF: 3, addC: 5, scenes: ['昼食', '夕食', '夜食'], step: (m, v) => [`${m}と${v}を中火で4分炒める。`, `鶏ガラスープの素と柚子胡椒で香り高く仕上げる。`] },
+                { suf: 'のトマトチーズ煮込み', genre: 'イタリアン', time: 18, seas: ['トマト缶', 'コンソメ', 'チーズ'], addK: 140, addF: 8, addC: 12, scenes: ['夕食'], step: (m, v) => [`${m}と${v}を2分炒める。`, `トマト缶とコンソメで10分煮込みチーズを溶かす。`] }
             ];
 
             meats.forEach((m, mi) => {
@@ -1447,7 +1615,6 @@
                 });
             });
 
-            // (C) 魚介×野菜 マスタ (110品)
             const fishes = [
                 { name: '鮭', p: 24, f: 9, kcal: 195 }, { name: 'さば', p: 22, f: 16, kcal: 240 },
                 { name: 'さば缶', p: 21, f: 15, kcal: 225 }, { name: 'ツナ缶', p: 18, f: 6, kcal: 135 },
@@ -1456,9 +1623,9 @@
             ];
             const fishVegs = ['玉ねぎ', 'ブロッコリー', 'しめじ', 'キャベツ', '大根', 'ほうれん草', 'トマト', '長ねぎ'];
             const fishStyles = [
-                { suf: 'のバター醤油ホイル焼き', genre: '和洋折衷', time: 15, seas: ['バター', '醤油', '料理酒'], addK: 95, addF: 8, scenes: ['昼ごはん', '晩ごはん'], step: (f, v) => [`ホイルに${v}と${f}とバターを包む。`, `フライパンで蓋をして10分蒸し焼きにし醤油を垂らす。`] },
-                { suf: 'の白だし和風アクアパッツァ', genre: 'イタリアン', time: 15, seas: ['オリーブオイル', '白だし', 'にんにく'], addK: 105, addF: 10, scenes: ['晩ごはん'], step: (f, v) => [`オリーブオイルとにんにくで${f}を焼く。`, `${v}・水・白だしを加え7分蒸し煮にする。`] },
-                { suf: 'のみぞれポン酢煮', genre: '和食', time: 14, seas: ['ポン酢', 'しょうが'], addK: 45, addF: 1, scenes: ['昼ごはん', '晩ごはん', '夜食'], step: (f, v) => [`${f}と${v}を軽く焼く。`, `ポン酢と水を加えて6分煮込む。`] }
+                { suf: 'のバター醤油ホイル焼き', genre: '和洋折衷', time: 15, seas: ['バター', '醤油', '料理酒'], addK: 95, addF: 8, scenes: ['昼食', '夕食'], step: (f, v) => [`ホイルに${v}と${f}とバターを包む。`, `フライパンで蓋をして10分蒸し焼きにし醤油を垂らす。`] },
+                { suf: 'の白だし和風アクアパッツァ', genre: 'イタリアン', time: 15, seas: ['オリーブオイル', '白だし', 'にんにく'], addK: 105, addF: 10, scenes: ['夕食'], step: (f, v) => [`オリーブオイルとにんにくで${f}を焼く。`, `${v}・水・白だしを加え7分蒸し煮にする。`] },
+                { suf: 'のみぞれポン酢煮', genre: '和食', time: 14, seas: ['ポン酢', 'しょうが'], addK: 45, addF: 1, scenes: ['昼食', '夕食', '夜食'], step: (f, v) => [`${f}と${v}を軽く焼く。`, `ポン酢と水を加えて6分煮込む。`] }
             ];
             fishes.forEach((f, fi) => {
                 fishVegs.forEach((v, vi) => {
@@ -1479,13 +1646,12 @@
                 });
             });
 
-            // (D) 麺・ご飯・丼 マスタ (110品)
             const carbs = [
-                { name: 'ご飯', kcal: 300, p: 5, f: 1, c: 68, scenes: ['朝ごはん', '昼ごはん', '晩ごはん'] },
-                { name: 'パスタ', kcal: 360, p: 12, f: 2, c: 72, scenes: ['昼ごはん', '晩ごはん'] },
-                { name: 'うどん', kcal: 260, p: 7, f: 1, c: 55, scenes: ['朝ごはん', '昼ごはん', '夜食'] },
-                { name: 'そば', kcal: 290, p: 12, f: 2, c: 58, scenes: ['昼ごはん', '夜食'] },
-                { name: 'オートミール', kcal: 150, p: 6, f: 3, c: 26, scenes: ['朝ごはん', '軽食・間食', '夜食'] }
+                { name: 'ご飯', kcal: 300, p: 5, f: 1, c: 68, scenes: ['朝食', '昼食', '夕食'] },
+                { name: 'パスタ', kcal: 360, p: 12, f: 2, c: 72, scenes: ['昼食', '夕食'] },
+                { name: 'うどん', kcal: 260, p: 7, f: 1, c: 55, scenes: ['朝食', '昼食', '夜食'] },
+                { name: 'そば', kcal: 290, p: 12, f: 2, c: 58, scenes: ['昼食', '夜食'] },
+                { name: 'オートミール', kcal: 150, p: 6, f: 3, c: 26, scenes: ['朝食', '軽食', '夜食'] }
             ];
             const carbTops = ['鶏むね肉', '豚バラ肉', 'ツナ缶', '鮭', 'えび', '卵', 'ベーコン', '明太子'];
             const carbStyles = [
@@ -1512,16 +1678,15 @@
                 });
             });
 
-            // (E) スープ・副菜・朝軽食・夜食 マスタ (100品+)
             const sideBases = ['豆腐', '厚揚げ', '卵', '納豆', 'ちくわ', 'きゅうり', 'トマト', 'アボカド', 'ブロッコリー', 'キャベツ', 'もやし', 'ほうれん草', '大根', 'しめじ'];
             const sideStyles = [
-                { suf: 'のやみつき塩昆布ナムル', genre: '和食', time: 5, seas: ['塩昆布', 'ごま油'], kcal: 120, p: 7, f: 6, c: 8, scenes: ['朝ごはん', '軽食・間食', '晩ごはん', '夜食'], mode: 'cut' },
-                { suf: 'のほっこり味噌汁', genre: '和食', time: 8, seas: ['味噌', '白だし'], kcal: 95, p: 6, f: 3, c: 9, scenes: ['朝ごはん', '晩ごはん', '夜食'], mode: 'cut' },
-                { suf: 'のコンソメ卵スープ', genre: '洋食', time: 8, seas: ['コンソメ', '卵'], kcal: 145, p: 10, f: 7, c: 8, scenes: ['朝ごはん', '軽食・間食', '夜食'], mode: 'cut' },
-                { suf: 'のカリカリチーズ焼き', genre: '和洋折衷', time: 8, seas: ['チーズ', '醤油'], kcal: 210, p: 13, f: 13, c: 7, scenes: ['軽食・間食', '晩ごはん'], mode: 'maint' },
-                { suf: 'の柚子胡椒ポン酢和え', genre: '和食', time: 5, seas: ['ポン酢', '柚子胡椒'], kcal: 85, p: 6, f: 2, c: 8, scenes: ['軽食・間食', '晩ごはん', '夜食'], mode: 'cut' },
-                { suf: 'の旨辛キムチ和え', genre: '韓国', time: 5, seas: ['キムチ', 'ごま油'], kcal: 130, p: 7, f: 6, c: 11, scenes: ['軽食・間食', '晩ごはん', '夜食'], mode: 'cut' },
-                { suf: 'の中華しょうがスープ', genre: '中華', time: 8, seas: ['鶏ガラスープの素', 'しょうが', 'ごま油'], kcal: 105, p: 5, f: 4, c: 9, scenes: ['朝ごはん', '夜食'], mode: 'cut' }
+                { suf: 'のやみつき塩昆布ナムル', genre: '和食', time: 5, seas: ['塩昆布', 'ごま油'], kcal: 120, p: 7, f: 6, c: 8, scenes: ['朝食', '軽食', '夕食', '夜食'], mode: 'cut' },
+                { suf: 'のほっこり味噌汁', genre: '和食', time: 8, seas: ['味噌', '白だし'], kcal: 95, p: 6, f: 3, c: 9, scenes: ['朝食', '夕食', '夜食'], mode: 'cut' },
+                { suf: 'のコンソメ卵スープ', genre: '洋食', time: 8, seas: ['コンソメ', '卵'], kcal: 145, p: 10, f: 7, c: 8, scenes: ['朝食', '軽食', '夜食'], mode: 'cut' },
+                { suf: 'のカリカリチーズ焼き', genre: '和洋折衷', time: 8, seas: ['チーズ', '醤油'], kcal: 210, p: 13, f: 13, c: 7, scenes: ['軽食', '夕食'], mode: 'maint' },
+                { suf: 'の柚子胡椒ポン酢和え', genre: '和食', time: 5, seas: ['ポン酢', '柚子胡椒'], kcal: 85, p: 6, f: 2, c: 8, scenes: ['軽食', '夕食', '夜食'], mode: 'cut' },
+                { suf: 'の旨辛キムチ和え', genre: '韓国', time: 5, seas: ['キムチ', 'ごま油'], kcal: 130, p: 7, f: 6, c: 11, scenes: ['軽食', '夕食', '夜食'], mode: 'cut' },
+                { suf: 'の中華しょうがスープ', genre: '中華', time: 8, seas: ['鶏ガラスープの素', 'しょうが', 'ごま油'], kcal: 105, p: 5, f: 4, c: 9, scenes: ['朝食', '夜食'], mode: 'cut' }
             ];
             sideBases.forEach(b => {
                 sideStyles.forEach(st => {
@@ -1590,7 +1755,6 @@
             viewingPhotoId: null
         };
 
-        /* IndexedDB for Meal Photos */
         let photoDb = null;
         function initPhotoDb() {
             return new Promise((resolve) => {
@@ -1678,9 +1842,9 @@
         }
 
         /* =====================================================================
-         * 6. タブ1：提案・検索（レスキュー・シーン・ボディメイク・在庫連携）
+         * 6. タブ1：レシピ提案（レスキュー・シーン・ボディメイク・在庫連携）
          * ===================================================================== */
-        const MEAL_SCENES = ['すべて', '朝ごはん', '昼ごはん', '軽食・間食', '晩ごはん', '夜食'];
+        const MEAL_SCENES = ['すべて', '朝食', '昼食', '軽食', '夕食', '夜食'];
 
         function renderMealSceneChips() {
             document.getElementById('mealSceneChips').innerHTML = MEAL_SCENES.map(s => `
@@ -1691,11 +1855,11 @@
 
         function autoSelectMealScene() {
             const h = new Date().getHours();
-            let s = '晩ごはん';
-            if (h >= 5 && h < 10) s = '朝ごはん';
-            else if (h >= 10 && h < 15) s = '昼ごはん';
-            else if (h >= 15 && h < 17) s = '軽食・間食';
-            else if (h >= 17 && h < 22) s = '晩ごはん';
+            let s = '夕食';
+            if (h >= 5 && h < 10) s = '朝食';
+            else if (h >= 10 && h < 15) s = '昼食';
+            else if (h >= 15 && h < 17) s = '軽食';
+            else if (h >= 17 && h < 22) s = '夕食';
             else s = '夜食';
             setMealScene(s);
             showToast(`現在時刻に合わせて「${s}」を選択しました`);
@@ -1857,7 +2021,7 @@
             }
 
             const modeLabel = { cut: '🔥減量', bulk: '💪増量', maint: '⚖️メンテ' };
-            document.getElementById('proposalCardsHost').innerHTML = state.current3.map((item, idx) => {
+            document.getElementById('proposalCardsHost').innerHTML = state.current3.map((item) => {
                 const r = item.recipe;
                 return `
                     <div onclick="openRecipeModal('${r.id}')" class="lounge-card rounded-2xl p-4 hover:border-gold-400 active:scale-[0.98] transition cursor-pointer space-y-2">
@@ -1932,7 +2096,7 @@
                 <div class="bg-navy-800 rounded-2xl p-4 border border-slate-700 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-bold text-gold-200">🥕 材料（在庫と自動照合）</h3>
-                        ${missing.length > 0 ? `<button onclick="addMissingFromActiveRecipe()" class="text-[11px] bg-amber-500/20 text-amber-200 border border-amber-500/40 px-2.5 py-1 rounded-lg font-bold">🛒 不足${missing.length}品を買い物へ</button>` : '<span class="text-[11px] text-emerald-300 font-bold">✓ すべて在庫あり</span>'}
+                        ${missing.length > 0 ? `<button onclick="addMissingFromActiveRecipe()" class="text-[11px] bg-amber-500/20 text-amber-200 border border-amber-500/40 px-2.5 py-1 rounded-lg font-bold">🛒 不足分を買い物リストへ追加</button>` : '<span class="text-[11px] text-emerald-300 font-bold">✓ すべて在庫あり</span>'}
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                         ${r.ingredients.map(ing => {
@@ -1959,7 +2123,7 @@
                 </div>
 
                 <button onclick="closeRecipeModal(); openMealLogModal(state.activeRecipe);" class="w-full py-3.5 rounded-2xl gold-gradient text-navy-950 font-black text-sm gold-glow active:scale-[0.98] transition">
-                    📷 作った！（写真＆カロリー・PFC記録へ）
+                    📷 作った記録をつける（日付付き写真＆PFC）
                 </button>
             `;
             const m = document.getElementById('recipeModal');
@@ -2011,7 +2175,7 @@
             document.getElementById('wantDishPreview').classList.remove('hidden');
 
             const invSet = new Set([...state.inventory.map(i => i.name), ...state.selectedIngs]);
-            document.getElementById('wantDishDiffList').innerHTML = r.ingredients.map((ing, i) => {
+            document.getElementById('wantDishDiffList').innerHTML = r.ingredients.map((ing) => {
                 const has = invSet.has(ing);
                 return `
                     <label class="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer ${has ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200' : 'bg-amber-500/15 border-amber-500/50 text-amber-100 font-bold'}">
@@ -2086,10 +2250,11 @@
                 const b64 = await resizeImageToBase64(file, 1000, 0.75);
                 const listNames = state.shopping.filter(s => !s.checked).map(s => s.name).join('、') || '特になし（全体のお買い得品）';
                 const prompt = `このスーパーのチラシ画像を解析してください。現在の買い物リストは「${listNames}」です。買い物リストにある食材や関連するお買い得品・特売価格を簡潔に箇条書きで教えてください。`;
-                const text = await callGeminiVision(prompt, b64);
+                const text = await callGeminiVision(prompt, b64, false);
                 box.textContent = text;
             } catch (e) {
-                box.textContent = 'チラシの解析に失敗しました。通信環境またはAPIキーをご確認ください。';
+                const diag = formatGeminiHttpError(e?.status, e?.message);
+                box.textContent = `❌ ${diag.title}\n${diag.detail || '通信環境またはAPIキーをご確認ください。'}`;
             }
         }
 
@@ -2240,7 +2405,7 @@
             }
             host.innerHTML = list.map(item => {
                 const left = calcDaysLeft(item);
-                let badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🟢 あと${left}日</span>`;
+                let badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🟢 余裕あり（あと${left}日）</span>`;
                 if (left <= 0) badge = `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-red-500/25 text-red-200 border border-red-400/60">🚨 ${left < 0 ? '期限切れ' : '本日まで'}</span>`;
                 else if (left <= 2) badge = `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/60">⚠️ あと${left}日</span>`;
 
@@ -2305,7 +2470,8 @@
                 document.getElementById('aiScanResultView').classList.remove('hidden');
             } catch (e) {
                 closeAiScanModal();
-                showToast('AI解析に失敗しました。明るい場所で撮り直してお試しください');
+                const diag = formatGeminiHttpError(e?.status, e?.message);
+                showToast(`AI解析失敗: ${diag.title}`);
             }
         }
 
@@ -2348,7 +2514,23 @@
         }
         function closeAiScanModal() { document.getElementById('aiScanModal').classList.add('hidden'); }
 
+        /* 動的モデル自動検出＆フォールバック付きの共通Vision呼び出し */
         async function callGeminiVision(prompt, base64Data, expectJson = false) {
+            const apiKey = sanitizeApiKey(sharedGeminiApiKey);
+            if (!apiKey) throw { status: 400, message: 'APIキー未設定' };
+
+            // まだ有効モデルが確定していない場合は自動検出
+            if (!activeGeminiModel) {
+                activeGeminiModel = await discoverAndVerifyGeminiModel(apiKey);
+                localStorage.setItem('hirocook_active_gemini_model', activeGeminiModel);
+                if (fbDb) fbDb.ref(`${DB_CONFIG_PATH}/geminiModel`).set(activeGeminiModel);
+            }
+
+            const modelsToTry = [activeGeminiModel];
+            ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'].forEach(m => {
+                if (!modelsToTry.includes(m)) modelsToTry.push(m);
+            });
+
             const body = {
                 contents: [{
                     parts: [
@@ -2358,12 +2540,30 @@
                 }]
             };
             if (expectJson) body.generationConfig = { responseMimeType: 'application/json' };
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(sharedGeminiApiKey)}`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-            return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+            let lastErr = { status: 500, message: 'Unknown error' };
+            for (const modelName of modelsToTry) {
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (modelName !== activeGeminiModel) {
+                            activeGeminiModel = modelName;
+                            localStorage.setItem('hirocook_active_gemini_model', modelName);
+                        }
+                        return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    }
+                    let errMsg = '';
+                    try { const j = await res.json(); errMsg = j?.error?.message || ''; } catch (e) {}
+                    lastErr = { status: res.status, message: errMsg };
+                    if (res.status === 400 || res.status === 403) break;
+                } catch (e) {
+                    lastErr = { status: 0, message: e?.message || 'Network error' };
+                }
+            }
+            throw lastErr;
         }
 
         function resizeImageToBase64(file, maxSide = 1000, quality = 0.78) {
@@ -2391,7 +2591,7 @@
         }
 
         /* =====================================================================
-         * 9. タブ4：記録・アルバム（1日PFCメーター & 日付スタンプ付き料理写真）
+         * 9. タブ4：食事記録・アルバム（1日PFCメーター & 右下日付スタンプ合成）
          * ===================================================================== */
         function openMealLogModal(recipeObj) {
             document.getElementById('mealLogModal').classList.remove('hidden');
@@ -2420,38 +2620,43 @@
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
-                    const maxSide = 800;
+                    const maxSide = 840;
                     let w = img.width, h = img.height;
                     if (w > maxSide || h > maxSide) {
                         if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
                         else { w = Math.round(w * maxSide / h); h = maxSide; }
                     }
-                    const bannerH = 74;
                     const cvs = document.createElement('canvas');
-                    cvs.width = w; cvs.height = h + bannerH;
+                    cvs.width = w; cvs.height = h;
                     const ctx = cvs.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
 
-                    // ネイビー×ゴールドのスタイリッシュな日付スタンプ帯を合成
-                    ctx.fillStyle = '#0B162C';
-                    ctx.fillRect(0, h, w, bannerH);
-                    ctx.fillStyle = '#D4AF37';
-                    ctx.fillRect(0, h, w, 3);
-
+                    // 右下にネイビー×ゴールドのスマートな日付＋料理名スタンプを合成
                     const dt = document.getElementById('logDishDate').value || todayStr();
-                    const now = new Date();
-                    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
                     const dish = document.getElementById('logDishName').value.trim() || 'HIROcook 手料理';
                     const scene = document.getElementById('logDishScene').value;
                     const kcal = document.getElementById('logDishKcal').value || '0';
 
+                    const badgeW = Math.min(w - 24, 340);
+                    const badgeH = 58;
+                    const bx = w - badgeW - 12;
+                    const by = h - badgeH - 12;
+
+                    ctx.fillStyle = 'rgba(11, 21, 40, 0.88)';
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, badgeW, badgeH, 12);
+                    ctx.fill();
+                    ctx.strokeStyle = '#D4AF37';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
                     ctx.fillStyle = '#F3D06B';
-                    ctx.font = 'bold 16px "Noto Sans JP", sans-serif';
-                    ctx.fillText(`HIROcook  |  ${dt} ${timeStr}  [${scene}]`, 16, h + 28);
+                    ctx.font = 'bold 13px "Noto Sans JP", sans-serif';
+                    ctx.fillText(`HIROcook | ${dt} [${scene}]`, bx + 12, by + 22);
 
                     ctx.fillStyle = '#FFFFFF';
-                    ctx.font = 'bold 20px "Noto Sans JP", sans-serif';
-                    ctx.fillText(`${dish}  (${kcal} kcal)`, 16, h + 58);
+                    ctx.font = 'bold 16px "Noto Sans JP", sans-serif';
+                    ctx.fillText(`${dish} (${kcal}kcal)`, bx + 12, by + 45, badgeW - 24);
 
                     state.tempPhotoDataUrl = cvs.toDataURL('image/jpeg', 0.8);
                     const prev = document.getElementById('mealPhotoPreview');
@@ -2503,7 +2708,7 @@
             document.getElementById('dayCText').textContent = `${sum.c}/${g.c}g`;
             document.getElementById('dayCBar').style.width = `${Math.min(100, Math.round(sum.c / Math.max(1, g.c) * 100))}%`;
 
-            const scenes = ['朝ごはん', '昼ごはん', '軽食・間食', '晩ごはん', '夜食'];
+            const scenes = ['朝食', '昼食', '軽食', '夕食', '夜食'];
             document.getElementById('daySceneRecordsHost').innerHTML = scenes.map(sc => {
                 const items = dayLogs.filter(x => x.scene === sc);
                 if (items.length === 0) return '';
@@ -2523,13 +2728,12 @@
                 `;
             }).join('') || `<div class="bg-navy-800/50 rounded-xl p-4 text-center text-xs text-slate-400">この日の食事記録はまだありません</div>`;
 
-            // 料理写真アルバム
             const photoMap = await getAllPhotosFromIdb();
             const photoLogs = state.mealLogs.filter(m => m.hasPhoto && photoMap[m.id]);
             document.getElementById('albumCountLabel').textContent = `${photoLogs.length}枚`;
             const grid = document.getElementById('photoAlbumGrid');
             if (photoLogs.length === 0) {
-                grid.innerHTML = `<div class="col-span-2 bg-navy-800/50 rounded-xl p-6 text-center text-xs text-slate-400">まだ料理写真がありません。「作った料理を記録」から撮影すると日付スタンプ付きで自動保存されます！</div>`;
+                grid.innerHTML = `<div class="col-span-2 bg-navy-800/50 rounded-xl p-6 text-center text-xs text-slate-400">まだ料理写真がありません。「作った料理を日付付き撮影」から保存できます！</div>`;
             } else {
                 grid.innerHTML = photoLogs.map(m => `
                     <div onclick="openPhotoViewer('${m.id}')" class="rounded-xl overflow-hidden border border-gold-400/35 bg-navy-800 cursor-pointer active:scale-95 transition">
@@ -2576,7 +2780,7 @@
 
             const cats = [
                 { id: 'veg', label: '🥬 野菜' }, { id: 'meat', label: '🥩 肉類' },
-                { id: 'fish', label: '🐟 魚介' }, { id: 'dairy', label: '🥚 卵・乳' },
+                { id: 'fish', label: '🐟 魚介' }, { id: 'dairy', label: '🥚 日配・卵乳' },
                 { id: 'seasoning', label: '🧂 調味料' }, { id: 'other', label: '📦 その他' }
             ];
             const dows = ['日', '月', '火', '水', '木', '金', '土'];
@@ -2586,11 +2790,11 @@
                 return `
                     <div class="bg-navy-900/90 rounded-xl p-2.5 border border-slate-700/70 space-y-1.5">
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-gold-200 w-16 shrink-0">${c.label}</span>
+                            <span class="text-xs font-bold text-gold-200 w-20 shrink-0">${c.label}</span>
                             <input type="text" id="storeName-${c.id}" value="${escapeHtml(st.name)}" placeholder="店舗名（例：業務スーパー）"
                                 class="flex-1 bg-navy-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                         </div>
-                        <div class="flex items-center gap-1 pl-16">
+                        <div class="flex items-center gap-1 pl-20">
                             <span class="text-[10px] text-slate-400 mr-1">特売日:</span>
                             ${dows.map((d, di) => `
                                 <button type="button" onclick="toggleStoreDow('${c.id}', ${di})"
