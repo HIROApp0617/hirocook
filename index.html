@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <!-- GitHub Pages PWA 公開直結設定 -->
-    <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" sizes="512x512" href="./icon.png">
-    <link rel="icon" type="image/png" href="./icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="HIROcook">
@@ -19,6 +19,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDK v10 Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
     <script>
         tailwind.config = {
@@ -69,7 +73,6 @@
             user-select: text;
         }
 
-        /* ラグジュアリー・ゴールド質感 */
         .gold-gradient {
             background: linear-gradient(135deg, #f3d578 0%, #d4af37 52%, #aa8420 100%);
         }
@@ -86,11 +89,9 @@
             box-shadow: 0 10px 26px -6px rgba(212, 175, 55, 0.42);
         }
 
-        /* 横スクロールバー非表示 */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* チップインタラクション */
         .chip-btn {
             transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
         }
@@ -104,7 +105,6 @@
             box-shadow: 0 0 12px rgba(212, 175, 55, 0.24);
         }
 
-        /* モーダルスライド */
         .modal-sheet {
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
         }
@@ -119,7 +119,6 @@
             pointer-events: auto;
         }
 
-        /* ローディングスピナー */
         @keyframes spinSlow {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
@@ -128,7 +127,6 @@
             animation: spinSlow 1.4s linear infinite;
         }
 
-        /* トーストアニメーション */
         @keyframes toastUp {
             from { opacity: 0; transform: translate(-50%, 14px); }
             to { opacity: 1; transform: translate(-50%, 0); }
@@ -140,358 +138,486 @@
 </head>
 <body class="min-h-screen flex flex-col bg-navy-900 text-white">
 
-    <!-- ==================== ヘッダー ==================== -->
-    <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md border-b border-gold-400/25 px-4 py-3" style="padding-top: calc(0.75rem + var(--safe-top));">
-        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-                <img id="headerLogo" alt="HIROcook" class="w-10 h-10 rounded-xl border border-gold-400/50 shadow-md bg-navy-800 object-cover">
+    <!-- ==================== 承認ロック画面（全画面ゲート） ==================== -->
+    <div id="approvalLockScreen" class="fixed inset-0 z-50 bg-navy-950 flex flex-col items-center justify-between px-5 py-8 overflow-y-auto"
+        style="padding-top: calc(2rem + var(--safe-top)); padding-bottom: calc(1.5rem + var(--safe-bottom));">
+
+        <div class="w-full max-w-sm my-auto space-y-6">
+            <!-- ブランドロゴ -->
+            <div class="text-center space-y-3">
+                <img id="lockScreenLogo" src="icon.png" alt="HIROcook" class="w-24 h-24 mx-auto rounded-3xl border-2 border-gold-400/60 shadow-2xl bg-navy-900 object-cover">
                 <div>
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="text-lg font-black tracking-wider leading-none gold-text">HIROcook</h1>
-                        <span id="headerTotalBadge" class="text-[10px] font-bold bg-gold-400/20 text-gold-200 border border-gold-400/40 px-2 py-0.5 rounded-full">内蔵 ---品</span>
-                    </div>
-                    <p class="text-[10px] text-slate-400 tracking-widest mt-0.5">PRIVATE CHEF EDITION</p>
-                </div>
-            </div>
-            <div id="headerSelectionPill" class="flex items-center gap-1.5 bg-navy-800 border border-gold-400/35 px-3 py-1.5 rounded-full text-xs">
-                <span id="headerSelectedCount" class="text-gold-200 font-black">0</span>
-                <span class="text-slate-300 text-[11px]">品</span>
-                <button onclick="resetFridgeIngredients()" class="ml-1 pl-1.5 border-l border-slate-600 text-[10px] text-slate-400 hover:text-white">クリア</button>
-            </div>
-        </div>
-    </header>
-
-    <!-- ==================== メインコンテンツ ==================== -->
-    <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-28">
-
-        <!-- ==================== TAB 1: 提案（ホーム） ==================== -->
-        <section id="tab-home" class="space-y-4">
-
-            <!-- モード切替バー（オフライン高速 vs AIシェフ無限提案） -->
-            <div class="bg-navy-800/90 rounded-2xl p-2 border border-gold-400/30 flex items-center gap-1.5">
-                <button onclick="setSearchMode('offline')" id="modeBtn-offline"
-                    class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
-                    <span>⚡</span>
-                    <span>オフライン高速 (<span id="modeOfflineCount">580+</span>)</span>
-                </button>
-                <button onclick="setSearchMode('ai')" id="modeBtn-ai"
-                    class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
-                    <span>✨</span>
-                    <span>AIシェフ無限提案</span>
-                </button>
-            </div>
-
-            <!-- 選択中の食材サマリー -->
-            <div id="selectedTray" class="hidden bg-navy-800/90 rounded-2xl p-3 border border-gold-400/35 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-gold-200">🧊 選択中の食材（タップで解除）</span>
-                    <button onclick="resetFridgeIngredients()" class="text-[11px] text-slate-400 hover:text-white underline">食材クリア</button>
-                </div>
-                <div id="selectedTrayChips" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <!-- 1. タップ式食材・調味料ピッカー -->
-            <div class="bg-navy-800/80 rounded-2xl p-3.5 border border-slate-700/60 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                        <span class="w-1.5 h-4 rounded-full gold-gradient inline-block"></span>
-                        1. 冷蔵庫の食材・調味料をタップ
-                    </h2>
-                    <span id="seasoningCountNote" class="text-[11px] text-gold-200 font-medium">調味料 0種</span>
-                </div>
-
-                <!-- 食材ミニフィルター -->
-                <div class="relative">
-                    <input type="text" id="ingFilterInput" oninput="renderIngredientGrid()" placeholder="食材をすばやく絞り込み（例：キャベツ、豚、明太）"
-                        class="w-full bg-navy-900 border border-slate-700 rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
-                    <span class="absolute left-3 top-2 text-slate-400 text-xs">🔍</span>
-                    <button id="clearIngFilterBtn" onclick="clearIngFilter()" class="hidden absolute right-2.5 top-1.5 text-slate-400 hover:text-white text-sm px-1">✕</button>
-                </div>
-
-                <!-- カテゴリタブ -->
-                <div id="ingCategoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-
-                <!-- 調味料タブ専用：ワンタッププリセット（自動保存） -->
-                <div id="seasoningQuickBar" class="hidden bg-navy-900/90 rounded-xl p-2.5 border border-gold-400/25 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-gold-200">🧂 常備調味料プリセット（自動記憶）</span>
-                        <button onclick="toggleAllSeasonings(false)" class="text-[10px] text-slate-400 hover:text-white underline">全解除</button>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button onclick="applySeasoningSet('basic')" class="text-[11px] bg-navy-800 hover:bg-navy-700 text-gold-100 border border-gold-400/40 px-2.5 py-1 rounded-lg">⭐ 定番常備セット</button>
-                        <button onclick="applySeasoningSet('japanese')" class="text-[11px] bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg">🇯🇵 和食セット</button>
-                        <button onclick="applySeasoningSet('western')" class="text-[11px] bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg">🇮🇹 洋食・イタリアン</button>
-                        <button onclick="applySeasoningSet('chinese')" class="text-[11px] bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg">🇨🇳 中華セット</button>
-                    </div>
-                </div>
-
-                <!-- 食材チップ一覧 -->
-                <div id="ingredientGrid" class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 pt-0.5"></div>
-            </div>
-
-            <!-- 2. 条件設定 -->
-            <div class="bg-navy-800/80 rounded-2xl p-3.5 border border-slate-700/60 space-y-3.5">
-                <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span class="w-1.5 h-4 rounded-full gold-gradient inline-block"></span>
-                    2. 時間・買い物・ジャンル気分
-                </h2>
-
-                <!-- 調理時間 -->
-                <div class="space-y-1.5">
-                    <label class="text-xs text-slate-300 font-medium">⏱️ 調理時間</label>
-                    <div class="grid grid-cols-4 gap-1.5">
-                        <button onclick="setTimeFilter('quick')" id="time-quick" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300 text-center">⚡ 〜10分</button>
-                        <button onclick="setTimeFilter('normal')" id="time-normal" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300 text-center">🍳 15〜25分</button>
-                        <button onclick="setTimeFilter('slow')" id="time-slow" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300 text-center">🍷 30分〜</button>
-                        <button onclick="setTimeFilter('any')" id="time-any" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300 text-center">こだわらない</button>
-                    </div>
-                </div>
-
-                <!-- 買い物可否 -->
-                <div class="space-y-1.5">
-                    <label class="text-xs text-slate-300 font-medium">🛒 買い物</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="setShoppingFilter(false)" id="shop-false" class="chip-btn py-2.5 px-2 rounded-xl border border-slate-700 bg-navy-900 text-xs font-bold text-slate-300 text-center">
-                            🏠 行けない<br><span class="text-[10px] font-normal opacity-80">手持ちのみ・厳密マッチ</span>
-                        </button>
-                        <button onclick="setShoppingFilter(true)" id="shop-true" class="chip-btn py-2.5 px-2 rounded-xl border border-slate-700 bg-navy-900 text-xs font-bold text-slate-300 text-center">
-                            🛍️ 行ける<br><span class="text-[10px] font-normal opacity-80">1〜2品買い足しOK</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- ジャンル気分 -->
-                <div class="space-y-1.5">
-                    <label class="text-xs text-slate-300 font-medium">🍽️ ジャンル気分</label>
-                    <div id="searchGenreChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                    <h1 class="text-2xl font-black tracking-widest gold-text">HIROcook</h1>
+                    <p class="text-[11px] text-slate-400 tracking-widest mt-0.5">MEMBERS ONLY ACCESS</p>
                 </div>
             </div>
 
-            <!-- 検索CTAボタン -->
-            <button onclick="runRecipeSearch(false)" id="searchCtaBtn"
-                class="w-full py-4 rounded-2xl gold-gradient text-navy-950 font-black text-base tracking-wide gold-glow active:scale-[0.98] transition flex items-center justify-center gap-2">
-                <span>👨‍🍳</span>
-                <span>この食材で3品を提案する</span>
-            </button>
+            <!-- 状態0: 接続確認中 -->
+            <div id="lockState-loading" class="lounge-card rounded-2xl p-6 text-center space-y-3">
+                <div class="w-10 h-10 mx-auto rounded-full border-4 border-navy-700 border-t-gold-400 spin-slow"></div>
+                <p class="text-sm font-bold text-gold-200">認証ステータスを確認中...</p>
+                <p class="text-xs text-slate-400">しばらくお待ちください</p>
+            </div>
 
-            <!-- 3択提案結果エリア -->
-            <div id="proposalSection" class="hidden space-y-3 pt-2">
-                <div class="flex items-center justify-between gap-2">
+            <!-- 状態1: 未申請（利用申請フォーム） -->
+            <div id="lockState-unregistered" class="hidden lounge-card rounded-2xl p-5 space-y-4">
+                <div class="space-y-1 text-center">
+                    <h2 class="text-base font-black text-white">ご利用には承認が必要です</h2>
+                    <p class="text-xs text-slate-300 leading-relaxed">お名前を入力して利用申請を送信してください。<br>オーナーの承認後、自動でアプリが開きます。</p>
+                </div>
+
+                <div class="space-y-3">
                     <div>
-                        <h3 class="text-base font-black gold-text">🍽️ 今夜の厳選3択</h3>
-                        <p id="proposalSubNote" class="text-[11px] text-slate-400">カードをタップすると作り方・タイマー画面が開きます</p>
+                        <label class="block text-xs font-bold text-gold-200 mb-1">お名前（必須）</label>
+                        <input type="text" id="applyNameInput" placeholder="例：山田 太郎 / ひろ"
+                            class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
                     </div>
-                    <button onclick="runRecipeSearch(true)"
-                        class="shrink-0 text-xs bg-navy-800 hover:bg-navy-700 text-gold-200 border border-gold-400/45 px-3 py-2 rounded-xl font-bold flex items-center gap-1 active:scale-95 transition">
-                        <span>🔀</span> 別の3品を提案
-                    </button>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">メモ・関係（任意）</label>
+                        <input type="text" id="applyMemoInput" placeholder="例：家族、職場、友人など"
+                            class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
+                    </div>
                 </div>
 
-                <!-- AIローディング表示 -->
-                <div id="aiLoadingBox" class="hidden lounge-card rounded-2xl p-7 text-center space-y-3">
-                    <div class="w-11 h-11 mx-auto rounded-full border-4 border-navy-700 border-t-gold-400 spin-slow"></div>
-                    <p class="text-sm font-bold text-gold-200">AIシェフがオリジナル3択を考案中...</p>
-                    <p class="text-xs text-slate-400">食材・調味料・時間に合わせて最適な献立を作成しています</p>
-                </div>
-
-                <div id="proposalCards" class="space-y-3"></div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 2: お気に入り ==================== -->
-        <section id="tab-favorites" class="hidden space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-lg font-black text-white">お気に入りレシピ</h2>
-                    <p class="text-xs text-slate-400">肉料理・魚料理・イタリアンなど種類別にすぐ検索</p>
-                </div>
-                <span id="favCountLabel" class="text-xs font-bold text-gold-200 bg-navy-800 border border-gold-400/35 px-3 py-1 rounded-full">0品</span>
-            </div>
-
-            <div class="relative">
-                <input type="text" id="favSearchInput" oninput="renderFavoritesTab()" placeholder="料理名・食材・シェフメモで検索..."
-                    class="w-full bg-navy-800 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
-                <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
-            </div>
-
-            <div id="favGenreTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-            <div id="favListContainer" class="space-y-3"></div>
-        </section>
-
-        <!-- ==================== TAB 3: レシピ図鑑 ==================== -->
-        <section id="tab-catalog" class="hidden space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-lg font-black text-white">レシピ図鑑</h2>
-                    <p id="catalogSubtitle" class="text-xs text-slate-400">内蔵レシピをジャンル・時間・キーワードで全件検索</p>
-                </div>
-                <span id="catalogMatchCount" class="text-xs font-bold text-gold-200 bg-navy-800 border border-gold-400/35 px-3 py-1 rounded-full">0品</span>
-            </div>
-
-            <div class="flex gap-2">
-                <div class="relative flex-1">
-                    <input type="text" id="catalogSearchInput" oninput="resetAndRenderCatalog()" placeholder="料理名・食材で検索（例：明太、和洋折衷）"
-                        class="w-full bg-navy-800 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
-                    <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
-                </div>
-                <select id="catalogTimeFilter" onchange="resetAndRenderCatalog()" class="bg-navy-800 border border-slate-700 rounded-xl px-2.5 text-xs text-gold-200 focus:outline-none focus:border-gold-400">
-                    <option value="any">時間すべて</option>
-                    <option value="quick">〜10分</option>
-                    <option value="normal">15〜25分</option>
-                    <option value="slow">30分〜</option>
-                </select>
-            </div>
-
-            <div id="catalogGenreTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-            <div id="catalogListContainer" class="space-y-2.5"></div>
-            <button id="catalogLoadMoreBtn" onclick="loadMoreCatalog()" class="hidden w-full py-3 rounded-xl bg-navy-800 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-navy-700 transition">
-                さらに表示する
-            </button>
-        </section>
-
-        <!-- ==================== TAB 4: 買い物メモ ==================== -->
-        <section id="tab-shopping" class="hidden space-y-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-lg font-black text-white">買い物メモ</h2>
-                    <p class="text-xs text-slate-400">不足食材のワンタップ追加＆チェック管理</p>
-                </div>
-                <button onclick="clearCheckedShopping()" class="text-xs bg-navy-800 hover:bg-navy-700 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-xl">
-                    購入済みを削除
+                <button onclick="submitAccessRequest()" id="applySubmitBtn"
+                    class="w-full py-3.5 rounded-xl gold-gradient text-navy-950 font-black text-sm gold-glow active:scale-[0.98] transition">
+                    ✨ 利用申請を送信
                 </button>
             </div>
 
-            <form onsubmit="addManualShopping(event)" class="flex gap-2">
-                <input type="text" id="manualShopInput" placeholder="買うものを入力（例：生クリーム 1パック）"
-                    class="flex-1 bg-navy-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
-                <button type="submit" class="gold-gradient text-navy-950 font-black px-4 rounded-xl text-sm active:scale-95 transition">追加</button>
-            </form>
-
-            <div id="shoppingListContainer" class="space-y-2"></div>
-        </section>
-
-        <!-- ==================== TAB 5: 設定・公開 ==================== -->
-        <section id="tab-settings" class="hidden space-y-4">
-            <div>
-                <h2 class="text-lg font-black text-white">設定 &amp; PWA公開キット</h2>
-                <p class="text-xs text-slate-400">GitHub Pages公開ファイル・AI拡張・シェフ実績</p>
-            </div>
-
-            <!-- 料理実績＆シェフランク -->
-            <div class="lounge-card rounded-2xl p-4 space-y-3">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] text-gold-300 font-bold tracking-widest">YOUR CHEF RANK</p>
-                        <h3 id="chefRankTitle" class="text-base font-black text-white mt-0.5">見習いコック 🥄</h3>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[10px] text-slate-400">累計作った回数</p>
-                        <p class="text-xl font-black gold-text"><span id="cookedTotalNum">0</span><span class="text-xs ml-0.5">品</span></p>
-                    </div>
+            <!-- 状態2: 承認待ち -->
+            <div id="lockState-pending" class="hidden lounge-card rounded-2xl p-5 text-center space-y-4">
+                <div class="w-12 h-12 mx-auto rounded-full bg-gold-400/15 border border-gold-400/50 flex items-center justify-center text-2xl">⏳</div>
+                <div class="space-y-1.5">
+                    <h2 class="text-base font-black text-gold-200">承認待ちです</h2>
+                    <p class="text-xs text-slate-300 leading-relaxed">オーナーが承認すると、この画面が<strong class="text-white">自動で解除</strong>されてHIROcookが起動します。</p>
                 </div>
-                <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-700/60 text-slate-300">
-                    <span>内蔵オフラインレシピ総数</span>
-                    <span id="statsTotalCount" class="font-black text-gold-200">0品</span>
-                </div>
-            </div>
-
-            <!-- PWA公開キット（icon.png & manifest.json 1タップ保存） -->
-            <div class="bg-navy-800/90 rounded-2xl p-4 border border-gold-400/35 space-y-3">
-                <div class="flex items-center gap-4">
-                    <img id="settingsLogoPreview" alt="HIROcook Official Icon" class="w-24 h-24 rounded-3xl border-2 border-gold-400/60 shadow-xl bg-navy-900 shrink-0">
-                    <div class="space-y-1">
-                        <h3 class="text-sm font-bold text-gold-200">📦 GitHub Pages 公開キット</h3>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            この <code class="text-white">index.html</code> と下の2ファイルを同じリポジトリに置くだけで、公式アイコン付きPWAアプリとして公開できます。
-                        </p>
-                    </div>
+                <div class="bg-navy-900/90 rounded-xl p-3 border border-slate-700/70 text-xs text-left space-y-1">
+                    <div class="flex justify-between"><span class="text-slate-400">申請名</span><span id="pendingUserName" class="font-bold text-white">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">端末ID</span><span id="pendingDeviceShortId" class="font-mono text-gold-200">-</span></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="downloadOfficialIcon()" class="py-2.5 px-3 rounded-xl gold-gradient text-navy-950 font-black text-xs active:scale-95 transition">
-                        ⬇️ icon.png を保存
+                    <button onclick="manualRecheckApproval()" class="py-2.5 rounded-xl bg-navy-700 hover:bg-navy-600 text-gold-200 border border-gold-400/40 text-xs font-bold active:scale-95 transition">
+                        🔄 再確認
                     </button>
-                    <button onclick="downloadManifestJson()" class="py-2.5 px-3 rounded-xl bg-navy-700 hover:bg-navy-600 text-gold-200 border border-gold-400/45 font-bold text-xs active:scale-95 transition">
-                        ⬇️ manifest.json 保存
+                    <button onclick="editPendingRequest()" class="py-2.5 rounded-xl bg-navy-900 text-slate-300 border border-slate-700 text-xs font-bold active:scale-95 transition">
+                        ✏️ 申請内容を修正
                     </button>
                 </div>
-
-                <!-- 折りたたみ式公開手順ガイド -->
-                <details class="bg-navy-900/90 rounded-xl border border-slate-700/70 p-3 text-xs text-slate-300">
-                    <summary class="font-bold text-gold-200 cursor-pointer">📱 GitHub Pages公開 &amp; ホーム画面追加の手順を見る</summary>
-                    <div class="mt-2.5 space-y-2 leading-relaxed">
-                        <p><strong class="text-white">1. GitHubへアップロード：</strong>新しいPublicリポジトリを作成し、<code class="text-gold-200">index.html</code>・<code class="text-gold-200">icon.png</code>・<code class="text-gold-200">manifest.json</code> の3つをアップロード。</p>
-                        <p><strong class="text-white">2. Pagesを有効化：</strong>Settings → Pages → Branchを「main」にしてSave。1〜2分で公開URLが発行されます。</p>
-                        <p><strong class="text-white">3. iPhone（Safari）：</strong>公開URLを開き、下部「共有（□↑）」→「ホーム画面に追加」→「追加」。</p>
-                        <p><strong class="text-white">4. Android（Chrome）：</strong>公開URLを開き、右上「︙」→「アプリをインストール（またはホーム画面に追加）」。</p>
-                    </div>
-                </details>
             </div>
 
-            <!-- AIシェフ拡張設定（任意のGemini API Key） -->
-            <div class="bg-navy-800/90 rounded-2xl p-4 border border-slate-700/70 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-white flex items-center gap-1.5">✨ AIシェフ拡張設定（任意）</h3>
-                    <span id="apiKeyStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-slate-400 border border-slate-600">未設定</span>
+            <!-- 状態3: 利用停止（ブロック） -->
+            <div id="lockState-blocked" class="hidden lounge-card rounded-2xl p-5 text-center space-y-4 border-red-500/40">
+                <div class="w-12 h-12 mx-auto rounded-full bg-red-500/15 border border-red-500/50 flex items-center justify-center text-2xl">🚫</div>
+                <div class="space-y-1.5">
+                    <h2 class="text-base font-black text-red-300">利用が停止されています</h2>
+                    <p class="text-xs text-slate-300 leading-relaxed">この端末からのアクセスは現在停止されています。<br>管理者にお問い合わせください。</p>
                 </div>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                    APIキーなしでも内蔵580品以上で<strong class="text-gold-200">100%オフライン動作</strong>します。お持ちのGemini APIキーを登録すると、冷蔵庫の食材からAIが毎回オリジナル3択を無限提案するモードも使えます。
-                </p>
-                <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy...（Gemini APIキーを入力）"
-                    class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
-                <div class="flex gap-2">
-                    <button onclick="saveGeminiApiKey()" class="flex-1 py-2 rounded-xl gold-gradient text-navy-950 font-black text-xs active:scale-95 transition">保存</button>
-                    <button onclick="testGeminiConnection()" class="flex-1 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-gold-200 border border-gold-400/40 font-bold text-xs active:scale-95 transition">接続テスト</button>
-                    <button onclick="deleteGeminiApiKey()" class="py-2 px-3 rounded-xl bg-navy-900 text-slate-400 hover:text-red-300 border border-slate-700 text-xs">削除</button>
-                </div>
-                <p class="text-[10px] text-slate-400">※キーはお使いのスマホ内（localStorage）にのみ保存され、GoogleのGemini API以外へは一切送信されません。</p>
-            </div>
-
-            <!-- データ管理 -->
-            <div class="bg-navy-800/80 rounded-2xl p-4 border border-slate-700/70 space-y-2.5">
-                <h3 class="text-sm font-bold text-white">🛠️ 常備調味料・データ管理</h3>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="applySeasoningSet('basic')" class="text-xs bg-navy-900 text-gold-200 border border-gold-400/35 px-3 py-2 rounded-xl">定番調味料にリセット</button>
-                    <button onclick="toggleResetConfirm()" id="resetDataBtn" class="text-xs bg-navy-900 text-slate-400 hover:text-red-300 border border-slate-700 px-3 py-2 rounded-xl">お気に入り・履歴を初期化</button>
-                </div>
-                <div id="resetConfirmBox" class="hidden bg-red-950/50 border border-red-500/40 rounded-xl p-3 flex items-center justify-between gap-2">
-                    <span class="text-xs text-red-200">本当に全データを初期化しますか？</span>
-                    <div class="flex gap-1.5">
-                        <button onclick="executeFullReset()" class="text-xs bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg">初期化する</button>
-                        <button onclick="toggleResetConfirm()" class="text-xs bg-navy-800 text-slate-300 px-2.5 py-1.5 rounded-lg">中止</button>
-                    </div>
+                <div class="bg-navy-900/90 rounded-xl p-2.5 border border-slate-700/70 text-[11px] text-slate-400">
+                    端末ID: <span id="blockedDeviceShortId" class="font-mono text-slate-200">-</span>
                 </div>
             </div>
-        </section>
 
-    </main>
+            <!-- 状態4: オフライン・接続エラー -->
+            <div id="lockState-error" class="hidden lounge-card rounded-2xl p-5 text-center space-y-4">
+                <div class="text-3xl">📡</div>
+                <div class="space-y-1">
+                    <h2 class="text-base font-black text-gold-200">通信エラー</h2>
+                    <p id="lockErrorMsg" class="text-xs text-slate-300 leading-relaxed">認証サーバーに接続できませんでした。電波状況を確認して再試行してください。</p>
+                </div>
+                <button onclick="initFirebaseApproval()" class="w-full py-2.5 rounded-xl gold-gradient text-navy-950 font-black text-xs active:scale-95 transition">
+                    🔄 再接続する
+                </button>
+            </div>
+        </div>
 
-    <!-- ==================== 下部固定5タブバー ==================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-navy-950/95 backdrop-blur-lg border-t border-gold-400/25" style="padding-bottom: var(--safe-bottom);">
-        <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
-            <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center gap-0.5 text-gold-200">
-                <span class="text-lg leading-none">🍳</span>
-                <span class="text-[10px] font-bold">提案</span>
-            </button>
-            <button onclick="switchTab('favorites')" id="nav-favorites" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 relative">
-                <span class="text-lg leading-none">❤️</span>
-                <span class="text-[10px] font-bold">お気に入り</span>
-                <span id="navFavBadge" class="hidden absolute top-1.5 right-3 bg-gold-400 text-navy-950 text-[9px] font-black px-1.5 rounded-full">0</span>
-            </button>
-            <button onclick="switchTab('catalog')" id="nav-catalog" class="flex flex-col items-center justify-center gap-0.5 text-slate-400">
-                <span class="text-lg leading-none">📖</span>
-                <span class="text-[10px] font-bold">図鑑</span>
-            </button>
-            <button onclick="switchTab('shopping')" id="nav-shopping" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 relative">
-                <span class="text-lg leading-none">🛒</span>
-                <span class="text-[10px] font-bold">買い物</span>
-                <span id="navShopBadge" class="hidden absolute top-1.5 right-3 bg-gold-400 text-navy-950 text-[9px] font-black px-1.5 rounded-full">0</span>
-            </button>
-            <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-0.5 text-slate-400">
-                <span class="text-lg leading-none">⚙️</span>
-                <span class="text-[10px] font-bold">設定・公開</span>
+        <!-- 画面下部：控えめな管理者ログインボタン -->
+        <div class="w-full max-w-sm pt-6 text-center">
+            <button onclick="openAdminAuthModal()" class="text-xs text-slate-400 hover:text-gold-200 underline underline-offset-4 py-2 px-4 transition">
+                🔐 管理者ログイン（オーナー用）
             </button>
         </div>
-    </nav>
+    </div>
+
+    <!-- ==================== メインアプリ本体（承認後に表示） ==================== -->
+    <div id="mainAppWrapper" class="hidden min-h-screen flex flex-col">
+
+        <!-- ヘッダー -->
+        <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md border-b border-gold-400/25 px-4 py-3" style="padding-top: calc(0.75rem + var(--safe-top));">
+            <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <img id="headerLogo" src="icon.png" alt="HIROcook" class="w-10 h-10 rounded-xl border border-gold-400/50 shadow-md bg-navy-800 object-cover">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-lg font-black tracking-wider leading-none gold-text">HIROcook</h1>
+                            <span id="headerTotalBadge" class="text-[10px] font-bold bg-gold-400/20 text-gold-200 border border-gold-400/40 px-2 py-0.5 rounded-full">内蔵 ---品</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 tracking-widest mt-0.5">PRIVATE CHEF EDITION</p>
+                    </div>
+                </div>
+                <div id="headerSelectionPill" class="flex items-center gap-1.5 bg-navy-800 border border-gold-400/35 px-3 py-1.5 rounded-full text-xs">
+                    <span id="headerSelectedCount" class="text-gold-200 font-black">0</span>
+                    <span class="text-slate-300 text-[11px]">品</span>
+                    <button onclick="resetFridgeIngredients()" class="ml-1 pl-1.5 border-l border-slate-600 text-[10px] text-slate-400 hover:text-white">クリア</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-28">
+
+            <!-- ==================== TAB 1: 提案（ホーム） ==================== -->
+            <section id="tab-home" class="space-y-4">
+
+                <!-- モード切替バー -->
+                <div class="bg-navy-800/90 rounded-2xl p-2 border border-gold-400/30 flex items-center gap-1.5">
+                    <button onclick="setSearchMode('offline')" id="modeBtn-offline"
+                        class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <span>⚡</span>
+                        <span>オフライン高速 (<span id="modeOfflineCount">580+</span>)</span>
+                    </button>
+                    <button onclick="setSearchMode('ai')" id="modeBtn-ai"
+                        class="flex-1 py-2 px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <span>✨</span>
+                        <span>AIシェフ無限提案</span>
+                    </button>
+                </div>
+
+                <!-- 選択中の食材サマリー -->
+                <div id="selectedTray" class="hidden bg-navy-800/90 rounded-2xl p-3 border border-gold-400/35 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-gold-200">🧊 選択中の食材（タップで解除）</span>
+                        <button onclick="resetFridgeIngredients()" class="text-[11px] text-slate-400 hover:text-white underline">食材クリア</button>
+                    </div>
+                    <div id="selectedTrayChips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 1. タップ式食材・調味料ピッカー -->
+                <div class="bg-navy-800/80 rounded-2xl p-3.5 border border-slate-700/60 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                            <span class="w-1.5 h-4 rounded-full gold-gradient inline-block"></span>
+                            1. 冷蔵庫の食材・調味料をタップ
+                        </h2>
+                        <span id="seasoningCountNote" class="text-[11px] text-gold-200 font-medium">調味料 0種</span>
+                    </div>
+
+                    <div class="relative">
+                        <input type="text" id="ingFilterInput" oninput="renderIngredientGrid()" placeholder="食材をすばやく絞り込み（例：キャベツ、豚、明太）"
+                            class="w-full bg-navy-900 border border-slate-700 rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
+                        <span class="absolute left-3 top-2 text-slate-400 text-xs">🔍</span>
+                        <button id="clearIngFilterBtn" onclick="clearIngFilter()" class="hidden absolute right-2.5 top-1.5 text-slate-400 hover:text-white text-sm px-1">✕</button>
+                    </div>
+
+                    <div id="ingCategoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+                    <!-- 調味料タブ専用：ワンタッププリセット -->
+                    <div id="seasoningQuickBar" class="hidden bg-navy-900/90 rounded-xl p-2.5 border border-gold-400/25 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-gold-200">🧂 常備調味料プリセット（自動記憶）</span>
+                            <button onclick="toggleAllSeasonings(false)" class="text-[10px] text-slate-400 hover:text-white underline">全解除</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="applySeasoningSet('basic')" class="text-[11px] bg-navy-800 hover:bg-navy-700 text-gold-100 border border-gold-400/40 px-2.5 py-1 rounded-lg">⭐ 定番常備セット</button>
+                            <button onclick="applySeasoningSet('japanese')" class="text-[11px] bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg">🇯🇵 和食セット</button>
+                            <button onclick="applySeasoningSet('western')" class="text-[11px] bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg">🇮🇹 洋食・イタリアン</button>
+                            <button onclick="applySeasoningSet('chinese')" class="text-[11px] bg-navy-800 hover:bg-navy-700 text-slate-200 border border-slate-600 px-2.5 py-1 rounded-lg">🇨🇳 中華セット</button>
+                        </div>
+                    </div>
+
+                    <div id="ingredientGrid" class="flex flex-wrap gap-2 max-h-60 overflow-y-auto pr-1 pt-0.5"></div>
+                </div>
+
+                <!-- 2. 条件設定 -->
+                <div class="bg-navy-800/80 rounded-2xl p-3.5 border border-slate-700/60 space-y-3.5">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span class="w-1.5 h-4 rounded-full gold-gradient inline-block"></span>
+                        2. 時間・買い物・ジャンル気分
+                    </h2>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs text-slate-300 font-medium">⏱️ 調理時間</label>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button onclick="setTimeFilter('quick')" id="time-quick" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300 text-center">⚡ 〜10分</button>
+                            <button onclick="setTimeFilter('normal')" id="time-normal" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300 text-center">🍳 15〜25分</button>
+                            <button onclick="setTimeFilter('slow')" id="time-slow" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300 text-center">🍷 30分〜</button>
+                            <button onclick="setTimeFilter('any')" id="time-any" class="chip-btn py-2 px-1 rounded-xl border border-slate-700 bg-navy-900 text-[11px] font-bold text-slate-300 text-center">指定なし</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs text-slate-300 font-medium">🛒 買い物</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setShoppingFilter(false)" id="shop-false" class="chip-btn py-2.5 px-2 rounded-xl border border-slate-700 bg-navy-900 text-xs font-bold text-slate-300 text-center">
+                                🏠 買い物に行けない<br><span class="text-[10px] font-normal opacity-80">手持ちのみ・厳密マッチ</span>
+                            </button>
+                            <button onclick="setShoppingFilter(true)" id="shop-true" class="chip-btn py-2.5 px-2 rounded-xl border border-slate-700 bg-navy-900 text-xs font-bold text-slate-300 text-center">
+                                🛍️ 買い足しOK<br><span class="text-[10px] font-normal opacity-80">1〜2品買い足しOK</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs text-slate-300 font-medium">🍽️ ジャンル気分</label>
+                        <div id="searchGenreChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                    </div>
+                </div>
+
+                <!-- 検索CTAボタン -->
+                <button onclick="runRecipeSearch(false)" id="searchCtaBtn"
+                    class="w-full py-4 rounded-2xl gold-gradient text-navy-950 font-black text-base tracking-wide gold-glow active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <span>👨‍🍳</span>
+                    <span>3択レシピを検索</span>
+                </button>
+
+                <!-- 3択提案結果エリア -->
+                <div id="proposalSection" class="hidden space-y-3 pt-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-black gold-text">🍽️ 今夜の厳選3択</h3>
+                            <p id="proposalSubNote" class="text-[11px] text-slate-400">カードをタップすると作り方・タイマー画面が開きます</p>
+                        </div>
+                        <button onclick="runRecipeSearch(true)"
+                            class="shrink-0 text-xs bg-navy-800 hover:bg-navy-700 text-gold-200 border border-gold-400/45 px-3 py-2 rounded-xl font-bold flex items-center gap-1 active:scale-95 transition">
+                            <span>🔀</span> 別の3択を見る
+                        </button>
+                    </div>
+
+                    <div id="aiLoadingBox" class="hidden lounge-card rounded-2xl p-7 text-center space-y-3">
+                        <div class="w-11 h-11 mx-auto rounded-full border-4 border-navy-700 border-t-gold-400 spin-slow"></div>
+                        <p class="text-sm font-bold text-gold-200">AIシェフがオリジナル3択を考案中...</p>
+                        <p class="text-xs text-slate-400">食材・調味料・時間に合わせて最適な献立を作成しています</p>
+                    </div>
+
+                    <div id="proposalCards" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: お気に入り ==================== -->
+            <section id="tab-favorites" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-black text-white">お気に入りレシピ</h2>
+                        <p class="text-xs text-slate-400">肉料理・魚料理・イタリアンなど種類別にすぐ検索</p>
+                    </div>
+                    <span id="favCountLabel" class="text-xs font-bold text-gold-200 bg-navy-800 border border-gold-400/35 px-3 py-1 rounded-full">0品</span>
+                </div>
+
+                <div class="relative">
+                    <input type="text" id="favSearchInput" oninput="renderFavoritesTab()" placeholder="料理名・食材・シェフメモで検索..."
+                        class="w-full bg-navy-800 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
+                    <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
+                </div>
+
+                <div id="favGenreTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                <div id="favListContainer" class="space-y-3"></div>
+            </section>
+
+            <!-- ==================== TAB 3: 図鑑 ==================== -->
+            <section id="tab-catalog" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-black text-white">レシピ図鑑</h2>
+                        <p id="catalogSubtitle" class="text-xs text-slate-400">内蔵レシピをジャンル・時間・キーワードで全件検索</p>
+                    </div>
+                    <span id="catalogMatchCount" class="text-xs font-bold text-gold-200 bg-navy-800 border border-gold-400/35 px-3 py-1 rounded-full">0品</span>
+                </div>
+
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <input type="text" id="catalogSearchInput" oninput="resetAndRenderCatalog()" placeholder="料理名・食材で検索（例：明太、和洋折衷）"
+                            class="w-full bg-navy-800 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
+                        <span class="absolute left-3 top-2.5 text-slate-400">🔍</span>
+                    </div>
+                    <select id="catalogTimeFilter" onchange="resetAndRenderCatalog()" class="bg-navy-800 border border-slate-700 rounded-xl px-2.5 text-xs text-gold-200 focus:outline-none focus:border-gold-400">
+                        <option value="any">時間すべて</option>
+                        <option value="quick">〜10分</option>
+                        <option value="normal">15〜25分</option>
+                        <option value="slow">30分〜</option>
+                    </select>
+                </div>
+
+                <div id="catalogGenreTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                <div id="catalogListContainer" class="space-y-2.5"></div>
+                <button id="catalogLoadMoreBtn" onclick="loadMoreCatalog()" class="hidden w-full py-3 rounded-xl bg-navy-800 border border-gold-400/40 text-gold-200 text-xs font-bold hover:bg-navy-700 transition">
+                    さらに表示する
+                </button>
+            </section>
+
+            <!-- ==================== TAB 4: 買い物メモ ==================== -->
+            <section id="tab-shopping" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-black text-white">買い物メモ</h2>
+                        <p class="text-xs text-slate-400">不足食材のワンタップ追加＆チェック管理</p>
+                    </div>
+                    <button onclick="clearCheckedShopping()" class="text-xs bg-navy-800 hover:bg-navy-700 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-xl">
+                        購入済みを削除
+                    </button>
+                </div>
+
+                <form onsubmit="addManualShopping(event)" class="flex gap-2">
+                    <input type="text" id="manualShopInput" placeholder="買うものを入力（例：生クリーム 1パック）"
+                        class="flex-1 bg-navy-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
+                    <button type="submit" class="gold-gradient text-navy-950 font-black px-4 rounded-xl text-sm active:scale-95 transition">追加</button>
+                </form>
+
+                <div id="shoppingListContainer" class="space-y-2"></div>
+            </section>
+
+            <!-- ==================== TAB 5: 設定・管理 ==================== -->
+            <section id="tab-settings" class="hidden space-y-4">
+                <div>
+                    <h2 class="text-lg font-black text-white">設定 &amp; 承認管理</h2>
+                    <p class="text-xs text-slate-400">承認ステータス・オーナー管理・AI拡張設定</p>
+                </div>
+
+                <!-- 現在の承認ステータス＆端末情報 -->
+                <div class="lounge-card rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-gold-200">🛡️ 利用承認ステータス</span>
+                        <span id="settingsApprovalBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">承認済み</span>
+                    </div>
+                    <div class="bg-navy-900/90 rounded-xl p-3 border border-slate-700/60 text-xs space-y-1.5">
+                        <div class="flex justify-between"><span class="text-slate-400">登録名</span><span id="settingsUserName" class="font-bold text-white">-</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">権限</span><span id="settingsUserRole" class="font-bold text-gold-200">-</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">端末ID</span><span id="settingsDeviceId" class="font-mono text-slate-300">-</span></div>
+                    </div>
+                    <button onclick="openAdminAuthModal()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs gold-glow active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+                        <span>🔐</span>
+                        <span>オーナー管理パネルを開く（PIN認証）</span>
+                        <span id="settingsAdminPendingPill" class="hidden bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0件待ち</span>
+                    </button>
+                </div>
+
+                <!-- 料理実績＆シェフランク -->
+                <div class="bg-navy-800/90 rounded-2xl p-4 border border-slate-700/70 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] text-gold-300 font-bold tracking-widest">YOUR CHEF RANK</p>
+                            <h3 id="chefRankTitle" class="text-base font-black text-white mt-0.5">見習いコック 🥄</h3>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] text-slate-400">累計作った回数</p>
+                            <p class="text-xl font-black gold-text"><span id="cookedTotalNum">0</span><span class="text-xs ml-0.5">品</span></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-700/60 text-slate-300">
+                        <span>内蔵オフラインレシピ総数</span>
+                        <span id="statsTotalCount" class="font-black text-gold-200">0品</span>
+                    </div>
+                </div>
+
+                <!-- AIシェフ拡張設定（任意のGemini API Key） -->
+                <div class="bg-navy-800/90 rounded-2xl p-4 border border-slate-700/70 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-1.5">✨ AIシェフ拡張設定（任意）</h3>
+                        <span id="apiKeyStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy-900 text-slate-400 border border-slate-600">未設定</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        APIキーなしでも内蔵580品以上で<strong class="text-gold-200">100%オフライン動作</strong>します。Gemini APIキーを登録するとAIシェフ無限提案モードも切り替え可能です。
+                    </p>
+                    <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy...（Gemini APIキーを入力）"
+                        class="w-full bg-navy-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">
+                    <div class="flex gap-2">
+                        <button onclick="saveGeminiApiKey()" class="flex-1 py-2 rounded-xl gold-gradient text-navy-950 font-black text-xs active:scale-95 transition">保存</button>
+                        <button onclick="testGeminiConnection()" class="flex-1 py-2 rounded-xl bg-navy-700 hover:bg-navy-600 text-gold-200 border border-gold-400/40 font-bold text-xs active:scale-95 transition">接続テスト</button>
+                        <button onclick="deleteGeminiApiKey()" class="py-2 px-3 rounded-xl bg-navy-900 text-slate-400 hover:text-red-300 border border-slate-700 text-xs">削除</button>
+                    </div>
+                </div>
+
+                <!-- データ管理 -->
+                <div class="bg-navy-800/80 rounded-2xl p-4 border border-slate-700/70 space-y-2.5">
+                    <h3 class="text-sm font-bold text-white">🛠️ 常備調味料・データ管理</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="applySeasoningSet('basic')" class="text-xs bg-navy-900 text-gold-200 border border-gold-400/35 px-3 py-2 rounded-xl">定番調味料にリセット</button>
+                        <button onclick="toggleResetConfirm()" class="text-xs bg-navy-900 text-slate-400 hover:text-red-300 border border-slate-700 px-3 py-2 rounded-xl">お気に入り・履歴を初期化</button>
+                    </div>
+                    <div id="resetConfirmBox" class="hidden bg-red-950/50 border border-red-500/40 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <span class="text-xs text-red-200">お気に入り・メモ・買い物リストを初期化しますか？</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="executeLocalDataReset()" class="text-xs bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg">実行</button>
+                            <button onclick="toggleResetConfirm()" class="text-xs bg-navy-800 text-slate-300 px-2.5 py-1.5 rounded-lg">中止</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 下部固定5タブバー -->
+        <nav class="fixed bottom-0 left-0 right-0 z-30 bg-navy-950/95 backdrop-blur-lg border-t border-gold-400/25" style="padding-bottom: var(--safe-bottom);">
+            <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+                <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center gap-0.5 text-gold-200">
+                    <span class="text-lg leading-none">🍳</span>
+                    <span class="text-[10px] font-bold">提案</span>
+                </button>
+                <button onclick="switchTab('favorites')" id="nav-favorites" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 relative">
+                    <span class="text-lg leading-none">❤️</span>
+                    <span class="text-[10px] font-bold">お気に入り</span>
+                    <span id="navFavBadge" class="hidden absolute top-1.5 right-3 bg-gold-400 text-navy-950 text-[9px] font-black px-1.5 rounded-full">0</span>
+                </button>
+                <button onclick="switchTab('catalog')" id="nav-catalog" class="flex flex-col items-center justify-center gap-0.5 text-slate-400">
+                    <span class="text-lg leading-none">📖</span>
+                    <span class="text-[10px] font-bold">図鑑</span>
+                </button>
+                <button onclick="switchTab('shopping')" id="nav-shopping" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 relative">
+                    <span class="text-lg leading-none">🛒</span>
+                    <span class="text-[10px] font-bold">買い物メモ</span>
+                    <span id="navShopBadge" class="hidden absolute top-1.5 right-3 bg-gold-400 text-navy-950 text-[9px] font-black px-1.5 rounded-full">0</span>
+                </button>
+                <button onclick="switchTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 relative">
+                    <span class="text-lg leading-none">⚙️</span>
+                    <span class="text-[10px] font-bold">設定・管理</span>
+                    <span id="navAdminPendingBadge" class="hidden absolute top-1.5 right-3 bg-red-600 text-white text-[9px] font-black px-1.5 rounded-full shadow">0</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ==================== オーナー管理パネル（PIN認証 + ユーザー管理） ==================== -->
+    <div id="adminModal" class="hidden fixed inset-0 z-[60] bg-navy-950/95 backdrop-blur-md flex flex-col">
+        <!-- ヘッダー -->
+        <div class="sticky top-0 z-10 bg-navy-900 border-b border-gold-400/30 px-4 py-3 flex items-center justify-between" style="padding-top: calc(0.75rem + var(--safe-top));">
+            <h2 class="text-sm font-black gold-text flex items-center gap-1.5">🔐 HIROcook オーナー管理パネル</h2>
+            <button onclick="closeAdminModal()" class="text-xs font-bold text-slate-300 bg-navy-800 border border-slate-700 px-3 py-1.5 rounded-xl">閉じる</button>
+        </div>
+
+        <!-- PIN入力画面 -->
+        <div id="adminPinView" class="flex-1 flex items-center justify-center p-5">
+            <div class="w-full max-w-xs lounge-card rounded-2xl p-6 text-center space-y-4">
+                <div class="text-3xl">🔑</div>
+                <div>
+                    <h3 class="text-base font-black text-white">管理者PINを入力</h3>
+                    <p class="text-xs text-slate-400 mt-1">オーナー専用の4桁PINコード</p>
+                </div>
+                <input type="password" inputmode="numeric" maxlength="6" id="adminPinInput" placeholder="••••"
+                    onkeydown="if(event.key==='Enter') verifyAdminPin()"
+                    class="w-full bg-navy-900 border border-gold-400/40 rounded-xl py-3 text-center text-2xl font-mono tracking-[0.5em] text-gold-200 focus:outline-none focus:border-gold-400">
+                <p id="adminPinError" class="hidden text-xs text-red-400 font-bold">PINコードが正しくありません</p>
+                <button onclick="verifyAdminPin()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-sm gold-glow active:scale-95 transition">
+                    ロック解除
+                </button>
+            </div>
+        </div>
+
+        <!-- 管理ダッシュボード本体 -->
+        <div id="adminDashboardView" class="hidden flex-1 overflow-y-auto px-4 py-4 max-w-lg mx-auto w-full space-y-4" style="padding-bottom: calc(2rem + var(--safe-bottom));">
+            <!-- この端末をオーナーとして承認＆起動 -->
+            <div class="lounge-card rounded-2xl p-4 space-y-2.5">
+                <p class="text-xs font-bold text-gold-200">👑 この端末のオーナー登録</p>
+                <p class="text-[11px] text-slate-300">現在開いているこのスマホを「オーナー（管理者）」として即時承認し、アプリを起動します。</p>
+                <button onclick="approveCurrentDeviceAsOwner()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-sm gold-glow active:scale-[0.98] transition">
+                    👑 この端末をオーナーとして承認＆起動
+                </button>
+            </div>
+
+            <!-- フィルタータブ -->
+            <div id="adminFilterTabs" class="grid grid-cols-4 gap-1.5"></div>
+
+            <!-- ユーザー一覧 -->
+            <div id="adminUsersList" class="space-y-2.5"></div>
+        </div>
+    </div>
 
     <!-- ==================== レシピ詳細モーダル（作り方画面） ==================== -->
     <div id="recipeModal" class="fixed inset-0 z-40 bg-navy-900 modal-sheet modal-closed flex flex-col">
@@ -529,170 +655,489 @@
     </div>
 
     <!-- ==================== トースト通知 ==================== -->
-    <div id="toastHost" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+    <div id="toastHost" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] pointer-events-none"></div>
 
     <!-- ==================== JavaScript ==================== -->
     <script>
         /* =====================================================================
-         * 1. 食材・調味料マスター定義（タップ選択式・入力不要）
+         * 1. Firebase 接続設定 & 承認ゲートシステム (hirocook_users 独立領域)
+         * ===================================================================== */
+        const firebaseConfig = {
+            apiKey: "AIzaSyA3Ob6kpF9WiDUVvOCw7T8O0wCanUZZjiE",
+            authDomain: "hirocamera-5ccc8.firebaseapp.com",
+            databaseURL: "https://hirocamera-5ccc8-default-rtdb.firebaseio.com",
+            projectId: "hirocamera-5ccc8",
+            storageBucket: "hirocamera-5ccc8.firebasestorage.app",
+            messagingSenderId: "919656426944",
+            appId: "1:919656426944:web:cbb62fecb298ca87302c25"
+        };
+
+        const ADMIN_PIN = "8472";
+        const DB_USERS_PATH = "hirocook_users";
+
+        let fbDb = null;
+        let deviceId = '';
+        let currentUserRecord = null;
+        let allUsersMap = {};
+        let adminAuthenticated = false;
+        let adminFilter = 'pending'; // 'pending' | 'approved' | 'blocked' | 'all'
+        let isEditingPending = false;
+
+        function getOrCreateDeviceId() {
+            let id = localStorage.getItem('hirocook_device_id');
+            if (!id) {
+                id = 'hc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+                localStorage.setItem('hirocook_device_id', id);
+            }
+            return id;
+        }
+
+        function initFirebaseApproval() {
+            deviceId = getOrCreateDeviceId();
+            showLockSubState('loading');
+
+            // オフライン時のローカルキャッシュ承認確認
+            const cachedRaw = localStorage.getItem('hirocook_cached_approval');
+            let cachedRecord = null;
+            try { cachedRecord = cachedRaw ? JSON.parse(cachedRaw) : null; } catch (e) {}
+
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                fbDb = firebase.database();
+
+                // 接続タイムアウト監視（オフライン時にキャッシュ済みならアプリ起動）
+                let firstEventReceived = false;
+                const timeoutId = setTimeout(() => {
+                    if (!firstEventReceived) {
+                        if (cachedRecord && cachedRecord.status === 'approved') {
+                            currentUserRecord = cachedRecord;
+                            unlockMainApp(true);
+                            showToast('オフラインのためキャッシュ認証で起動しました');
+                        } else {
+                            showLockSubState('error');
+                        }
+                    }
+                }, 6500);
+
+                // 自端末の承認ステータスをリアルタイム監視
+                fbDb.ref(`${DB_USERS_PATH}/${deviceId}`).on('value', (snap) => {
+                    firstEventReceived = true;
+                    clearTimeout(timeoutId);
+                    const data = snap.val();
+                    currentUserRecord = data;
+
+                    if (data && data.status === 'approved') {
+                        localStorage.setItem('hirocook_cached_approval', JSON.stringify(data));
+                        unlockMainApp(false);
+                        if (data.role === 'admin') {
+                            startWatchingAllUsers();
+                        }
+                    } else if (data && data.status === 'pending') {
+                        localStorage.removeItem('hirocook_cached_approval');
+                        lockMainApp();
+                        if (!isEditingPending) {
+                            document.getElementById('pendingUserName').textContent = data.name || '-';
+                            document.getElementById('pendingDeviceShortId').textContent = deviceId.slice(-8).toUpperCase();
+                            showLockSubState('pending');
+                        }
+                    } else if (data && data.status === 'blocked') {
+                        localStorage.removeItem('hirocook_cached_approval');
+                        lockMainApp();
+                        document.getElementById('blockedDeviceShortId').textContent = deviceId.slice(-8).toUpperCase();
+                        showLockSubState('blocked');
+                    } else {
+                        localStorage.removeItem('hirocook_cached_approval');
+                        lockMainApp();
+                        showLockSubState('unregistered');
+                    }
+                    updateSettingsApprovalInfo();
+                }, (err) => {
+                    firstEventReceived = true;
+                    clearTimeout(timeoutId);
+                    if (cachedRecord && cachedRecord.status === 'approved') {
+                        currentUserRecord = cachedRecord;
+                        unlockMainApp(true);
+                        showToast('オフラインモードで起動しました');
+                    } else {
+                        document.getElementById('lockErrorMsg').textContent = '認証サーバーに接続できませんでした。ネット環境を確認してください。';
+                        showLockSubState('error');
+                    }
+                });
+            } catch (e) {
+                if (cachedRecord && cachedRecord.status === 'approved') {
+                    currentUserRecord = cachedRecord;
+                    unlockMainApp(true);
+                } else {
+                    showLockSubState('error');
+                }
+            }
+        }
+
+        function showLockSubState(name) {
+            ['loading', 'unregistered', 'pending', 'blocked', 'error'].forEach(s => {
+                document.getElementById(`lockState-${s}`).classList.toggle('hidden', s !== name);
+            });
+        }
+
+        function unlockMainApp(isOfflineCache) {
+            document.getElementById('approvalLockScreen').classList.add('hidden');
+            document.getElementById('mainAppWrapper').classList.remove('hidden');
+            updateSettingsApprovalInfo();
+        }
+
+        function lockMainApp() {
+            document.getElementById('mainAppWrapper').classList.add('hidden');
+            document.getElementById('approvalLockScreen').classList.remove('hidden');
+        }
+
+        async function submitAccessRequest() {
+            const name = document.getElementById('applyNameInput').value.trim();
+            const memo = document.getElementById('applyMemoInput').value.trim();
+            if (!name) {
+                showToast('お名前を入力してください');
+                return;
+            }
+            if (!fbDb) {
+                showToast('サーバーに接続できません');
+                return;
+            }
+            const btn = document.getElementById('applySubmitBtn');
+            btn.disabled = true;
+            btn.textContent = '送信中...';
+            try {
+                isEditingPending = false;
+                const payload = {
+                    id: deviceId,
+                    name: name,
+                    memo: memo,
+                    status: 'pending',
+                    requestedAt: currentUserRecord?.requestedAt || Date.now(),
+                    updatedAt: Date.now(),
+                    role: 'user'
+                };
+                await fbDb.ref(`${DB_USERS_PATH}/${deviceId}`).set(payload);
+                showToast('利用申請を送信しました！承認をお待ちください');
+            } catch (e) {
+                showToast('送信に失敗しました。通信状況をご確認ください');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✨ 利用申請を送信';
+            }
+        }
+
+        function manualRecheckApproval() {
+            if (!fbDb) {
+                initFirebaseApproval();
+                return;
+            }
+            fbDb.ref(`${DB_USERS_PATH}/${deviceId}`).once('value').then(snap => {
+                const d = snap.val();
+                if (d && d.status === 'approved') {
+                    showToast('承認されました！起動します ✨');
+                } else {
+                    showToast('まだ承認待ちの状態です');
+                }
+            }).catch(() => showToast('確認できませんでした'));
+        }
+
+        function editPendingRequest() {
+            isEditingPending = true;
+            document.getElementById('applyNameInput').value = currentUserRecord?.name || '';
+            document.getElementById('applyMemoInput').value = currentUserRecord?.memo || '';
+            showLockSubState('unregistered');
+        }
+
+        /* オーナー管理パネル */
+        let isWatchingAllUsers = false;
+        function startWatchingAllUsers() {
+            if (!fbDb || isWatchingAllUsers) return;
+            isWatchingAllUsers = true;
+            fbDb.ref(DB_USERS_PATH).on('value', (snap) => {
+                allUsersMap = snap.val() || {};
+                updateAdminPendingBadges();
+                if (adminAuthenticated) {
+                    renderAdminDashboard();
+                }
+            });
+        }
+
+        function updateAdminPendingBadges() {
+            const pendingCount = Object.values(allUsersMap).filter(u => u && u.status === 'pending').length;
+            const isAdmin = currentUserRecord && currentUserRecord.role === 'admin';
+            const navBadge = document.getElementById('navAdminPendingBadge');
+            const setPill = document.getElementById('settingsAdminPendingPill');
+
+            if (isAdmin && pendingCount > 0) {
+                navBadge.textContent = pendingCount;
+                navBadge.classList.remove('hidden');
+                setPill.textContent = `${pendingCount}件待ち`;
+                setPill.classList.remove('hidden');
+            } else {
+                navBadge.classList.add('hidden');
+                setPill.classList.add('hidden');
+            }
+        }
+
+        function openAdminAuthModal() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            document.getElementById('adminPinError').classList.add('hidden');
+            if (adminAuthenticated) {
+                document.getElementById('adminPinView').classList.add('hidden');
+                document.getElementById('adminDashboardView').classList.remove('hidden');
+                startWatchingAllUsers();
+                renderAdminDashboard();
+            } else {
+                document.getElementById('adminPinView').classList.remove('hidden');
+                document.getElementById('adminDashboardView').classList.add('hidden');
+                const inp = document.getElementById('adminPinInput');
+                inp.value = '';
+                setTimeout(() => inp.focus(), 100);
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        function verifyAdminPin() {
+            const val = document.getElementById('adminPinInput').value.trim();
+            if (val === ADMIN_PIN) {
+                adminAuthenticated = true;
+                document.getElementById('adminPinView').classList.add('hidden');
+                document.getElementById('adminDashboardView').classList.remove('hidden');
+                startWatchingAllUsers();
+                renderAdminDashboard();
+                showToast('オーナー認証に成功しました 👑');
+            } else {
+                document.getElementById('adminPinError').classList.remove('hidden');
+                document.getElementById('adminPinInput').value = '';
+            }
+        }
+
+        async function approveCurrentDeviceAsOwner() {
+            if (!fbDb) {
+                showToast('Firebase未接続のため登録できません');
+                return;
+            }
+            try {
+                const payload = {
+                    id: deviceId,
+                    name: 'オーナー',
+                    memo: '管理者端末',
+                    status: 'approved',
+                    role: 'admin',
+                    requestedAt: currentUserRecord?.requestedAt || Date.now(),
+                    updatedAt: Date.now()
+                };
+                await fbDb.ref(`${DB_USERS_PATH}/${deviceId}`).set(payload);
+                localStorage.setItem('hirocook_cached_approval', JSON.stringify(payload));
+                closeAdminModal();
+                showToast('オーナー端末として承認＆起動しました！👑');
+            } catch (e) {
+                showToast('登録に失敗しました');
+            }
+        }
+
+        function setAdminFilter(f) {
+            adminFilter = f;
+            renderAdminDashboard();
+        }
+
+        function renderAdminDashboard() {
+            const users = Object.values(allUsersMap).filter(Boolean).sort((a, b) => (b.updatedAt || b.requestedAt || 0) - (a.updatedAt || a.requestedAt || 0));
+            const counts = {
+                pending: users.filter(u => u.status === 'pending').length,
+                approved: users.filter(u => u.status === 'approved').length,
+                blocked: users.filter(u => u.status === 'blocked').length,
+                all: users.length
+            };
+
+            const tabs = [
+                { id: 'pending', label: '承認待ち' },
+                { id: 'approved', label: '承認済み' },
+                { id: 'blocked', label: '停止中' },
+                { id: 'all', label: 'すべて' }
+            ];
+            document.getElementById('adminFilterTabs').innerHTML = tabs.map(t => `
+                <button onclick="setAdminFilter('${t.id}')"
+                    class="py-2 px-1 rounded-xl text-[11px] font-bold border transition text-center
+                    ${adminFilter === t.id ? 'gold-gradient text-navy-950 border-gold-400' : 'bg-navy-800 border-slate-700 text-slate-300'}">
+                    ${t.label}<br><span class="text-[10px]">(${counts[t.id]})</span>
+                </button>
+            `).join('');
+
+            const filtered = adminFilter === 'all' ? users : users.filter(u => u.status === adminFilter);
+            const listHost = document.getElementById('adminUsersList');
+            if (filtered.length === 0) {
+                listHost.innerHTML = `<div class="bg-navy-800/60 rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-700/60">該当するユーザーはいません</div>`;
+                return;
+            }
+
+            listHost.innerHTML = filtered.map(u => {
+                const isSelf = u.id === deviceId;
+                const badgeMap = {
+                    pending: '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">承認待ち</span>',
+                    approved: '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">承認済み</span>',
+                    blocked: '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/40">停止中</span>'
+                };
+                const roleTag = u.role === 'admin' ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gold-400/20 text-gold-200">👑オーナー</span>' : '';
+                const dt = u.requestedAt ? new Date(u.requestedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+
+                return `
+                    <div class="bg-navy-800 rounded-2xl p-3.5 border border-slate-700/80 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-sm font-black text-white">${escapeHtml(u.name || '名称未設定')}</span>
+                                    ${roleTag}
+                                    ${isSelf ? '<span class="text-[10px] text-gold-300">(この端末)</span>' : ''}
+                                </div>
+                                ${u.memo ? `<p class="text-xs text-slate-300 mt-0.5">メモ: ${escapeHtml(u.memo)}</p>` : ''}
+                                <p class="text-[10px] text-slate-400 mt-0.5">申請: ${dt} / ID: ${escapeHtml((u.id || '').slice(-8).toUpperCase())}</p>
+                            </div>
+                            ${badgeMap[u.status] || ''}
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 pt-1 border-t border-slate-700/60">
+                            <button onclick="adminUpdateUserStatus('${escapeJs(u.id)}', 'approved')" class="py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 text-[11px] font-bold">承認</button>
+                            <button onclick="adminUpdateUserStatus('${escapeJs(u.id)}', 'blocked')" class="py-1.5 rounded-lg bg-red-600/25 hover:bg-red-600/40 text-red-200 border border-red-500/40 text-[11px] font-bold">停止</button>
+                            <button onclick="adminUpdateUserStatus('${escapeJs(u.id)}', 'pending')" class="py-1.5 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 text-amber-200 border border-amber-500/40 text-[11px] font-bold">待機に戻す</button>
+                            <button onclick="adminDeleteUser('${escapeJs(u.id)}')" class="py-1.5 rounded-lg bg-navy-900 hover:bg-red-950 text-slate-400 hover:text-red-300 border border-slate-700 text-[11px] font-bold">削除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function adminUpdateUserStatus(uid, newStatus) {
+            if (!fbDb) return;
+            try {
+                await fbDb.ref(`${DB_USERS_PATH}/${uid}`).update({ status: newStatus, updatedAt: Date.now() });
+                const labels = { approved: '承認しました', blocked: '利用停止にしました', pending: '承認待ちに戻しました' };
+                showToast(labels[newStatus] || '更新しました');
+            } catch (e) {
+                showToast('更新に失敗しました');
+            }
+        }
+
+        async function adminDeleteUser(uid) {
+            if (!fbDb) return;
+            try {
+                await fbDb.ref(`${DB_USERS_PATH}/${uid}`).remove();
+                showToast('ユーザーデータを削除しました');
+            } catch (e) {
+                showToast('削除に失敗しました');
+            }
+        }
+
+        function updateSettingsApprovalInfo() {
+            const nameEl = document.getElementById('settingsUserName');
+            const roleEl = document.getElementById('settingsUserRole');
+            const idEl = document.getElementById('settingsDeviceId');
+            if (!nameEl) return;
+            nameEl.textContent = currentUserRecord?.name || '-';
+            roleEl.textContent = currentUserRecord?.role === 'admin' ? '👑 オーナー（管理者）' : '一般メンバー';
+            idEl.textContent = deviceId ? deviceId.slice(-8).toUpperCase() : '-';
+        }
+
+        /* =====================================================================
+         * 2. 食材・調味料マスター定義（タップ選択式）
          * ===================================================================== */
         const INGREDIENT_CATEGORIES = [
             {
                 id: 'veg', label: '🥬 野菜',
                 items: [
-                    { id: 'onion', name: '玉ねぎ', icon: '🧅' },
-                    { id: 'carrot', name: 'にんじん', icon: '🥕' },
-                    { id: 'potato', name: 'じゃがいも', icon: '🥔' },
-                    { id: 'cabbage', name: 'キャベツ', icon: '🥬' },
-                    { id: 'napacabbage', name: '白菜', icon: '🥬' },
-                    { id: 'daikon', name: '大根', icon: '🤍' },
-                    { id: 'beansprout', name: 'もやし', icon: '🌱' },
-                    { id: 'negi', name: '長ねぎ', icon: '🧅' },
-                    { id: 'konegi', name: '小ねぎ', icon: '🌿' },
-                    { id: 'broccoli', name: 'ブロッコリー', icon: '🥦' },
-                    { id: 'spinach', name: 'ほうれん草', icon: '🍃' },
-                    { id: 'komatsuna', name: '小松菜', icon: '🥬' },
-                    { id: 'pepper', name: 'ピーマン', icon: '🫑' },
-                    { id: 'paprika', name: 'パプリカ', icon: '🫑' },
-                    { id: 'eggplant', name: 'なす', icon: '🍆' },
-                    { id: 'tomato', name: 'トマト', icon: '🍅' },
-                    { id: 'minitomato', name: 'ミニトマト', icon: '🍅' },
-                    { id: 'cucumber', name: 'きゅうり', icon: '🥒' },
-                    { id: 'lettuce', name: 'レタス', icon: '🥗' },
-                    { id: 'shimeji', name: 'しめじ', icon: '🍄' },
-                    { id: 'enoki', name: 'えのき', icon: '🍄' },
-                    { id: 'eringi', name: 'エリンギ', icon: '🍄' },
-                    { id: 'shiitake', name: 'しいたけ', icon: '🍄' },
-                    { id: 'maitake', name: 'まいたけ', icon: '🍄' },
-                    { id: 'garlic', name: 'にんにく', icon: '🧄' },
-                    { id: 'ginger', name: 'しょうが', icon: '🫚' },
-                    { id: 'avocado', name: 'アボカド', icon: '🥑' },
-                    { id: 'pumpkin', name: 'かぼちゃ', icon: '🎃' },
-                    { id: 'lotusroot', name: 'れんこん', icon: '🪷' },
-                    { id: 'burdock', name: 'ごぼう', icon: '🪵' },
-                    { id: 'nira', name: 'ニラ', icon: '🌿' },
-                    { id: 'shiso', name: '大葉', icon: '🌿' },
-                    { id: 'zucchini', name: 'ズッキーニ', icon: '🥒' },
-                    { id: 'asparagus', name: 'アスパラ', icon: '🎋' },
-                    { id: 'celery', name: 'セロリ', icon: '🥬' },
-                    { id: 'sweetpotato', name: 'さつまいも', icon: '🍠' },
-                    { id: 'mizuna', name: '水菜', icon: '🌿' },
-                    { id: 'okra', name: 'オクラ', icon: '✳️' }
+                    { id: 'onion', name: '玉ねぎ', icon: '🧅' }, { id: 'carrot', name: 'にんじん', icon: '🥕' },
+                    { id: 'potato', name: 'じゃがいも', icon: '🥔' }, { id: 'cabbage', name: 'キャベツ', icon: '🥬' },
+                    { id: 'napacabbage', name: '白菜', icon: '🥬' }, { id: 'daikon', name: '大根', icon: '🤍' },
+                    { id: 'beansprout', name: 'もやし', icon: '🌱' }, { id: 'negi', name: '長ねぎ', icon: '🧅' },
+                    { id: 'konegi', name: '小ねぎ', icon: '🌿' }, { id: 'broccoli', name: 'ブロッコリー', icon: '🥦' },
+                    { id: 'spinach', name: 'ほうれん草', icon: '🍃' }, { id: 'komatsuna', name: '小松菜', icon: '🥬' },
+                    { id: 'pepper', name: 'ピーマン', icon: '🫑' }, { id: 'paprika', name: 'パプリカ', icon: '🫑' },
+                    { id: 'eggplant', name: 'なす', icon: '🍆' }, { id: 'tomato', name: 'トマト', icon: '🍅' },
+                    { id: 'minitomato', name: 'ミニトマト', icon: '🍅' }, { id: 'cucumber', name: 'きゅうり', icon: '🥒' },
+                    { id: 'lettuce', name: 'レタス', icon: '🥗' }, { id: 'shimeji', name: 'しめじ', icon: '🍄' },
+                    { id: 'enoki', name: 'えのき', icon: '🍄' }, { id: 'eringi', name: 'エリンギ', icon: '🍄' },
+                    { id: 'shiitake', name: 'しいたけ', icon: '🍄' }, { id: 'maitake', name: 'まいたけ', icon: '🍄' },
+                    { id: 'garlic', name: 'にんにく', icon: '🧄' }, { id: 'ginger', name: 'しょうが', icon: '🫚' },
+                    { id: 'avocado', name: 'アボカド', icon: '🥑' }, { id: 'pumpkin', name: 'かぼちゃ', icon: '🎃' },
+                    { id: 'lotusroot', name: 'れんこん', icon: '🪷' }, { id: 'burdock', name: 'ごぼう', icon: '🪵' },
+                    { id: 'nira', name: 'ニラ', icon: '🌿' }, { id: 'shiso', name: '大葉', icon: '🌿' },
+                    { id: 'zucchini', name: 'ズッキーニ', icon: '🥒' }, { id: 'asparagus', name: 'アスパラ', icon: '🎋' },
+                    { id: 'celery', name: 'セロリ', icon: '🥬' }, { id: 'sweetpotato', name: 'さつまいも', icon: '🍠' },
+                    { id: 'mizuna', name: '水菜', icon: '🌿' }, { id: 'okra', name: 'オクラ', icon: '✳️' }
                 ]
             },
             {
                 id: 'meat', label: '🥩 肉類',
                 items: [
-                    { id: 'chicken_thigh', name: '鶏もも肉', icon: '🍗' },
-                    { id: 'chicken_breast', name: '鶏むね肉', icon: '🍗' },
-                    { id: 'sasami', name: '鶏ささみ', icon: '🍗' },
-                    { id: 'chicken_mince', name: '鶏ひき肉', icon: '🍖' },
-                    { id: 'pork_belly', name: '豚バラ肉', icon: '🥓' },
-                    { id: 'pork_koma', name: '豚こま肉', icon: '🥩' },
-                    { id: 'pork_loin', name: '豚ロース', icon: '🥩' },
-                    { id: 'pork_mince', name: '豚ひき肉', icon: '🍖' },
-                    { id: 'beef_koma', name: '牛こま・薄切り', icon: '🥩' },
-                    { id: 'minced_meat', name: '合いびき肉', icon: '🍖' },
-                    { id: 'bacon', name: 'ベーコン', icon: '🥓' },
-                    { id: 'wiener', name: 'ソーセージ', icon: '🌭' },
-                    { id: 'ham', name: 'ハム', icon: '🍖' },
-                    { id: 'teba', name: '鶏手羽元・手羽先', icon: '🍗' },
+                    { id: 'chicken_thigh', name: '鶏もも肉', icon: '🍗' }, { id: 'chicken_breast', name: '鶏むね肉', icon: '🍗' },
+                    { id: 'sasami', name: '鶏ささみ', icon: '🍗' }, { id: 'chicken_mince', name: '鶏ひき肉', icon: '🍖' },
+                    { id: 'pork_belly', name: '豚バラ肉', icon: '🥓' }, { id: 'pork_koma', name: '豚こま肉', icon: '🥩' },
+                    { id: 'pork_loin', name: '豚ロース', icon: '🥩' }, { id: 'pork_mince', name: '豚ひき肉', icon: '🍖' },
+                    { id: 'beef_koma', name: '牛こま・薄切り', icon: '🥩' }, { id: 'minced_meat', name: '合いびき肉', icon: '🍖' },
+                    { id: 'bacon', name: 'ベーコン', icon: '🥓' }, { id: 'wiener', name: 'ソーセージ', icon: '🌭' },
+                    { id: 'ham', name: 'ハム', icon: '🍖' }, { id: 'teba', name: '鶏手羽元・手羽先', icon: '🍗' },
                     { id: 'salad_chicken', name: 'サラダチキン', icon: '🍗' }
                 ]
             },
             {
                 id: 'fish', label: '🐟 魚介類',
                 items: [
-                    { id: 'salmon', name: '鮭・サーモン', icon: '🐟' },
-                    { id: 'mackerel', name: 'さば', icon: '🐟' },
-                    { id: 'sabacan', name: 'さば缶', icon: '🥫' },
-                    { id: 'tunacan', name: 'ツナ缶', icon: '🥫' },
-                    { id: 'yellowtail', name: 'ぶり', icon: '🐟' },
-                    { id: 'cod', name: 'たら', icon: '🐟' },
-                    { id: 'shrimp', name: 'えび', icon: '🦐' },
-                    { id: 'squid', name: 'いか', icon: '🦑' },
-                    { id: 'octopus', name: 'たこ', icon: '🐙' },
-                    { id: 'clam', name: 'あさり', icon: '🐚' },
-                    { id: 'shirasu', name: 'しらす', icon: '🐟' },
-                    { id: 'scallop', name: 'ほたて', icon: '🐚' },
-                    { id: 'chikuwa', name: 'ちくわ', icon: '🍢' },
-                    { id: 'kanikama', name: 'カニカマ', icon: '🦀' },
-                    { id: 'mentaiko', name: '明太子・たらこ', icon: '🔴' },
-                    { id: 'bonito', name: 'かつお節', icon: '🐟' }
+                    { id: 'salmon', name: '鮭・サーモン', icon: '🐟' }, { id: 'mackerel', name: 'さば', icon: '🐟' },
+                    { id: 'sabacan', name: 'さば缶', icon: '🥫' }, { id: 'tunacan', name: 'ツナ缶', icon: '🥫' },
+                    { id: 'yellowtail', name: 'ぶり', icon: '🐟' }, { id: 'cod', name: 'たら', icon: '🐟' },
+                    { id: 'shrimp', name: 'えび', icon: '🦐' }, { id: 'squid', name: 'いか', icon: '🦑' },
+                    { id: 'octopus', name: 'たこ', icon: '🐙' }, { id: 'clam', name: 'あさり', icon: '🐚' },
+                    { id: 'shirasu', name: 'しらす', icon: '🐟' }, { id: 'scallop', name: 'ほたて', icon: '🐚' },
+                    { id: 'chikuwa', name: 'ちくわ', icon: '🍢' }, { id: 'kanikama', name: 'カニカマ', icon: '🦀' },
+                    { id: 'mentaiko', name: '明太子・たらこ', icon: '🔴' }, { id: 'bonito', name: 'かつお節', icon: '🐟' }
                 ]
             },
             {
-                id: 'carb', label: '🍝 麺・主食',
+                id: 'carb', label: '🍝 麺・ご飯',
                 items: [
-                    { id: 'pasta', name: 'パスタ', icon: '🍝' },
-                    { id: 'udon', name: 'うどん', icon: '🍜' },
-                    { id: 'yakisoba', name: '焼きそば麺', icon: '🍜' },
-                    { id: 'ramen', name: '中華麺', icon: '🍜' },
-                    { id: 'somen', name: 'そうめん', icon: '🥢' },
-                    { id: 'soba', name: 'そば', icon: '🥢' },
-                    { id: 'rice', name: 'ご飯・冷やご飯', icon: '🍚' },
-                    { id: 'bread', name: '食パン', icon: '🍞' },
-                    { id: 'baguette', name: 'バゲット', icon: '🥖' },
-                    { id: 'mochi', name: '餅', icon: '🍡' },
-                    { id: 'macaroni', name: 'マカロニ', icon: '🍝' },
-                    { id: 'harusame', name: '春雨', icon: '🍜' }
+                    { id: 'pasta', name: 'パスタ', icon: '🍝' }, { id: 'udon', name: 'うどん', icon: '🍜' },
+                    { id: 'yakisoba', name: '焼きそば麺', icon: '🍜' }, { id: 'ramen', name: '中華麺', icon: '🍜' },
+                    { id: 'somen', name: 'そうめん', icon: '🥢' }, { id: 'soba', name: 'そば', icon: '🥢' },
+                    { id: 'rice', name: 'ご飯・冷やご飯', icon: '🍚' }, { id: 'bread', name: '食パン', icon: '🍞' },
+                    { id: 'baguette', name: 'バゲット', icon: '🥖' }, { id: 'mochi', name: '餅', icon: '🍡' },
+                    { id: 'macaroni', name: 'マカロニ', icon: '🍝' }, { id: 'harusame', name: '春雨', icon: '🍜' }
                 ]
             },
             {
                 id: 'dairy', label: '🥚 卵・豆腐・乳',
                 items: [
-                    { id: 'egg', name: '卵', icon: '🥚' },
-                    { id: 'tofu', name: '豆腐', icon: '⬜' },
-                    { id: 'atsuage', name: '厚揚げ', icon: '🟧' },
-                    { id: 'aburaage', name: '油揚げ', icon: '🟨' },
-                    { id: 'natto', name: '納豆', icon: '🫘' },
-                    { id: 'cheese', name: 'とろけるチーズ', icon: '🧀' },
-                    { id: 'milk', name: '牛乳', icon: '🥛' },
-                    { id: 'cream', name: '生クリーム', icon: '🥛' },
-                    { id: 'yogurt', name: 'ヨーグルト', icon: '🥣' },
-                    { id: 'cream_cheese', name: 'クリームチーズ', icon: '🧀' },
-                    { id: 'kimchi', name: 'キムチ', icon: '🌶️' },
-                    { id: 'corn_can', name: 'コーン缶', icon: '🌽' },
+                    { id: 'egg', name: '卵', icon: '🥚' }, { id: 'tofu', name: '豆腐', icon: '⬜' },
+                    { id: 'atsuage', name: '厚揚げ', icon: '🟧' }, { id: 'aburaage', name: '油揚げ', icon: '🟨' },
+                    { id: 'natto', name: '納豆', icon: '🫘' }, { id: 'cheese', name: 'とろけるチーズ', icon: '🧀' },
+                    { id: 'milk', name: '牛乳', icon: '🥛' }, { id: 'cream', name: '生クリーム', icon: '🥛' },
+                    { id: 'yogurt', name: 'ヨーグルト', icon: '🥣' }, { id: 'cream_cheese', name: 'クリームチーズ', icon: '🧀' },
+                    { id: 'kimchi', name: 'キムチ', icon: '🌶️' }, { id: 'corn_can', name: 'コーン缶', icon: '🌽' },
                     { id: 'tomato_can_ing', name: 'トマト缶', icon: '🥫' }
                 ]
             },
             {
                 id: 'seasoning', label: '🧂 調味料',
                 items: [
-                    { id: 'soy', name: '醤油', icon: '🍾' },
-                    { id: 'sake', name: '料理酒', icon: '🍶' },
-                    { id: 'mirin', name: 'みりん', icon: '🍾' },
-                    { id: 'sugar', name: '砂糖', icon: '🧂' },
-                    { id: 'salt', name: '塩', icon: '🧂' },
-                    { id: 'pepper_s', name: 'こしょう', icon: '🧂' },
-                    { id: 'salad_oil', name: 'サラダ油', icon: '🫗' },
-                    { id: 'sesame_oil', name: 'ごま油', icon: '🫗' },
-                    { id: 'olive_oil', name: 'オリーブオイル', icon: '🫒' },
-                    { id: 'miso', name: '味噌', icon: '🥣' },
-                    { id: 'vinegar', name: '酢', icon: '🍾' },
-                    { id: 'mayo', name: 'マヨネーズ', icon: '🧴' },
-                    { id: 'ketchup', name: 'ケチャップ', icon: '🍅' },
-                    { id: 'worcester', name: 'ウスター・中濃ソース', icon: '🍾' },
-                    { id: 'mentsuyu', name: 'めんつゆ', icon: '🍾' },
-                    { id: 'shirodashi', name: '白だし', icon: '🍾' },
-                    { id: 'chicken_soup', name: '鶏ガラスープの素', icon: '🍲' },
-                    { id: 'consomme', name: 'コンソメ', icon: '🍲' },
-                    { id: 'dashi', name: '顆粒だしの素', icon: '🍲' },
-                    { id: 'oyster', name: 'オイスターソース', icon: '🦪' },
-                    { id: 'doubanjiang', name: '豆板醤', icon: '🌶️' },
-                    { id: 'ponzu', name: 'ポン酢', icon: '🍋' },
-                    { id: 'yuzukosho', name: '柚子胡椒', icon: '🟢' },
-                    { id: 'wasabi', name: 'わさび', icon: '🟢' },
-                    { id: 'garlic_tube', name: 'にんにくチューブ', icon: '🧄' },
-                    { id: 'ginger_tube', name: 'しょうがチューブ', icon: '🫚' },
-                    { id: 'curry', name: 'カレー粉', icon: '🍛' },
-                    { id: 'balsamic', name: 'バルサミコ酢', icon: '🍇' },
-                    { id: 'butter', name: 'バター', icon: '🧈' },
-                    { id: 'parmesan', name: '粉チーズ', icon: '🧀' },
-                    { id: 'katakuriko', name: '片栗粉', icon: '🌾' },
-                    { id: 'flour', name: '小麦粉', icon: '🌾' },
-                    { id: 'shiokonbu', name: '塩昆布', icon: '⬛' },
-                    { id: 'yakiniku', name: '焼肉のたれ', icon: '🥩' },
+                    { id: 'soy', name: '醤油', icon: '🍾' }, { id: 'sake', name: '料理酒', icon: '🍶' },
+                    { id: 'mirin', name: 'みりん', icon: '🍾' }, { id: 'sugar', name: '砂糖', icon: '🧂' },
+                    { id: 'salt', name: '塩', icon: '🧂' }, { id: 'pepper_s', name: 'こしょう', icon: '🧂' },
+                    { id: 'salad_oil', name: 'サラダ油', icon: '🫗' }, { id: 'sesame_oil', name: 'ごま油', icon: '🫗' },
+                    { id: 'olive_oil', name: 'オリーブオイル', icon: '🫒' }, { id: 'miso', name: '味噌', icon: '🥣' },
+                    { id: 'vinegar', name: '酢', icon: '🍾' }, { id: 'mayo', name: 'マヨネーズ', icon: '🧴' },
+                    { id: 'ketchup', name: 'ケチャップ', icon: '🍅' }, { id: 'worcester', name: 'ウスター・中濃ソース', icon: '🍾' },
+                    { id: 'mentsuyu', name: 'めんつゆ', icon: '🍾' }, { id: 'shirodashi', name: '白だし', icon: '🍾' },
+                    { id: 'chicken_soup', name: '鶏ガラスープの素', icon: '🍲' }, { id: 'consomme', name: 'コンソメ', icon: '🍲' },
+                    { id: 'dashi', name: '顆粒だしの素', icon: '🍲' }, { id: 'oyster', name: 'オイスターソース', icon: '🦪' },
+                    { id: 'doubanjiang', name: '豆板醤', icon: '🌶️' }, { id: 'ponzu', name: 'ポン酢', icon: '🍋' },
+                    { id: 'yuzukosho', name: '柚子胡椒', icon: '🟢' }, { id: 'wasabi', name: 'わさび', icon: '🟢' },
+                    { id: 'garlic_tube', name: 'にんにくチューブ', icon: '🧄' }, { id: 'ginger_tube', name: 'しょうがチューブ', icon: '🫚' },
+                    { id: 'curry', name: 'カレー粉', icon: '🍛' }, { id: 'balsamic', name: 'バルサミコ酢', icon: '🍇' },
+                    { id: 'butter', name: 'バター', icon: '🧈' }, { id: 'parmesan', name: '粉チーズ', icon: '🧀' },
+                    { id: 'katakuriko', name: '片栗粉', icon: '🌾' }, { id: 'flour', name: '小麦粉', icon: '🌾' },
+                    { id: 'shiokonbu', name: '塩昆布', icon: '⬛' }, { id: 'yakiniku', name: '焼肉のたれ', icon: '🥩' },
                     { id: 'sukiyaki', name: 'すき焼きのたれ', icon: '🍲' }
                 ]
             }
@@ -714,10 +1159,10 @@
             chinese: ['soy', 'sake', 'sesame_oil', 'oyster', 'chicken_soup', 'doubanjiang', 'garlic_tube', 'ginger_tube', 'katakuriko', 'vinegar']
         };
 
-        const GENRES = ['すべて', '肉料理', '魚料理', 'イタリアン', '和洋折衷', '和食', '中華', '麺・パスタ', 'ご飯・丼', '副菜・サラダ', 'おつまみ・汁物'];
+        const GENRES = ['すべて', '肉料理', '魚料理', 'イタリアン', '和洋折衷', '和食', '中華', '麺・丼', 'スープ・副菜', 'おつまみ'];
 
         /* =====================================================================
-         * 2. 580品以上の本格オフラインレシピデータベース構築
+         * 3. 580品以上の本格オフラインレシピデータベース構築
          * ===================================================================== */
         let BUILTIN_RECIPES = [];
 
@@ -747,16 +1192,14 @@
                 });
             }
 
-            // (A) 厳選シグネチャーレシピ（和洋折衷・人気王道）
+            // (A) 厳選シグネチャーレシピ
             const signatures = [
                 {
-                    name: '明太バター醤油パスタ', genre: '和洋折衷', subGenres: ['和洋折衷', '麺・パスタ', 'イタリアン'], time: 12, kcal: 540,
+                    name: '明太バター醤油パスタ', genre: '和洋折衷', subGenres: ['和洋折衷', '麺・丼', 'イタリアン'], time: 12, kcal: 540,
                     mainIngredients: ['pasta', 'mentaiko', 'shiso'], seasonings: ['butter', 'soy'],
                     ingredientsList: [
-                        { id: 'pasta', name: 'パスタ', qty: 100, unit: 'g' },
-                        { id: 'mentaiko', name: '明太子・たらこ', qty: 40, unit: 'g' },
-                        { id: 'shiso', name: '大葉', qty: 3, unit: '枚' },
-                        { id: 'butter', name: 'バター', qty: 15, unit: 'g' },
+                        { id: 'pasta', name: 'パスタ', qty: 100, unit: 'g' }, { id: 'mentaiko', name: '明太子・たらこ', qty: 40, unit: 'g' },
+                        { id: 'shiso', name: '大葉', qty: 3, unit: '枚' }, { id: 'butter', name: 'バター', qty: 15, unit: 'g' },
                         { id: 'soy', name: '醤油', qty: 1, unit: '小さじ' }
                     ],
                     steps: [
@@ -771,12 +1214,9 @@
                     name: '鮭とブロッコリーの味噌マヨチーズ焼き', genre: '和洋折衷', subGenres: ['和洋折衷', '魚料理'], time: 15, kcal: 420,
                     mainIngredients: ['salmon', 'broccoli', 'cheese'], seasonings: ['miso', 'mayo', 'mirin'],
                     ingredientsList: [
-                        { id: 'salmon', name: '鮭・サーモン', qty: 1, unit: '切れ' },
-                        { id: 'broccoli', name: 'ブロッコリー', qty: 60, unit: 'g' },
-                        { id: 'cheese', name: 'とろけるチーズ', qty: 30, unit: 'g' },
-                        { id: 'miso', name: '味噌', qty: 1, unit: '小さじ' },
-                        { id: 'mayo', name: 'マヨネーズ', qty: 1.5, unit: '大さじ' },
-                        { id: 'mirin', name: 'みりん', qty: 1, unit: '小さじ' }
+                        { id: 'salmon', name: '鮭・サーモン', qty: 1, unit: '切れ' }, { id: 'broccoli', name: 'ブロッコリー', qty: 60, unit: 'g' },
+                        { id: 'cheese', name: 'とろけるチーズ', qty: 30, unit: 'g' }, { id: 'miso', name: '味噌', qty: 1, unit: '小さじ' },
+                        { id: 'mayo', name: 'マヨネーズ', qty: 1.5, unit: '大さじ' }, { id: 'mirin', name: 'みりん', qty: 1, unit: '小さじ' }
                     ],
                     steps: [
                         '鮭は一口大に切り、ブロッコリーは小房に分けてレンジで2分加熱する。',
@@ -789,12 +1229,9 @@
                     name: '鶏ももと長ねぎの柚子胡椒クリーム煮', genre: '和洋折衷', subGenres: ['和洋折衷', '肉料理'], time: 20, kcal: 480,
                     mainIngredients: ['chicken_thigh', 'negi', 'milk'], seasonings: ['yuzukosho', 'butter', 'consomme'],
                     ingredientsList: [
-                        { id: 'chicken_thigh', name: '鶏もも肉', qty: 140, unit: 'g' },
-                        { id: 'negi', name: '長ねぎ', qty: 0.5, unit: '本' },
-                        { id: 'milk', name: '牛乳', qty: 120, unit: 'ml' },
-                        { id: 'butter', name: 'バター', qty: 10, unit: 'g' },
-                        { id: 'yuzukosho', name: '柚子胡椒', qty: 0.5, unit: '小さじ' },
-                        { id: 'consomme', name: 'コンソメ', qty: 0.5, unit: '小さじ' }
+                        { id: 'chicken_thigh', name: '鶏もも肉', qty: 140, unit: 'g' }, { id: 'negi', name: '長ねぎ', qty: 0.5, unit: '本' },
+                        { id: 'milk', name: '牛乳', qty: 120, unit: 'ml' }, { id: 'butter', name: 'バター', qty: 10, unit: 'g' },
+                        { id: 'yuzukosho', name: '柚子胡椒', qty: 0.5, unit: '小さじ' }, { id: 'consomme', name: 'コンソメ', qty: 0.5, unit: '小さじ' }
                     ],
                     steps: [
                         '鶏もも肉は一口大、長ねぎは斜め切りにする。',
@@ -807,12 +1244,9 @@
                     name: '豚ロースのわさびクリームソテー', genre: '和洋折衷', subGenres: ['和洋折衷', '肉料理'], time: 15, kcal: 490,
                     mainIngredients: ['pork_loin', 'cream', 'shimeji'], seasonings: ['wasabi', 'soy', 'butter'],
                     ingredientsList: [
-                        { id: 'pork_loin', name: '豚ロース', qty: 120, unit: 'g' },
-                        { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' },
-                        { id: 'cream', name: '生クリーム', qty: 60, unit: 'ml' },
-                        { id: 'wasabi', name: 'わさび', qty: 1, unit: '小さじ' },
-                        { id: 'soy', name: '醤油', qty: 1, unit: '小さじ' },
-                        { id: 'butter', name: 'バター', qty: 10, unit: 'g' }
+                        { id: 'pork_loin', name: '豚ロース', qty: 120, unit: 'g' }, { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' },
+                        { id: 'cream', name: '生クリーム', qty: 60, unit: 'ml' }, { id: 'wasabi', name: 'わさび', qty: 1, unit: '小さじ' },
+                        { id: 'soy', name: '醤油', qty: 1, unit: '小さじ' }, { id: 'butter', name: 'バター', qty: 10, unit: 'g' }
                     ],
                     steps: [
                         '豚ロースは筋切りして塩こしょうを振る。',
@@ -822,13 +1256,11 @@
                     tips: 'わさびのキレがクリームのコクを引き締めるビストロ風の一皿です。'
                 },
                 {
-                    name: '豆腐とアボカドの塩昆布カプレーゼ', genre: '和洋折衷', subGenres: ['和洋折衷', '副菜・サラダ', 'おつまみ・汁物'], time: 5, kcal: 210,
+                    name: '豆腐とアボカドの塩昆布カプレーゼ', genre: '和洋折衷', subGenres: ['和洋折衷', 'スープ・副菜', 'おつまみ'], time: 5, kcal: 210,
                     mainIngredients: ['tofu', 'avocado', 'tomato'], seasonings: ['olive_oil', 'shiokonbu', 'pepper_s'],
                     ingredientsList: [
-                        { id: 'tofu', name: '豆腐', qty: 120, unit: 'g' },
-                        { id: 'avocado', name: 'アボカド', qty: 0.5, unit: '個' },
-                        { id: 'tomato', name: 'トマト', qty: 0.5, unit: '個' },
-                        { id: 'shiokonbu', name: '塩昆布', qty: 1, unit: '大さじ' },
+                        { id: 'tofu', name: '豆腐', qty: 120, unit: 'g' }, { id: 'avocado', name: 'アボカド', qty: 0.5, unit: '個' },
+                        { id: 'tomato', name: 'トマト', qty: 0.5, unit: '個' }, { id: 'shiokonbu', name: '塩昆布', qty: 1, unit: '大さじ' },
                         { id: 'olive_oil', name: 'オリーブオイル', qty: 1, unit: '大さじ' }
                     ],
                     steps: [
@@ -841,10 +1273,8 @@
                     name: '鯖缶とトマトの味噌グラタン', genre: '和洋折衷', subGenres: ['和洋折衷', '魚料理'], time: 18, kcal: 440,
                     mainIngredients: ['sabacan', 'tomato', 'cheese'], seasonings: ['miso', 'mayo', 'olive_oil'],
                     ingredientsList: [
-                        { id: 'sabacan', name: 'さば缶', qty: 0.5, unit: '缶' },
-                        { id: 'tomato', name: 'トマト', qty: 0.5, unit: '個' },
-                        { id: 'cheese', name: 'とろけるチーズ', qty: 35, unit: 'g' },
-                        { id: 'miso', name: '味噌', qty: 1, unit: '小さじ' },
+                        { id: 'sabacan', name: 'さば缶', qty: 0.5, unit: '缶' }, { id: 'tomato', name: 'トマト', qty: 0.5, unit: '個' },
+                        { id: 'cheese', name: 'とろけるチーズ', qty: 35, unit: 'g' }, { id: 'miso', name: '味噌', qty: 1, unit: '小さじ' },
                         { id: 'mayo', name: 'マヨネーズ', qty: 1, unit: '大さじ' }
                     ],
                     steps: [
@@ -855,15 +1285,12 @@
                     tips: 'トマトの酸味とさばの旨味、味噌のコクが三位一体になります。'
                 },
                 {
-                    name: 'ほうれん草とベーコンの白だしペペロンチーノ', genre: '和洋折衷', subGenres: ['和洋折衷', '麺・パスタ', 'イタリアン'], time: 12, kcal: 510,
+                    name: 'ほうれん草とベーコンの白だしペペロンチーノ', genre: '和洋折衷', subGenres: ['和洋折衷', '麺・丼', 'イタリアン'], time: 12, kcal: 510,
                     mainIngredients: ['pasta', 'spinach', 'bacon'], seasonings: ['olive_oil', 'shirodashi', 'garlic_tube'],
                     ingredientsList: [
-                        { id: 'pasta', name: 'パスタ', qty: 100, unit: 'g' },
-                        { id: 'spinach', name: 'ほうれん草', qty: 50, unit: 'g' },
-                        { id: 'bacon', name: 'ベーコン', qty: 50, unit: 'g' },
-                        { id: 'olive_oil', name: 'オリーブオイル', qty: 1.5, unit: '大さじ' },
-                        { id: 'shirodashi', name: '白だし', qty: 1, unit: '大さじ' },
-                        { id: 'garlic_tube', name: 'にんにくチューブ', qty: 2, unit: 'cm' }
+                        { id: 'pasta', name: 'パスタ', qty: 100, unit: 'g' }, { id: 'spinach', name: 'ほうれん草', qty: 50, unit: 'g' },
+                        { id: 'bacon', name: 'ベーコン', qty: 50, unit: 'g' }, { id: 'olive_oil', name: 'オリーブオイル', qty: 1.5, unit: '大さじ' },
+                        { id: 'shirodashi', name: '白だし', qty: 1, unit: '大さじ' }, { id: 'garlic_tube', name: 'にんにくチューブ', qty: 2, unit: 'cm' }
                     ],
                     steps: [
                         'パスタを表示通り（約7分）茹でる。',
@@ -873,13 +1300,11 @@
                     tips: '白だしを使うことで塩加減が一発で決まり、上品な旨味が広がります。'
                 },
                 {
-                    name: 'なすとひき肉の味噌ボロネーゼ', genre: '和洋折衷', subGenres: ['和洋折衷', '麺・パスタ', 'イタリアン'], time: 20, kcal: 610,
+                    name: 'なすとひき肉の味噌ボロネーゼ', genre: '和洋折衷', subGenres: ['和洋折衷', '麺・丼', 'イタリアン'], time: 20, kcal: 610,
                     mainIngredients: ['pasta', 'eggplant', 'minced_meat', 'tomato_can_ing'], seasonings: ['miso', 'olive_oil', 'garlic_tube'],
                     ingredientsList: [
-                        { id: 'pasta', name: 'パスタ', qty: 100, unit: 'g' },
-                        { id: 'eggplant', name: 'なす', qty: 1, unit: '本' },
-                        { id: 'minced_meat', name: '合いびき肉', qty: 80, unit: 'g' },
-                        { id: 'tomato_can_ing', name: 'トマト缶', qty: 100, unit: 'g' },
+                        { id: 'pasta', name: 'パスタ', qty: 100, unit: 'g' }, { id: 'eggplant', name: 'なす', qty: 1, unit: '本' },
+                        { id: 'minced_meat', name: '合いびき肉', qty: 80, unit: 'g' }, { id: 'tomato_can_ing', name: 'トマト缶', qty: 100, unit: 'g' },
                         { id: 'miso', name: '味噌', qty: 1, unit: '小さじ' }
                     ],
                     steps: [
@@ -893,10 +1318,8 @@
                     name: '大根と鶏手羽のバルサミコ醤油煮', genre: '和洋折衷', subGenres: ['和洋折衷', '肉料理'], time: 30, kcal: 460,
                     mainIngredients: ['teba', 'daikon'], seasonings: ['balsamic', 'soy', 'sugar', 'garlic_tube'],
                     ingredientsList: [
-                        { id: 'teba', name: '鶏手羽元・手羽先', qty: 3, unit: '本' },
-                        { id: 'daikon', name: '大根', qty: 120, unit: 'g' },
-                        { id: 'balsamic', name: 'バルサミコ酢', qty: 1.5, unit: '大さじ' },
-                        { id: 'soy', name: '醤油', qty: 1.5, unit: '大さじ' },
+                        { id: 'teba', name: '鶏手羽元・手羽先', qty: 3, unit: '本' }, { id: 'daikon', name: '大根', qty: 120, unit: 'g' },
+                        { id: 'balsamic', name: 'バルサミコ酢', qty: 1.5, unit: '大さじ' }, { id: 'soy', name: '醤油', qty: 1.5, unit: '大さじ' },
                         { id: 'sugar', name: '砂糖', qty: 1, unit: '大さじ' }
                     ],
                     steps: [
@@ -907,13 +1330,11 @@
                     tips: 'バルサミコ酢のフルーティーな酸味でお肉がほろほろに柔らかくなります。'
                 },
                 {
-                    name: 'とろとろ半熟卵の親子丼', genre: 'ご飯・丼', subGenres: ['ご飯・丼', '和食', '肉料理'], time: 12, kcal: 580,
+                    name: 'とろとろ半熟卵の親子丼', genre: '麺・丼', subGenres: ['麺・丼', '和食', '肉料理'], time: 12, kcal: 580,
                     mainIngredients: ['rice', 'chicken_thigh', 'egg', 'onion'], seasonings: ['mentsuyu', 'mirin'],
                     ingredientsList: [
-                        { id: 'rice', name: 'ご飯・冷やご飯', qty: 180, unit: 'g' },
-                        { id: 'chicken_thigh', name: '鶏もも肉', qty: 100, unit: 'g' },
-                        { id: 'egg', name: '卵', qty: 2, unit: '個' },
-                        { id: 'onion', name: '玉ねぎ', qty: 0.25, unit: '個' },
+                        { id: 'rice', name: 'ご飯・冷やご飯', qty: 180, unit: 'g' }, { id: 'chicken_thigh', name: '鶏もも肉', qty: 100, unit: 'g' },
+                        { id: 'egg', name: '卵', qty: 2, unit: '個' }, { id: 'onion', name: '玉ねぎ', qty: 0.25, unit: '個' },
                         { id: 'mentsuyu', name: 'めんつゆ', qty: 2, unit: '大さじ' }
                     ],
                     steps: [
@@ -924,13 +1345,11 @@
                     tips: '卵を2回に分けて入れるだけでお店のようなとろとろ食感に。'
                 },
                 {
-                    name: 'えびとブロッコリーの本格アヒージョ', genre: 'イタリアン', subGenres: ['イタリアン', '魚料理', 'おつまみ・汁物'], time: 10, kcal: 310,
+                    name: 'えびとブロッコリーの本格アヒージョ', genre: 'イタリアン', subGenres: ['イタリアン', '魚料理', 'おつまみ'], time: 10, kcal: 310,
                     mainIngredients: ['shrimp', 'broccoli', 'garlic'], seasonings: ['olive_oil', 'salt', 'pepper_s'],
                     ingredientsList: [
-                        { id: 'shrimp', name: 'えび', qty: 80, unit: 'g' },
-                        { id: 'broccoli', name: 'ブロッコリー', qty: 60, unit: 'g' },
-                        { id: 'garlic', name: 'にんにく', qty: 1, unit: '片' },
-                        { id: 'olive_oil', name: 'オリーブオイル', qty: 4, unit: '大さじ' },
+                        { id: 'shrimp', name: 'えび', qty: 80, unit: 'g' }, { id: 'broccoli', name: 'ブロッコリー', qty: 60, unit: 'g' },
+                        { id: 'garlic', name: 'にんにく', qty: 1, unit: '片' }, { id: 'olive_oil', name: 'オリーブオイル', qty: 4, unit: '大さじ' },
                         { id: 'salt', name: '塩', qty: 0.5, unit: '小さじ' }
                     ],
                     steps: [
@@ -941,13 +1360,11 @@
                     tips: 'バゲットや食パンをオイルに浸して食べるのがおすすめです。'
                 },
                 {
-                    name: '豚キムチチーズの旨辛鉄板焼き', genre: '肉料理', subGenres: ['肉料理', 'おつまみ・汁物'], time: 10, kcal: 460,
+                    name: '豚キムチチーズの旨辛鉄板焼き', genre: '肉料理', subGenres: ['肉料理', 'おつまみ'], time: 10, kcal: 460,
                     mainIngredients: ['pork_belly', 'kimchi', 'cheese', 'nira'], seasonings: ['sesame_oil', 'soy'],
                     ingredientsList: [
-                        { id: 'pork_belly', name: '豚バラ肉', qty: 100, unit: 'g' },
-                        { id: 'kimchi', name: 'キムチ', qty: 80, unit: 'g' },
-                        { id: 'cheese', name: 'とろけるチーズ', qty: 35, unit: 'g' },
-                        { id: 'nira', name: 'ニラ', qty: 30, unit: 'g' },
+                        { id: 'pork_belly', name: '豚バラ肉', qty: 100, unit: 'g' }, { id: 'kimchi', name: 'キムチ', qty: 80, unit: 'g' },
+                        { id: 'cheese', name: 'とろけるチーズ', qty: 35, unit: 'g' }, { id: 'nira', name: 'ニラ', qty: 30, unit: 'g' },
                         { id: 'sesame_oil', name: 'ごま油', qty: 1, unit: '小さじ' }
                     ],
                     steps: [
@@ -959,8 +1376,7 @@
             ];
             signatures.forEach(addRecipe);
 
-            // (B) 料理学的バリデーション済みプロ・マトリクス展開（合計580品以上）
-            // 1. 肉料理マトリクス (10肉 × 12野菜 × 2パターン = 240品)
+            // (B) 肉料理マトリクス (240品)
             const meats = [
                 { id: 'pork_belly', name: '豚バラ肉', qty: 100, unit: 'g', kcal: 280 },
                 { id: 'pork_koma', name: '豚こま肉', qty: 100, unit: 'g', kcal: 210 },
@@ -974,18 +1390,12 @@
                 { id: 'salad_chicken', name: 'サラダチキン', qty: 100, unit: 'g', kcal: 120 }
             ];
             const meatVegs = [
-                { id: 'cabbage', name: 'キャベツ', qty: 80, unit: 'g' },
-                { id: 'onion', name: '玉ねぎ', qty: 0.5, unit: '個' },
-                { id: 'beansprout', name: 'もやし', qty: 100, unit: 'g' },
-                { id: 'pepper', name: 'ピーマン', qty: 2, unit: '個' },
-                { id: 'eggplant', name: 'なす', qty: 1, unit: '本' },
-                { id: 'broccoli', name: 'ブロッコリー', qty: 60, unit: 'g' },
-                { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' },
-                { id: 'negi', name: '長ねぎ', qty: 0.5, unit: '本' },
-                { id: 'potato', name: 'じゃがいも', qty: 1, unit: '個' },
-                { id: 'napacabbage', name: '白菜', qty: 100, unit: 'g' },
-                { id: 'spinach', name: 'ほうれん草', qty: 60, unit: 'g' },
-                { id: 'komatsuna', name: '小松菜', qty: 70, unit: 'g' }
+                { id: 'cabbage', name: 'キャベツ', qty: 80, unit: 'g' }, { id: 'onion', name: '玉ねぎ', qty: 0.5, unit: '個' },
+                { id: 'beansprout', name: 'もやし', qty: 100, unit: 'g' }, { id: 'pepper', name: 'ピーマン', qty: 2, unit: '個' },
+                { id: 'eggplant', name: 'なす', qty: 1, unit: '本' }, { id: 'broccoli', name: 'ブロッコリー', qty: 60, unit: 'g' },
+                { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' }, { id: 'negi', name: '長ねぎ', qty: 0.5, unit: '本' },
+                { id: 'potato', name: 'じゃがいも', qty: 1, unit: '個' }, { id: 'napacabbage', name: '白菜', qty: 100, unit: 'g' },
+                { id: 'spinach', name: 'ほうれん草', qty: 60, unit: 'g' }, { id: 'komatsuna', name: '小松菜', qty: 70, unit: 'g' }
             ];
             const meatTemplates = [
                 {
@@ -1024,7 +1434,7 @@
                     tips: '野菜はシャキッと食感を残すのが町中華のコツです。'
                 },
                 {
-                    suffix: 'のネギ塩ごま油炒め', genre: '肉料理', sub: ['肉料理', 'おつまみ・汁物'], time: 10,
+                    suffix: 'のネギ塩ごま油炒め', genre: '肉料理', sub: ['肉料理', 'おつまみ'], time: 10,
                     seas: ['sesame_oil', 'chicken_soup', 'salt', 'pepper_s'],
                     seasList: [{ id: 'chicken_soup', name: '鶏ガラスープの素', qty: 1, unit: '小さじ' }, { id: 'sesame_oil', name: 'ごま油', qty: 1, unit: '小さじ' }],
                     steps: (m, v) => [`ごま油で${m}を3分焼き、${v}を加えて2分炒める。`, `鶏ガラスープの素と塩こしょうで味を調えて完成。`],
@@ -1052,10 +1462,7 @@
                     const t2 = meatTemplates[(mi + vi + 3) % meatTemplates.length];
                     [t1, t2].forEach(tpl => {
                         const mainIds = [m.id, v.id];
-                        const ingList = [
-                            { id: m.id, name: m.name, qty: m.qty, unit: m.unit },
-                            { id: v.id, name: v.name, qty: v.qty, unit: v.unit }
-                        ];
+                        const ingList = [{ id: m.id, name: m.name, qty: m.qty, unit: m.unit }, { id: v.id, name: v.name, qty: v.qty, unit: v.unit }];
                         if (tpl.extraIng) { mainIds.push(tpl.extraIng.id); ingList.push(tpl.extraIng); }
                         addRecipe({
                             name: `${m.name}と${v.name}${tpl.suffix}`,
@@ -1068,7 +1475,7 @@
                 });
             });
 
-            // 2. 魚介料理マトリクス (9魚介 × 8野菜 × 1.5 = 108品)
+            // (C) 魚介料理マトリクス (108品)
             const fishes = [
                 { id: 'salmon', name: '鮭・サーモン', qty: 1, unit: '切れ', kcal: 210 },
                 { id: 'mackerel', name: 'さば', qty: 1, unit: '切れ', kcal: 240 },
@@ -1081,14 +1488,10 @@
                 { id: 'clam', name: 'あさり', qty: 100, unit: 'g', kcal: 90 }
             ];
             const fishVegs = [
-                { id: 'onion', name: '玉ねぎ', qty: 0.5, unit: '個' },
-                { id: 'broccoli', name: 'ブロッコリー', qty: 60, unit: 'g' },
-                { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' },
-                { id: 'cabbage', name: 'キャベツ', qty: 80, unit: 'g' },
-                { id: 'daikon', name: '大根', qty: 100, unit: 'g' },
-                { id: 'spinach', name: 'ほうれん草', qty: 60, unit: 'g' },
-                { id: 'minitomato', name: 'ミニトマト', qty: 5, unit: '個' },
-                { id: 'negi', name: '長ねぎ', qty: 0.5, unit: '本' }
+                { id: 'onion', name: '玉ねぎ', qty: 0.5, unit: '個' }, { id: 'broccoli', name: 'ブロッコリー', qty: 60, unit: 'g' },
+                { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' }, { id: 'cabbage', name: 'キャベツ', qty: 80, unit: 'g' },
+                { id: 'daikon', name: '大根', qty: 100, unit: 'g' }, { id: 'spinach', name: 'ほうれん草', qty: 60, unit: 'g' },
+                { id: 'minitomato', name: 'ミニトマト', qty: 5, unit: '個' }, { id: 'negi', name: '長ねぎ', qty: 0.5, unit: '本' }
             ];
             const fishTemplates = [
                 {
@@ -1142,7 +1545,7 @@
                 });
             });
 
-            // 3. 麺・パスタ・ご飯・丼マトリクス (約110品)
+            // (D) 麺・パスタ・ご飯・丼マトリクス (約105品)
             const carbs = [
                 { id: 'pasta', name: 'パスタ', qty: 100, unit: 'g', boil: 7, kcal: 360, isRice: false },
                 { id: 'udon', name: 'うどん', qty: 1, unit: '玉', boil: 3, kcal: 270, isRice: false },
@@ -1151,36 +1554,32 @@
                 { id: 'rice', name: 'ご飯・冷やご飯', qty: 180, unit: 'g', boil: 0, kcal: 300, isRice: true }
             ];
             const carbTops = [
-                { id: 'bacon', name: 'ベーコン', qty: 50, unit: 'g' },
-                { id: 'tunacan', name: 'ツナ缶', qty: 1, unit: '缶' },
-                { id: 'pork_belly', name: '豚バラ肉', qty: 80, unit: 'g' },
-                { id: 'shirasu', name: 'しらす', qty: 25, unit: 'g' },
-                { id: 'mentaiko', name: '明太子・たらこ', qty: 35, unit: 'g' },
-                { id: 'shrimp', name: 'えび', qty: 70, unit: 'g' },
-                { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' },
-                { id: 'egg', name: '卵', qty: 1, unit: '個' }
+                { id: 'bacon', name: 'ベーコン', qty: 50, unit: 'g' }, { id: 'tunacan', name: 'ツナ缶', qty: 1, unit: '缶' },
+                { id: 'pork_belly', name: '豚バラ肉', qty: 80, unit: 'g' }, { id: 'shirasu', name: 'しらす', qty: 25, unit: 'g' },
+                { id: 'mentaiko', name: '明太子・たらこ', qty: 35, unit: 'g' }, { id: 'shrimp', name: 'えび', qty: 70, unit: 'g' },
+                { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' }, { id: 'egg', name: '卵', qty: 1, unit: '個' }
             ];
             const carbStyles = [
                 {
-                    label: '和風ペペロンチーノ風', genre: '和洋折衷', sub: ['和洋折衷', '麺・パスタ', 'イタリアン'], time: 10,
+                    label: '和風ペペロンチーノ風', genre: '和洋折衷', sub: ['和洋折衷', '麺・丼', 'イタリアン'], time: 10,
                     seas: ['olive_oil', 'garlic_tube', 'soy', 'dashi'],
                     seasList: [{ id: 'olive_oil', name: 'オリーブオイル', qty: 1, unit: '大さじ' }, { id: 'soy', name: '醤油', qty: 1, unit: '小さじ' }],
                     forRice: false
                 },
                 {
-                    label: '濃厚チーズクリーム', genre: '和洋折衷', sub: ['和洋折衷', '麺・パスタ', 'イタリアン'], time: 12,
+                    label: '濃厚チーズクリーム', genre: '和洋折衷', sub: ['和洋折衷', '麺・丼', 'イタリアン'], time: 12,
                     seas: ['butter', 'parmesan', 'mentsuyu'], extraIng: { id: 'milk', name: '牛乳', qty: 100, unit: 'ml' },
                     seasList: [{ id: 'butter', name: 'バター', qty: 10, unit: 'g' }, { id: 'parmesan', name: '粉チーズ', qty: 1, unit: '大さじ' }, { id: 'mentsuyu', name: 'めんつゆ', qty: 1, unit: '小さじ' }],
                     forRice: true
                 },
                 {
-                    label: 'ごま油香る塩だれ', genre: '中華', sub: ['中華', '麺・パスタ', 'ご飯・丼'], time: 10,
+                    label: 'ごま油香る塩だれ', genre: '中華', sub: ['中華', '麺・丼'], time: 10,
                     seas: ['sesame_oil', 'chicken_soup', 'garlic_tube'],
                     seasList: [{ id: 'sesame_oil', name: 'ごま油', qty: 1, unit: '大さじ' }, { id: 'chicken_soup', name: '鶏ガラスープの素', qty: 1, unit: '小さじ' }],
                     forRice: true
                 },
                 {
-                    label: 'だしバター醤油', genre: '和洋折衷', sub: ['和洋折衷', '麺・パスタ', 'ご飯・丼'], time: 10,
+                    label: 'だしバター醤油', genre: '和洋折衷', sub: ['和洋折衷', '麺・丼'], time: 10,
                     seas: ['butter', 'mentsuyu', 'soy'],
                     seasList: [{ id: 'butter', name: 'バター', qty: 10, unit: 'g' }, { id: 'mentsuyu', name: 'めんつゆ', qty: 1.5, unit: '大さじ' }],
                     forRice: true
@@ -1201,8 +1600,8 @@
                             : [`${c.name}を表示通り（約${c.boil}分）茹でる。`, `フライパンで${t.name}を2分炒め、調味料を加えてソースを作る。`, `${c.name}を加えて1分しっかり絡める。`];
                         addRecipe({
                             name: `${t.name}の${st.label}${tail}`,
-                            genre: c.isRice ? 'ご飯・丼' : st.genre,
-                            subGenres: c.isRice ? ['ご飯・丼', st.genre] : st.sub,
+                            genre: c.isRice ? '麺・丼' : st.genre,
+                            subGenres: c.isRice ? ['麺・丼', st.genre] : st.sub,
                             time: st.time, mainIngredients: mainIds, seasonings: st.seas,
                             ingredientsList: [...ingList, ...st.seasList], steps,
                             tips: `${t.name}の旨味をしっかり絡めるのが美味しさの秘訣です。`, kcal: c.kcal + 140
@@ -1211,71 +1610,66 @@
                 });
             });
 
-            // 4. 副菜・サラダ・おつまみマトリクス (10食材 × 8スタイル = 80品)
+            // (E) 副菜・おつまみマトリクス (80品)
             const sides = [
-                { id: 'egg', name: '卵', qty: 2, unit: '個', kcal: 160 },
-                { id: 'tofu', name: '豆腐', qty: 150, unit: 'g', kcal: 110 },
-                { id: 'atsuage', name: '厚揚げ', qty: 1, unit: '枚', kcal: 200 },
-                { id: 'chikuwa', name: 'ちくわ', qty: 2, unit: '本', kcal: 120 },
-                { id: 'kanikama', name: 'カニカマ', qty: 4, unit: '本', kcal: 90 },
-                { id: 'eggplant', name: 'なす', qty: 1, unit: '本', kcal: 60 },
-                { id: 'daikon', name: '大根', qty: 120, unit: 'g', kcal: 40 },
-                { id: 'cucumber', name: 'きゅうり', qty: 1, unit: '本', kcal: 30 },
-                { id: 'avocado', name: 'アボカド', qty: 0.5, unit: '個', kcal: 130 },
-                { id: 'potato', name: 'じゃがいも', qty: 1, unit: '個', kcal: 110 }
+                { id: 'egg', name: '卵', qty: 2, unit: '個', kcal: 160 }, { id: 'tofu', name: '豆腐', qty: 150, unit: 'g', kcal: 110 },
+                { id: 'atsuage', name: '厚揚げ', qty: 1, unit: '枚', kcal: 200 }, { id: 'chikuwa', name: 'ちくわ', qty: 2, unit: '本', kcal: 120 },
+                { id: 'kanikama', name: 'カニカマ', qty: 4, unit: '本', kcal: 90 }, { id: 'eggplant', name: 'なす', qty: 1, unit: '本', kcal: 60 },
+                { id: 'daikon', name: '大根', qty: 120, unit: 'g', kcal: 40 }, { id: 'cucumber', name: 'きゅうり', qty: 1, unit: '本', kcal: 30 },
+                { id: 'avocado', name: 'アボカド', qty: 0.5, unit: '個', kcal: 130 }, { id: 'potato', name: 'じゃがいも', qty: 1, unit: '個', kcal: 110 }
             ];
             const sideStyles = [
                 {
-                    suffix: 'のカリカリチーズ焼き', genre: '和洋折衷', sub: ['和洋折衷', 'おつまみ・汁物'], time: 8,
+                    suffix: 'のカリカリチーズ焼き', genre: 'おつまみ', sub: ['おつまみ', '和洋折衷'], time: 8,
                     seas: ['soy', 'pepper_s'], extraIng: { id: 'cheese', name: 'とろけるチーズ', qty: 30, unit: 'g' },
                     seasList: [{ id: 'soy', name: '醤油', qty: 1, unit: '小さじ' }],
                     steps: (b) => [`フライパンにチーズを広げ、一口大の${b}を乗せる。`, `中火で3分カリッと焼き、醤油を数滴垂らして完成。`],
                     tips: 'チーズに焼き色がつくまで触らずに待つとパリパリに。'
                 },
                 {
-                    suffix: 'のわさびマヨ和え', genre: '副菜・サラダ', sub: ['副菜・サラダ', 'おつまみ・汁物', '和洋折衷'], time: 5,
+                    suffix: 'のわさびマヨ和え', genre: 'おつまみ', sub: ['おつまみ', 'スープ・副菜', '和洋折衷'], time: 5,
                     seas: ['wasabi', 'mayo', 'soy'],
                     seasList: [{ id: 'mayo', name: 'マヨネーズ', qty: 1, unit: '大さじ' }, { id: 'wasabi', name: 'わさび', qty: 0.5, unit: '小さじ' }],
                     steps: (b) => [`${b}を食べやすく切る（加熱が必要な場合はレンジで2分）。`, `マヨネーズ・わさび・醤油少々で和えて完成。`],
                     tips: '5分で完成する居酒屋クオリティの一品です。'
                 },
                 {
-                    suffix: 'のやみつき塩昆布ナムル', genre: '副菜・サラダ', sub: ['副菜・サラダ', '和食'], time: 5,
+                    suffix: 'のやみつき塩昆布ナムル', genre: 'スープ・副菜', sub: ['スープ・副菜', '和食'], time: 5,
                     seas: ['sesame_oil', 'shiokonbu', 'garlic_tube'],
                     seasList: [{ id: 'sesame_oil', name: 'ごま油', qty: 1, unit: '小さじ' }, { id: 'shiokonbu', name: '塩昆布', qty: 1, unit: '大さじ' }],
                     steps: (b) => [`${b}を食べやすく切り、必要ならレンジで2分加熱して水気を切る。`, `ごま油・塩昆布・にんにく少々で和えたら完成。`],
                     tips: '冷やしても美味しく、作り置きにも最適です。'
                 },
                 {
-                    suffix: 'の甘辛照り焼き', genre: '和食', sub: ['和食', 'おつまみ・汁物'], time: 8,
+                    suffix: 'の甘辛照り焼き', genre: '和食', sub: ['和食', 'おつまみ'], time: 8,
                     seas: ['soy', 'mirin', 'sugar'],
                     seasList: [{ id: 'soy', name: '醤油', qty: 1, unit: '大さじ' }, { id: 'mirin', name: 'みりん', qty: 1, unit: '大さじ' }],
                     steps: (b) => [`フライパンで${b}を両面3分ずつ焼く。`, `醤油・みりん・砂糖少々を絡めて1分照りを出す。`],
                     tips: 'お弁当のおかずにも晩酌にも大活躍します。'
                 },
                 {
-                    suffix: 'の柚子胡椒ポン酢和え', genre: 'おつまみ・汁物', sub: ['おつまみ・汁物', '副菜・サラダ', '和食'], time: 5,
+                    suffix: 'の柚子胡椒ポン酢和え', genre: 'おつまみ', sub: ['おつまみ', 'スープ・副菜', '和食'], time: 5,
                     seas: ['ponzu', 'yuzukosho', 'sesame_oil'],
                     seasList: [{ id: 'ponzu', name: 'ポン酢', qty: 1, unit: '大さじ' }, { id: 'yuzukosho', name: '柚子胡椒', qty: 0.5, unit: '小さじ' }],
                     steps: (b) => [`${b}を食べやすく切って器に盛る。`, `ポン酢・柚子胡椒・ごま油少々を混ぜて回しかける。`],
                     tips: '爽やかな柚子胡椒の香りがお酒を進めます。'
                 },
                 {
-                    suffix: 'のガーリックオイルソテー', genre: 'イタリアン', sub: ['イタリアン', 'おつまみ・汁物'], time: 8,
+                    suffix: 'のガーリックオイルソテー', genre: 'イタリアン', sub: ['イタリアン', 'おつまみ'], time: 8,
                     seas: ['olive_oil', 'garlic_tube', 'soy', 'pepper_s'],
                     seasList: [{ id: 'olive_oil', name: 'オリーブオイル', qty: 1, unit: '大さじ' }, { id: 'garlic_tube', name: 'にんにくチューブ', qty: 2, unit: 'cm' }],
                     steps: (b) => [`オリーブオイルとにんにくを弱火で1分熱し、${b}を3分炒める。`, `醤油数滴と黒こしょうで仕上げる。`],
                     tips: '少量の醤油を加えることで奥深い旨味が出ます。'
                 },
                 {
-                    suffix: 'のスパイシーカレーマヨ焼き', genre: '和洋折衷', sub: ['和洋折衷', 'おつまみ・汁物'], time: 10,
+                    suffix: 'のスパイシーカレーマヨ焼き', genre: '和洋折衷', sub: ['和洋折衷', 'おつまみ'], time: 10,
                     seas: ['curry', 'mayo', 'salt'],
                     seasList: [{ id: 'curry', name: 'カレー粉', qty: 0.5, unit: '小さじ' }, { id: 'mayo', name: 'マヨネーズ', qty: 1, unit: '大さじ' }],
                     steps: (b) => [`${b}にマヨネーズとカレー粉を絡める。`, `トースターまたはフライパンで5分こんがり焼く。`],
                     tips: 'カレーの香りが食欲をそそる人気アレンジです。'
                 },
                 {
-                    suffix: 'の大葉さっぱり和え', genre: '副菜・サラダ', sub: ['副菜・サラダ', '和食'], time: 5,
+                    suffix: 'の大葉さっぱり和え', genre: 'スープ・副菜', sub: ['スープ・副菜', '和食'], time: 5,
                     seas: ['mentsuyu', 'vinegar'], extraIng: { id: 'shiso', name: '大葉', qty: 3, unit: '枚' },
                     seasList: [{ id: 'mentsuyu', name: 'めんつゆ', qty: 1, unit: '大さじ' }, { id: 'vinegar', name: '酢', qty: 1, unit: '小さじ' }],
                     steps: (b) => [`${b}を食べやすく切り、千切り大葉を添える。`, `めんつゆと酢を混ぜて回しかける。`],
@@ -1298,57 +1692,52 @@
                 });
             });
 
-            // 5. スープ・汁物マトリクス (11具材 × 6スープ = 66品)
+            // (F) スープ・汁物マトリクス (66品)
             const soupVegs = [
-                { id: 'cabbage', name: 'キャベツ', qty: 60, unit: 'g' },
-                { id: 'onion', name: '玉ねぎ', qty: 0.5, unit: '個' },
-                { id: 'napacabbage', name: '白菜', qty: 80, unit: 'g' },
-                { id: 'daikon', name: '大根', qty: 80, unit: 'g' },
-                { id: 'broccoli', name: 'ブロッコリー', qty: 50, unit: 'g' },
-                { id: 'spinach', name: 'ほうれん草', qty: 50, unit: 'g' },
-                { id: 'tofu', name: '豆腐', qty: 100, unit: 'g' },
-                { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' },
-                { id: 'pumpkin', name: 'かぼちゃ', qty: 80, unit: 'g' },
-                { id: 'potato', name: 'じゃがいも', qty: 0.5, unit: '個' },
+                { id: 'cabbage', name: 'キャベツ', qty: 60, unit: 'g' }, { id: 'onion', name: '玉ねぎ', qty: 0.5, unit: '個' },
+                { id: 'napacabbage', name: '白菜', qty: 80, unit: 'g' }, { id: 'daikon', name: '大根', qty: 80, unit: 'g' },
+                { id: 'broccoli', name: 'ブロッコリー', qty: 50, unit: 'g' }, { id: 'spinach', name: 'ほうれん草', qty: 50, unit: 'g' },
+                { id: 'tofu', name: '豆腐', qty: 100, unit: 'g' }, { id: 'shimeji', name: 'しめじ', qty: 50, unit: 'g' },
+                { id: 'pumpkin', name: 'かぼちゃ', qty: 80, unit: 'g' }, { id: 'potato', name: 'じゃがいも', qty: 0.5, unit: '個' },
                 { id: 'tomato', name: 'トマト', qty: 0.5, unit: '個' }
             ];
             const soupBroths = [
                 {
-                    suffix: 'のほっこり味噌汁', genre: 'おつまみ・汁物', sub: ['おつまみ・汁物', '和食'], time: 8,
+                    suffix: 'のほっこり味噌汁', genre: 'スープ・副菜', sub: ['スープ・副菜', '和食'], time: 8,
                     seas: ['miso', 'dashi'], seasList: [{ id: 'miso', name: '味噌', qty: 1, unit: '大さじ' }, { id: 'dashi', name: '顆粒だしの素', qty: 0.5, unit: '小さじ' }],
                     steps: (v) => [`鍋に水200ml・顆粒だしの素・${v}を入れて5分煮る。`, `火を弱めて味噌を溶き入れて完成。`],
                     tips: '味噌を溶いたら沸騰させないのが香りを残すコツです。'
                 },
                 {
-                    suffix: 'のコンソメ卵スープ', genre: 'おつまみ・汁物', sub: ['おつまみ・汁物', 'イタリアン'], time: 8,
+                    suffix: 'のコンソメ卵スープ', genre: 'スープ・副菜', sub: ['スープ・副菜', 'イタリアン'], time: 8,
                     seas: ['consomme', 'salt', 'pepper_s'], extraIng: { id: 'egg', name: '卵', qty: 1, unit: '個' },
                     seasList: [{ id: 'consomme', name: 'コンソメ', qty: 1, unit: '小さじ' }],
                     steps: (v) => [`鍋に水200ml・コンソメ・${v}を入れて5分煮る。`, `沸騰した状態で溶き卵を回し入れ、ふわっと浮いたら完成。`],
                     tips: 'オリーブオイルや粉チーズを少し振ると洋食屋さんの味に。'
                 },
                 {
-                    suffix: 'の味噌ミルクスープ', genre: '和洋折衷', sub: ['和洋折衷', 'おつまみ・汁物'], time: 10,
+                    suffix: 'の味噌ミルクスープ', genre: '和洋折衷', sub: ['和洋折衷', 'スープ・副菜'], time: 10,
                     seas: ['miso', 'chicken_soup', 'sesame_oil'], extraIng: { id: 'milk', name: '牛乳', qty: 120, unit: 'ml' },
                     seasList: [{ id: 'miso', name: '味噌', qty: 1, unit: '小さじ' }, { id: 'chicken_soup', name: '鶏ガラスープの素', qty: 0.5, unit: '小さじ' }],
                     steps: (v) => [`鍋に水80ml・鶏ガラスープの素・${v}を入れて4分煮る。`, `牛乳と味噌を加えて弱火で2分温め、ごま油を垂らす。`],
                     tips: '味噌×ミルクのコクが体に優しく染み渡ります。'
                 },
                 {
-                    suffix: 'の中華しょうがスープ', genre: '中華', sub: ['中華', 'おつまみ・汁物'], time: 8,
+                    suffix: 'の中華しょうがスープ', genre: '中華', sub: ['中華', 'スープ・副菜'], time: 8,
                     seas: ['chicken_soup', 'soy', 'sesame_oil', 'ginger_tube'],
                     seasList: [{ id: 'chicken_soup', name: '鶏ガラスープの素', qty: 1, unit: '小さじ' }, { id: 'sesame_oil', name: 'ごま油', qty: 0.5, unit: '小さじ' }],
                     steps: (v) => [`鍋に水200ml・鶏ガラスープの素・しょうが・${v}を入れて5分煮る。`, `醤油少々で味を調え、仕上げにごま油を垂らす。`],
                     tips: 'しょうがを効かせると体の芯から温まります。'
                 },
                 {
-                    suffix: 'の旨辛ピリ辛スープ', genre: '中華', sub: ['中華', 'おつまみ・汁物'], time: 10,
+                    suffix: 'の旨辛ピリ辛スープ', genre: '中華', sub: ['中華', 'スープ・副菜'], time: 10,
                     seas: ['doubanjiang', 'chicken_soup', 'sesame_oil', 'garlic_tube'],
                     seasList: [{ id: 'doubanjiang', name: '豆板醤', qty: 0.5, unit: '小さじ' }, { id: 'chicken_soup', name: '鶏ガラスープの素', qty: 1, unit: '小さじ' }],
                     steps: (v) => [`ごま油とにんにく・豆板醤で${v}を1分炒める。`, `水200ml・鶏ガラスープの素を加えて5分煮込む。`],
                     tips: '卵を落として半熟にすると辛さがまろやかになります。'
                 },
                 {
-                    suffix: 'の和風白だしポトフ', genre: '和洋折衷', sub: ['和洋折衷', 'おつまみ・汁物'], time: 18,
+                    suffix: 'の和風白だしポトフ', genre: '和洋折衷', sub: ['和洋折衷', 'スープ・副菜'], time: 18,
                     seas: ['shirodashi', 'butter', 'pepper_s'], extraIng: { id: 'wiener', name: 'ソーセージ', qty: 2, unit: '本' },
                     seasList: [{ id: 'shirodashi', name: '白だし', qty: 1.5, unit: '大さじ' }, { id: 'butter', name: 'バター', qty: 5, unit: 'g' }],
                     steps: (v) => [`鍋に水250ml・白だし・${v}・ソーセージを入れて蓋をし12分煮る。`, `仕上げにバターと黒こしょうを加えて完成。`],
@@ -1375,7 +1764,7 @@
         }
 
         /* =====================================================================
-         * 3. アプリ状態管理 & LocalStorage
+         * 4. アプリ状態管理 & 初期化
          * ===================================================================== */
         const LS_KEYS = {
             SEASONINGS: 'hirocook_v3_seasonings',
@@ -1389,7 +1778,7 @@
 
         const state = {
             activeTab: 'home',
-            searchMode: 'offline', // 'offline' | 'ai'
+            searchMode: 'offline',
             activeIngCat: 'veg',
             selectedFridge: new Set(),
             selectedSeasonings: new Set(JSON.parse(localStorage.getItem(LS_KEYS.SEASONINGS) || JSON.stringify(SEASONING_SETS.basic))),
@@ -1414,168 +1803,8 @@
             wakeLock: null
         };
 
-        /* =====================================================================
-         * 4. 公式コック帽アイコン Canvas 512x512 生成 & PWAキットDL
-         * ===================================================================== */
-        let iconDataUrl = '';
-
-        function generateOfficialIcon() {
-            const c = document.createElement('canvas');
-            c.width = 512; c.height = 512;
-            const ctx = c.getContext('2d');
-
-            const bg = ctx.createLinearGradient(0, 0, 512, 512);
-            bg.addColorStop(0, '#162d4f');
-            bg.addColorStop(0.5, '#0b192c');
-            bg.addColorStop(1, '#06101e');
-            roundRectPath(ctx, 0, 0, 512, 512, 112);
-            ctx.fillStyle = bg;
-            ctx.fill();
-
-            const gold = ctx.createLinearGradient(40, 40, 472, 472);
-            gold.addColorStop(0, '#fdf7e3');
-            gold.addColorStop(0.35, '#d4af37');
-            gold.addColorStop(0.7, '#f3d578');
-            gold.addColorStop(1, '#9e7918');
-
-            // 二重ゴールド枠線
-            ctx.lineWidth = 10;
-            ctx.strokeStyle = gold;
-            roundRectPath(ctx, 30, 30, 452, 452, 92);
-            ctx.stroke();
-
-            ctx.lineWidth = 3.5;
-            ctx.strokeStyle = 'rgba(243, 213, 120, 0.8)';
-            roundRectPath(ctx, 48, 48, 416, 416, 78);
-            ctx.stroke();
-
-            // コック帽
-            ctx.save();
-            ctx.shadowColor = 'rgba(0,0,0,0.45)';
-            ctx.shadowBlur = 16;
-            ctx.shadowOffsetY = 8;
-
-            const hatGrad = ctx.createLinearGradient(256, 90, 256, 250);
-            hatGrad.addColorStop(0, '#ffffff');
-            hatGrad.addColorStop(0.8, '#f4f6f9');
-            hatGrad.addColorStop(1, '#cbd5e1');
-
-            ctx.beginPath();
-            ctx.moveTo(174, 232);
-            ctx.bezierCurveTo(118, 222, 112, 146, 174, 138);
-            ctx.bezierCurveTo(192, 84, 320, 84, 338, 138);
-            ctx.bezierCurveTo(400, 146, 394, 222, 338, 232);
-            ctx.closePath();
-            ctx.fillStyle = hatGrad;
-            ctx.fill();
-            ctx.lineWidth = 8;
-            ctx.strokeStyle = gold;
-            ctx.lineJoin = 'round';
-            ctx.stroke();
-
-            ctx.shadowColor = 'transparent';
-            ctx.beginPath();
-            ctx.moveTo(212, 226); ctx.quadraticCurveTo(202, 194, 216, 172);
-            ctx.moveTo(256, 226); ctx.lineTo(256, 166);
-            ctx.moveTo(300, 226); ctx.quadraticCurveTo(310, 194, 296, 172);
-            ctx.lineWidth = 4.5;
-            ctx.lineCap = 'round';
-            ctx.strokeStyle = '#d4af37';
-            ctx.stroke();
-
-            const bandGrad = ctx.createLinearGradient(174, 226, 338, 226);
-            bandGrad.addColorStop(0, '#e2e8f0');
-            bandGrad.addColorStop(0.5, '#ffffff');
-            bandGrad.addColorStop(1, '#cbd5e1');
-            ctx.beginPath();
-            ctx.moveTo(174, 226); ctx.lineTo(338, 226); ctx.lineTo(334, 276);
-            ctx.quadraticCurveTo(256, 290, 178, 276);
-            ctx.closePath();
-            ctx.fillStyle = bandGrad;
-            ctx.fill();
-            ctx.lineWidth = 7;
-            ctx.strokeStyle = gold;
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(179, 260); ctx.quadraticCurveTo(256, 272, 333, 260);
-            ctx.lineWidth = 5;
-            ctx.strokeStyle = gold;
-            ctx.stroke();
-            ctx.restore();
-
-            // HIRO / 横線 / COOK
-            ctx.save();
-            ctx.shadowColor = 'rgba(0,0,0,0.4)';
-            ctx.shadowBlur = 8;
-            ctx.shadowOffsetY = 3;
-            ctx.fillStyle = gold;
-            ctx.font = '900 72px "Inter", "Noto Sans JP", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('HIRO', 256, 344);
-
-            ctx.beginPath();
-            ctx.moveTo(146, 386); ctx.lineTo(366, 386);
-            ctx.lineWidth = 4.5;
-            ctx.strokeStyle = gold;
-            ctx.stroke();
-
-            ctx.font = '800 38px "Inter", "Noto Sans JP", sans-serif';
-            ctx.fillText('COOK', 256, 424);
-            ctx.restore();
-
-            iconDataUrl = c.toDataURL('image/png');
-            document.getElementById('headerLogo').src = iconDataUrl;
-            document.getElementById('settingsLogoPreview').src = iconDataUrl;
-        }
-
-        function roundRectPath(ctx, x, y, w, h, r) {
-            ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.arcTo(x + w, y, x + w, y + h, r);
-            ctx.arcTo(x + w, y + h, x, y + h, r);
-            ctx.arcTo(x, y + h, x, y, r);
-            ctx.arcTo(x, y, x + w, y, r);
-            ctx.closePath();
-        }
-
-        function downloadOfficialIcon() {
-            const a = document.createElement('a');
-            a.href = iconDataUrl;
-            a.download = 'icon.png';
-            a.click();
-            showToast('icon.png (512×512) を保存しました！');
-        }
-
-        function downloadManifestJson() {
-            const manifest = {
-                name: 'HIROcook',
-                short_name: 'HIROcook',
-                description: 'あまり物から生まれる至高の3択レシピ提案アプリ',
-                start_url: './index.html',
-                display: 'standalone',
-                background_color: '#0b192c',
-                theme_color: '#0b192c',
-                icons: [
-                    { src: './icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                ]
-            };
-            const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'manifest.json';
-            a.click();
-            showToast('manifest.json を保存しました！');
-        }
-
-        /* =====================================================================
-         * 5. 初期化
-         * ===================================================================== */
         window.onload = function () {
             buildRecipeDatabase();
-            generateOfficialIcon();
-
             const total = BUILTIN_RECIPES.length;
             document.getElementById('headerTotalBadge').textContent = `内蔵 ${total}品`;
             document.getElementById('modeOfflineCount').textContent = `${total}品`;
@@ -1595,10 +1824,13 @@
             resetAndRenderCatalog();
             renderShoppingTab();
             renderSettingsTab();
+
+            // Firebase承認ゲート起動
+            initFirebaseApproval();
         };
 
         /* =====================================================================
-         * 6. タブ切替 & 検索モード切替
+         * 5. タブ切替 & 検索モード切替
          * ===================================================================== */
         function switchTab(tab) {
             state.activeTab = tab;
@@ -1617,7 +1849,7 @@
 
         function setSearchMode(mode) {
             if (mode === 'ai' && !state.geminiApiKey) {
-                showToast('AIシェフモードを使うには「設定・公開」でGemini APIキーを登録してください');
+                showToast('AIシェフモードを使うには「設定・管理」でGemini APIキーを登録してください');
                 switchTab('settings');
                 return;
             }
@@ -1634,7 +1866,7 @@
         }
 
         /* =====================================================================
-         * 7. 食材・調味料ピッカーUI
+         * 6. 食材・調味料ピッカーUI
          * ===================================================================== */
         function renderIngCategoryTabs() {
             const host = document.getElementById('ingCategoryTabs');
@@ -1763,7 +1995,7 @@
         }
 
         /* =====================================================================
-         * 8. 条件設定 & ハイブリッド3択提案エンジン（オフライン580+ / Gemini API）
+         * 7. 条件設定 & ハイブリッド3択提案エンジン
          * ===================================================================== */
         function setTimeFilter(val) {
             state.timeFilter = val;
@@ -1821,7 +2053,6 @@
                 }
             }
 
-            // オフライン高速エンジン（内蔵580品+）
             runOfflineSearch(isShuffle);
             document.getElementById('proposalSubNote').textContent = `⚡ 内蔵${BUILTIN_RECIPES.length}品から厳選した3択です。タップで作り方へ！`;
             renderProposalCards();
@@ -1890,7 +2121,7 @@
         async function fetchAiRecipesFromGemini(isShuffle) {
             const fridgeNames = [...state.selectedFridge].map(id => ING_MAP[id]?.name || id);
             const seasNames = [...state.selectedSeasonings].map(id => ING_MAP[id]?.name || id);
-            const timeMap = { quick: '10分以内の時短', normal: '15〜25分', slow: '30分以上の本格', any: 'こだわらない' };
+            const timeMap = { quick: '10分以内の時短', normal: '15〜25分', slow: '30分以上の本格', any: '指定なし' };
             const shopText = state.canShop ? '1〜2品の買い足しOK' : '買い物不可（手持ち食材と調味料のみで完結）';
             const shuffleNote = isShuffle ? '前回とは全く違うバリエーションの3品にしてください。' : '';
 
@@ -1902,15 +2133,15 @@
 - ジャンル気分: ${state.searchGenre}
 ${shuffleNote}
 
-必ず以下のJSON配列形式（3要素）のみを出力し、Markdown記法(\`\`\`json等)は含めないでください。
+必ず以下のJSON配列形式（3要素）のみを出力し、Markdown記法は含めないでください。
 [
   {
     "name": "料理名",
-    "genre": "肉料理|魚料理|イタリアン|和洋折衷|和食|中華|麺・パスタ|ご飯・丼|副菜・サラダ|おつまみ・汁物 のいずれか",
+    "genre": "肉料理|魚料理|イタリアン|和洋折衷|和食|中華|麺・丼|スープ・副菜|おつまみ のいずれか",
     "time": 15,
     "difficulty": "★☆☆ 簡単",
     "kcal": 420,
-    "missingNames": ["買い足しが必要な食材名（不要なら空配列）"],
+    "missingNames": [],
     "ingredientsList": [{"name": "食材名", "qty": 100, "unit": "g"}],
     "steps": ["手順1（加熱時間は必ず○分と記載）", "手順2", "手順3"],
     "tips": "シェフのワンポイント"
@@ -1942,9 +2173,7 @@ ${shuffleNote}
                 difficulty: r.difficulty || '★☆☆ 簡単',
                 kcal: Number(r.kcal) || 400,
                 missingNames: Array.isArray(r.missingNames) ? r.missingNames : [],
-                ingredientsList: (r.ingredientsList || []).map(i => ({
-                    id: '', name: i.name, qty: Number(i.qty) || 1, unit: i.unit || ''
-                })),
+                ingredientsList: (r.ingredientsList || []).map(i => ({ id: '', name: i.name, qty: Number(i.qty) || 1, unit: i.unit || '' })),
                 steps: Array.isArray(r.steps) ? r.steps : ['材料を切って炒めて完成。'],
                 tips: r.tips || '火加減に気をつけて仕上げましょう。',
                 isAi: true
@@ -1953,10 +2182,7 @@ ${shuffleNote}
 
         function renderProposalCards() {
             const host = document.getElementById('proposalCards');
-            if (state.currentProposals.length === 0) {
-                host.innerHTML = '';
-                return;
-            }
+            if (state.currentProposals.length === 0) { host.innerHTML = ''; return; }
             host.innerHTML = state.currentProposals.map((item, idx) => {
                 const r = item.recipe;
                 const isFav = state.favorites.has(r.id);
@@ -2003,7 +2229,7 @@ ${shuffleNote}
         }
 
         /* =====================================================================
-         * 9. レシピ詳細モーダル（人数自動計算・完了チェック・タイマー・作った！記録）
+         * 8. レシピ詳細モーダル（人数自動計算・タイマー・スリープ防止・メモ）
          * ===================================================================== */
         function findRecipeById(id) {
             return BUILTIN_RECIPES.find(x => x.id === id) || state.aiSavedRecipes.find(x => x.id === id);
@@ -2039,8 +2265,6 @@ ${shuffleNote}
         }
 
         function formatScaledQty(qty, servings) {
-            const val = (Number(qty) || 1) * (servings / 2); // 1人前基準の定義ならそのまま×servings
-            // 内蔵データは1人前基準で定義しているため qty * servings
             const v = (Number(qty) || 1) * servings;
             if (Math.abs(v - Math.round(v)) < 0.05) return String(Math.round(v));
             if (Math.abs(v - 0.5) < 0.05) return '1/2';
@@ -2059,6 +2283,12 @@ ${shuffleNote}
 
             const memo = state.memos[r.id] || '';
             const cookedCount = state.cookedLog.filter(x => x.id === r.id).length;
+
+            // 不足食材リスト抽出
+            const missingItems = r.ingredientsList.filter(ing => {
+                if (!ing.id) return true;
+                return SEASONING_IDS.has(ing.id) ? !state.selectedSeasonings.has(ing.id) : !state.selectedFridge.has(ing.id);
+            });
 
             document.getElementById('recipeModalBody').innerHTML = `
                 <div class="space-y-2">
@@ -2084,6 +2314,13 @@ ${shuffleNote}
                             `).join('')}
                         </div>
                     </div>
+
+                    ${missingItems.length > 0 ? `
+                        <button onclick="addAllMissingToShopping()" class="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-bold active:scale-[0.99] transition">
+                            🛒 不足食材（${missingItems.length}品）をまとめて買い物メモへ追加
+                        </button>
+                    ` : ''}
+
                     <ul class="divide-y divide-slate-700/60">
                         ${r.ingredientsList.map(ing => {
                             const isOwned = ing.id
@@ -2093,12 +2330,12 @@ ${shuffleNote}
                             return `
                                 <li class="py-2.5 flex items-center justify-between gap-2 text-sm">
                                     <div class="flex items-center gap-2">
-                                        <span class="${isOwned ? 'text-emerald-400' : 'text-gold-300'} text-xs font-black">${isOwned ? '✓' : '●'}</span>
+                                        <span class="${isOwned ? 'text-emerald-400' : 'text-amber-400'} text-xs font-black">${isOwned ? '✓' : '●'}</span>
                                         <span class="text-white">${escapeHtml(ing.name)}</span>
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <span class="font-bold text-gold-200 text-xs">${escapeHtml(scaled)}</span>
-                                        ${!isOwned ? `<button onclick="addShoppingFromRecipe('${escapeJs(ing.name)} (${escapeJs(scaled)})')" class="text-[10px] bg-gold-400/20 text-gold-200 border border-gold-400/40 px-2 py-1 rounded-lg font-bold">＋買い物メモへ</button>` : ''}
+                                        ${!isOwned ? `<button onclick="addShoppingFromRecipe('${escapeJs(ing.name)} (${escapeJs(scaled)})')" class="text-[10px] bg-gold-400/20 text-gold-200 border border-gold-400/40 px-2 py-1 rounded-lg font-bold">＋メモ</button>` : ''}
                                     </div>
                                 </li>
                             `;
@@ -2106,7 +2343,7 @@ ${shuffleNote}
                     </ul>
                 </div>
 
-                <!-- 作り方ステップ & クイックタイマー -->
+                <!-- 作り方ステップ -->
                 <div class="bg-navy-800 rounded-2xl p-4 border border-slate-700/70 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-bold text-gold-200">👨‍🍳 作り方（タップで完了）</h3>
@@ -2149,7 +2386,7 @@ ${shuffleNote}
                     <span>作った！を記録する${cookedCount > 0 ? `（これまで ${cookedCount}回）` : ''}</span>
                 </button>
 
-                <!-- シェフメモ（自分用アレンジメモ） -->
+                <!-- シェフメモ -->
                 <div class="bg-navy-800 rounded-2xl p-4 border border-slate-700/70 space-y-2">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-bold text-white">📝 シェフメモ（自分用アレンジ）</h3>
@@ -2159,6 +2396,26 @@ ${shuffleNote}
                         class="w-full bg-navy-900 border border-slate-700 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-gold-400">${escapeHtml(memo)}</textarea>
                 </div>
             `;
+        }
+
+        function addAllMissingToShopping() {
+            const r = state.activeRecipe;
+            if (!r) return;
+            let added = 0;
+            r.ingredientsList.forEach(ing => {
+                const isOwned = ing.id
+                    ? (SEASONING_IDS.has(ing.id) ? state.selectedSeasonings.has(ing.id) : state.selectedFridge.has(ing.id))
+                    : false;
+                if (!isOwned) {
+                    const scaled = `${formatScaledQty(ing.qty, state.servings)}${ing.unit}`;
+                    state.shopping.unshift({ id: `s_${Date.now()}_${Math.random()}`, text: `${ing.name} (${scaled})`, checked: false });
+                    added++;
+                }
+            });
+            if (added > 0) {
+                persistShopping();
+                showToast(`不足食材 ${added}品を買い物メモに追加しました 🛒`);
+            }
         }
 
         function toggleStep(idx) {
@@ -2214,7 +2471,6 @@ ${shuffleNote}
             b.classList.toggle('hidden', state.favorites.size === 0);
         }
 
-        /* 画面スリープ防止 (Wake Lock API) */
         async function toggleWakeLock() {
             const btn = document.getElementById('wakeLockBtn');
             if (!('wakeLock' in navigator)) {
@@ -2239,7 +2495,7 @@ ${shuffleNote}
         }
 
         /* =====================================================================
-         * 10. お気に入りタブ
+         * 9. お気に入り / 図鑑 / 買い物メモ / 設定タブ
          * ===================================================================== */
         function renderFavGenreTabs() {
             document.getElementById('favGenreTabs').innerHTML = GENRES.map(g => `
@@ -2298,9 +2554,6 @@ ${shuffleNote}
             `).join('');
         }
 
-        /* =====================================================================
-         * 11. レシピ図鑑タブ（580品以上を軽快に検索）
-         * ===================================================================== */
         function renderCatalogGenreTabs() {
             document.getElementById('catalogGenreTabs').innerHTML = GENRES.map(g => `
                 <button onclick="setCatalogGenre('${g}')"
@@ -2363,9 +2616,6 @@ ${shuffleNote}
             }
         }
 
-        /* =====================================================================
-         * 12. 買い物メモタブ
-         * ===================================================================== */
         function addShoppingFromRecipe(text) {
             state.shopping.unshift({ id: `s_${Date.now()}_${Math.random()}`, text, checked: false });
             persistShopping();
@@ -2413,7 +2663,7 @@ ${shuffleNote}
                     <div class="bg-navy-800/60 rounded-2xl p-8 border border-slate-700/60 text-center space-y-2">
                         <div class="text-4xl">🛒</div>
                         <p class="text-sm font-bold text-slate-200">買い物メモは空です</p>
-                        <p class="text-xs text-slate-400">レシピ詳細の「＋買い物メモへ」や上の入力欄から追加できます。</p>
+                        <p class="text-xs text-slate-400">レシピ詳細の「＋メモ」や上の入力欄から追加できます。</p>
                     </div>
                 `;
                 return;
@@ -2429,10 +2679,8 @@ ${shuffleNote}
             `).join('');
         }
 
-        /* =====================================================================
-         * 13. 設定・公開タブ（Gemini APIキー管理・シェフランク・リセット）
-         * ===================================================================== */
         function renderSettingsTab() {
+            updateSettingsApprovalInfo();
             document.getElementById('statsTotalCount').textContent = `${BUILTIN_RECIPES.length}品`;
             const cooked = state.cookedLog.length;
             document.getElementById('cookedTotalNum').textContent = cooked;
@@ -2453,10 +2701,7 @@ ${shuffleNote}
 
         function saveGeminiApiKey() {
             const val = document.getElementById('geminiApiKeyInput').value.trim();
-            if (!val) {
-                showToast('APIキーを入力してください');
-                return;
-            }
+            if (!val) { showToast('APIキーを入力してください'); return; }
             state.geminiApiKey = val;
             localStorage.setItem(LS_KEYS.API_KEY, val);
             renderSettingsTab();
@@ -2473,10 +2718,7 @@ ${shuffleNote}
 
         async function testGeminiConnection() {
             const val = document.getElementById('geminiApiKeyInput').value.trim();
-            if (!val) {
-                showToast('先にAPIキーを入力してください');
-                return;
-            }
+            if (!val) { showToast('先にAPIキーを入力してください'); return; }
             showToast('Gemini APIへ接続テスト中...');
             try {
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(val)}`;
@@ -2499,13 +2741,13 @@ ${shuffleNote}
             document.getElementById('resetConfirmBox').classList.toggle('hidden');
         }
 
-        function executeFullReset() {
+        function executeLocalDataReset() {
             Object.values(LS_KEYS).forEach(k => localStorage.removeItem(k));
             location.reload();
         }
 
         /* =====================================================================
-         * 14. 内蔵フローティングキッチンタイマー
+         * 10. 内蔵フローティングキッチンタイマー & ユーティリティ
          * ===================================================================== */
         let timerInt = null, timerInitSec = 0, timerSec = 0, timerPaused = false;
 
@@ -2573,9 +2815,6 @@ ${shuffleNote}
             } catch (e) {}
         }
 
-        /* =====================================================================
-         * 15. ユーティリティ
-         * ===================================================================== */
         function showToast(msg) {
             const host = document.getElementById('toastHost');
             host.innerHTML = `<div class="toast-item bg-navy-950/95 border border-gold-400 text-gold-100 text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap">${escapeHtml(msg)}</div>`;
