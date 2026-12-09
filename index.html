@@ -3,34 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b132b" />
+  <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>HIROcook GOD Edition | 栄養・在庫・献立・運動 完結AIシェフ</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <!-- Firebase Compat SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
             navy: {
-              950: '#070d1f',
-              900: '#0b132b',
-              800: '#16213e',
-              700: '#1f2f57',
-              600: '#2b4075',
+              950: '#070b14',
+              900: '#0b1120',
+              800: '#162033',
+              700: '#1e2d4a',
             },
             gold: {
-              300: '#ffe082',
-              400: '#f5c542',
-              500: '#d4af37',
-              600: '#b59024',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
             }
           },
           fontFamily: {
@@ -42,46 +36,40 @@
   </script>
   <style>
     body {
-      background-color: #0b132b;
-      color: #ffffff;
+      background-color: #0b1120;
+      color: #f8fafc;
       font-family: 'Noto Sans JP', 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
       padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
     }
     .gold-gradient {
-      background: linear-gradient(135deg, #f5c542 0%, #d4af37 100%);
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
     }
     .navy-card {
-      background: linear-gradient(180deg, #16213e 0%, #101933 100%);
-      border: 1px solid rgba(212, 175, 55, 0.24);
+      background: linear-gradient(180deg, #162033 0%, #101829 100%);
+      border: 1px solid rgba(234, 179, 8, 0.25);
     }
     .glass-bar {
-      background: rgba(11, 19, 43, 0.92);
+      background: rgba(11, 17, 32, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
-    @keyframes pulseGold {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
-      50% { box-shadow: 0 0 0 8px rgba(212, 175, 55, 0); }
-    }
-    .pulse-gold { animation: pulseGold 2.2s infinite; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-gold-500 selection:text-navy-900">
 
-  <!-- ==================== GLOBAL TOAST / MESSAGE BOX ==================== -->
-  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[92vw] px-4 py-3 rounded-2xl shadow-2xl border border-gold-400/60 bg-navy-800 text-white text-sm font-bold flex items-center gap-2 transition-all">
+  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[92vw] px-4 py-3 rounded-2xl shadow-2xl border border-gold-400/70 bg-navy-800 text-white text-xs font-bold flex items-center gap-2 transition-all">
     <span id="toastIcon">✨</span>
     <span id="toastText">完了しました</span>
   </div>
 
-  <!-- ==================== APPROVAL LOCK GATE ==================== -->
+  <!-- ==================== ACCESS APPROVAL GATE ==================== -->
   <div id="approvalGate" class="fixed inset-0 z-50 bg-navy-900 flex flex-col justify-between p-5 overflow-y-auto">
     <div class="max-w-md w-full mx-auto my-auto space-y-6">
-      <!-- Brand Header -->
       <div class="text-center space-y-3">
         <div class="w-24 h-24 mx-auto rounded-3xl bg-navy-800 border-2 border-gold-500 flex items-center justify-center shadow-2xl overflow-hidden">
           <img src="icon.png" alt="HIROcook" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover" />
@@ -98,8 +86,7 @@
         </div>
       </div>
 
-      <!-- Request Form Card -->
-      <div id="gateFormCard" class="navy-card rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div class="navy-card rounded-3xl p-6 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-extrabold text-gold-400">🔐 利用承認リクエスト</h2>
           <span id="gateStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">確認中...</span>
@@ -115,22 +102,27 @@
           <label class="block text-xs font-bold text-slate-300 mb-1">メモ・関係（任意）</label>
           <input id="reqUserNote" type="text" placeholder="例：家族用スマホ" class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
         </div>
-        <button id="btnSubmitApproval" onclick="submitApprovalRequest()" class="w-full py-3.5 rounded-xl gold-gradient text-navy-950 font-black text-sm shadow-lg active:scale-[0.98] transition">
-          利用承認を申請する
-        </button>
+        <div class="flex gap-2">
+          <button onclick="submitApprovalRequest()" class="flex-1 py-3.5 rounded-xl gold-gradient text-navy-950 font-black text-sm shadow-lg active:scale-[0.98] transition">
+            利用承認を申請する
+          </button>
+          <button onclick="checkFirebaseApprovalStatus(true)" title="状態を再確認" class="px-4 py-3.5 rounded-xl bg-navy-950 border border-slate-700 text-gold-400 font-bold text-sm">
+            🔄
+          </button>
+        </div>
+
         <div id="gatePendingNotice" class="hidden p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs leading-relaxed">
-          ⏳ <strong>承認待ちです。</strong>オーナーが承認すると自動的にアプリが開きます（端末ID: <span id="gateDeviceIdLabel" class="font-mono"></span>）。
+          ⏳ <strong>承認待ちです。</strong>オーナー承認後に右上の 🔄 を押すか自動更新で起動します（ID: <span id="gateDeviceIdLabel" class="font-mono"></span>）。
         </div>
         <div id="gateSuspendedNotice" class="hidden p-3.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs leading-relaxed">
           ⛔ この端末は現在利用停止中です。オーナーにお問い合わせください。
         </div>
       </div>
 
-      <!-- Owner Quick Access -->
       <div class="text-center">
         <button onclick="openOwnerPinModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-800/90 border border-gold-500/40 text-gold-400 text-xs font-bold hover:bg-navy-700 transition">
           <span>👑</span>
-          <span>オーナー管理パネル (PIN: 8472)</span>
+          <span>オーナー管理 (PIN: 8472)</span>
         </button>
       </div>
     </div>
@@ -139,7 +131,7 @@
   <!-- ==================== MAIN APP SHELL ==================== -->
   <div id="mainApp" class="hidden max-w-lg mx-auto">
 
-    <!-- Top Sticky Header -->
+    <!-- Sticky Header -->
     <header class="sticky top-0 z-30 glass-bar border-b border-gold-500/25 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-navy-800 border border-gold-500/60 flex items-center justify-center overflow-hidden">
@@ -156,50 +148,53 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Active Member Switcher -->
-        <select id="headerMemberSelect" onchange="switchActiveMember(this.value)" class="bg-navy-800 border border-gold-500/40 text-gold-300 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:outline-none">
-        </select>
-        <!-- Owner Gear -->
-        <button onclick="openOwnerPinModal()" title="オーナー管理" class="w-9 h-9 rounded-xl bg-navy-800 border border-slate-700 flex items-center justify-center text-gold-400 text-sm">
+        <select id="headerMemberSelect" onchange="switchActiveMember(this.value)" class="bg-navy-800 border border-gold-500/40 text-gold-300 text-xs font-bold rounded-xl px-2.5 py-1.5 focus:outline-none"></select>
+        <button onclick="openOwnerPinModal()" title="オーナー管理パネル" class="w-9 h-9 rounded-xl bg-navy-800 border border-slate-700 flex items-center justify-center text-gold-400 text-sm">
           👑
         </button>
       </div>
     </header>
 
-    <!-- ==================== TAB 1: HOME (TODAY'S DASHBOARD & AI LOG) ==================== -->
+    <!-- ==================== TAB 1: ホーム・今日 (TODAY & QUICK ACTIONS) ==================== -->
     <main id="tab-home" class="p-4 space-y-4">
 
       <!-- Real-Time Smart Alerts Banner -->
       <div id="smartAlertsContainer" class="space-y-2"></div>
 
-      <!-- Daily Condition 1-Tap Switches -->
+      <!-- Daily Condition & Night-Out Pre-Calculation Switches -->
       <section class="navy-card rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-gold-400">⚡ 今日のコンディション＆予定スイッチ</span>
-          <span id="activeConditionLabel" class="text-[11px] text-slate-300 font-bold">通常モード</span>
+          <span class="text-xs font-extrabold text-gold-400">⚡ 今日の体調＆外食先読みスイッチ</span>
+          <span id="activeConditionLabel" class="text-[11px] text-slate-300 font-bold">絶好調</span>
         </div>
         <div class="grid grid-cols-4 gap-1.5">
-          <button onclick="setDayCondition('normal')" id="cond-normal" class="cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-gold-400 bg-gold-500/20 text-gold-300 text-center">
-            😊<br>通常日
+          <button onclick="setDayCondition('great')" id="cond-great" class="cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-gold-400 bg-gold-500/20 text-gold-300 text-center">
+            🔥<br>絶好調
           </button>
-          <button onclick="setDayCondition('workout')" id="cond-workout" class="cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-900/80 text-slate-300 text-center">
-            💪<br>筋トレ日
+          <button onclick="setDayCondition('hangover')" id="cond-hangover" class="cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-900/80 text-slate-300 text-center">
+            🍺<br>二日酔い
           </button>
-          <button onclick="setDayCondition('nightout')" id="cond-nightout" class="cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-900/80 text-slate-300 text-center">
-            🍻<br>夜会食先読
+          <button onclick="setDayCondition('stomach')" id="cond-stomach" class="cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-900/80 text-slate-300 text-center">
+            🍵<br>胃腸疲れ
           </button>
-          <button onclick="setDayCondition('recovery')" id="cond-recovery" class="cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-900/80 text-slate-300 text-center">
-            🌿<br>胃腸・二日酔
+          <button onclick="setDayCondition('sleepy')" id="cond-sleepy" class="cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-900/80 text-slate-300 text-center">
+            😴<br>寝不足
           </button>
+        </div>
+        <!-- Night-Out Pre-Reservation -->
+        <div class="flex items-center gap-2 pt-1 border-t border-slate-800">
+          <span class="text-[11px] text-amber-300 font-bold shrink-0">🍻 夜会食先読み枠:</span>
+          <input id="nightOutReserveInput" type="number" min="0" max="2000" step="50" placeholder="0 (例: 800kcal)" onchange="updateNightOutReserve(this.value)" class="flex-1 px-2.5 py-1.5 rounded-lg bg-navy-950 border border-slate-700 text-gold-300 text-xs font-bold focus:outline-none" />
+          <span class="text-[10px] text-slate-400 shrink-0">kcal確保</span>
         </div>
       </section>
 
-      <!-- Main Nutrition & Calorie Dashboard -->
+      <!-- Main Nutrition, Salt & Hydration Dashboard -->
       <section class="navy-card rounded-3xl p-4 space-y-4 shadow-xl">
         <div class="flex items-start justify-between">
           <div>
             <div class="flex items-center gap-1.5">
-              <span id="dashGoalBadge" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-gold-500/20 text-gold-400 border border-gold-500/40">維持（メンテ）</span>
+              <span id="dashGoalBadge" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-gold-500/20 text-gold-400 border border-gold-500/40">維持</span>
               <span class="text-[11px] text-slate-400">維持代謝: <strong id="dashMaintKcal" class="text-white">2200</strong>kcal</span>
             </div>
             <div class="mt-1.5 flex items-baseline gap-1.5">
@@ -212,15 +207,14 @@
               <span id="dashSnackReserveNote" class="text-gold-300 ml-1"></span>
             </p>
           </div>
-          <!-- Weekly Calorie Bank Mini Badge -->
+          <!-- Weekly Calorie Bank -->
           <div class="text-right bg-navy-950/90 border border-slate-700/80 rounded-2xl p-2.5">
             <p class="text-[10px] text-slate-400 font-bold">📅 週間カロリーバンク</p>
             <p id="weeklyBankVal" class="text-sm font-black text-emerald-400 mt-0.5">±0 kcal</p>
-            <p id="weeklyBankAdvice" class="text-[9px] text-slate-300 mt-0.5">順調ペース</p>
+            <p id="weeklyBankAdvice" class="text-[9px] text-slate-300 mt-0.5">週間ペース順調</p>
           </div>
         </div>
 
-        <!-- Calorie Progress Bar -->
         <div class="w-full h-3 rounded-full bg-navy-950 overflow-hidden border border-slate-800">
           <div id="barKcal" class="h-full gold-gradient transition-all duration-500" style="width: 0%"></div>
         </div>
@@ -261,9 +255,8 @@
           </div>
         </div>
 
-        <!-- Salt & Water Row -->
+        <!-- Salt & Hydration Row -->
         <div class="grid grid-cols-2 gap-2.5">
-          <!-- Salt Meter -->
           <div class="bg-navy-950/80 rounded-2xl p-2.5 border border-slate-800">
             <div class="flex justify-between items-center text-[11px] font-bold">
               <span class="text-rose-300">🧂 塩分相当量</span>
@@ -272,27 +265,26 @@
             <div class="w-full h-2 rounded-full bg-navy-800 mt-1.5 overflow-hidden">
               <div id="barSalt" class="h-full bg-rose-400 transition-all" style="width:0%"></div>
             </div>
-            <p id="saltStatusText" class="text-[10px] text-slate-300 mt-1">あと 7.5g（適正範囲）</p>
+            <p id="saltStatusText" class="text-[10px] text-slate-300 mt-1">あと 7.5g（適正）</p>
           </div>
 
-          <!-- Water Meter + Quick Buttons -->
           <div class="bg-navy-950/80 rounded-2xl p-2.5 border border-slate-800">
             <div class="flex justify-between items-center text-[11px] font-bold">
               <span class="text-cyan-300">💧 水分補給</span>
-              <span id="waterValText" class="text-white">0 / 2500ml</span>
+              <span id="waterValText" class="text-white">0 / 2450ml</span>
             </div>
             <div class="w-full h-2 rounded-full bg-navy-800 mt-1.5 overflow-hidden">
               <div id="barWater" class="h-full bg-cyan-400 transition-all" style="width:0%"></div>
             </div>
             <div class="flex items-center gap-1 mt-1.5">
-              <button onclick="addWater(200)" class="flex-1 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[10px] font-bold">+200ml</button>
-              <button onclick="addWater(500)" class="flex-1 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[10px] font-bold">+500ml</button>
+              <button onclick="addWater(200)" class="flex-1 py-1 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[10px] font-bold active:scale-95">+200ml</button>
+              <button onclick="addWater(500)" class="flex-1 py-1 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[10px] font-bold active:scale-95">+500ml</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- One-Line AI Chat & Multi-Modal Quick Meal Logger -->
+      <!-- One-Line AI Food Logger (Text + Voice + Camera) -->
       <section class="navy-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-black text-gold-400">🎙️ 一言AI食事記録＆カメラスキャン</h2>
@@ -304,45 +296,35 @@
           </select>
         </div>
 
-        <!-- Natural Language Input -->
-        <div class="flex gap-2">
-          <input id="aiNaturalMealInput" type="text" placeholder="例：ファミマのスパイシーチキンとハイボール2杯" class="flex-1 px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
-          <button onclick="logMealByNaturalLanguage()" id="btnAiNaturalMeal" class="px-4 py-2.5 rounded-xl gold-gradient text-navy-950 font-black text-xs shrink-0 shadow">
+        <div class="flex gap-1.5">
+          <input id="aiNaturalMealInput" type="text" placeholder="例：ファミマのチキンとハイボール2杯" class="flex-1 px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
+          <button onclick="startVoiceMealInput()" title="音声入力" class="px-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-gold-300 text-xs font-bold">🎤</button>
+          <button onclick="logMealByNaturalLanguage()" id="btnAiNaturalMeal" class="px-3.5 py-2.5 rounded-xl gold-gradient text-navy-950 font-black text-xs shrink-0 shadow">
             AI記録
           </button>
         </div>
 
-        <!-- Camera / Label / Barcode Buttons -->
         <div class="grid grid-cols-3 gap-2">
           <label class="cursor-pointer py-2.5 px-2 rounded-xl bg-navy-950 border border-gold-500/35 text-center text-[11px] font-bold text-gold-300 hover:bg-navy-800 transition">
-            📸 外食・料理AI
+            📸 料理AI撮影
             <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMealVisionScan(event, 'dish')" />
           </label>
           <label class="cursor-pointer py-2.5 px-2 rounded-xl bg-navy-950 border border-gold-500/35 text-center text-[11px] font-bold text-gold-300 hover:bg-navy-800 transition">
-            🏷️ 成分表示ラベル
+            🏷️ 成分ラベル
             <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleMealVisionScan(event, 'label')" />
           </label>
           <button onclick="openBarcodeManualModal()" class="py-2.5 px-2 rounded-xl bg-navy-950 border border-gold-500/35 text-center text-[11px] font-bold text-gold-300 hover:bg-navy-800 transition">
-            🔍 JAN/手動入力
+            ✏️ 手動・JAN
           </button>
         </div>
 
-        <!-- My Staple Foods (1-Tap Add) -->
+        <!-- 1-Tap My Staples -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-slate-300">⚡ マイ定番フード（1タップ即記録）</span>
             <button onclick="openAddStapleModal()" class="text-[10px] text-gold-400 font-bold">+ 定番追加</button>
           </div>
           <div id="stapleFoodsChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-        </div>
-
-        <!-- Batch Meal Prep Stock (作り置き分割ストック) -->
-        <div class="space-y-1.5 pt-1 border-t border-slate-800">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-300">🍱 作り置き・大鍋ストック（1食ずつ消費）</span>
-            <button onclick="openAddBatchModal()" class="text-[10px] text-gold-400 font-bold">+ 作り置き登録</button>
-          </div>
-          <div id="batchStockList" class="space-y-1.5"></div>
         </div>
       </section>
 
@@ -355,12 +337,12 @@
         <div id="todayMealLogList" class="space-y-2"></div>
       </section>
 
-      <!-- End-of-Day AI Lifestyle Score (100点通信簿) -->
+      <!-- Daily AI Lifestyle Report Card (100-Point Score) -->
       <section class="navy-card rounded-3xl p-4 space-y-2.5 border border-gold-500/40">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-black text-gold-400">🏆 本日のライフスタイル通信簿</h2>
-            <p class="text-[10px] text-slate-400">栄養・カロリー・塩分・水分・運動の総合スコア</p>
+            <p class="text-[10px] text-slate-400">栄養・カロリー・塩分・水分・運動の100点採点</p>
           </div>
           <div class="text-right">
             <span id="lifestyleScoreNum" class="text-3xl font-black text-gold-400">--</span>
@@ -368,12 +350,12 @@
           </div>
         </div>
         <p id="lifestyleScoreFeedback" class="text-xs text-slate-200 bg-navy-950/90 p-3 rounded-xl border border-slate-800 leading-relaxed">
-          食事や水分を記録すると、今日の総合採点と明日のワンポイント改善提案が表示されます。
+          食事や水分を記録すると、今日の総合採点と明日のワンポイント改善アドバイスが表示されます。
         </p>
       </section>
     </main>
 
-    <!-- ==================== TAB 2: INVENTORY, BARGAINS & SHOPPING ==================== -->
+    <!-- ==================== TAB 2: 在庫・買物 (INVENTORY, BATCH STOCK & SHOPPING) ==================== -->
     <main id="tab-inventory" class="hidden p-4 space-y-4">
 
       <!-- AI Camera Scanners -->
@@ -383,7 +365,7 @@
           <span id="aiKeyReadyBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">AI確認中</span>
         </div>
         <p class="text-[11px] text-slate-300 leading-relaxed">
-          レシートから<strong>食品・調味料だけ</strong>を自動抽出し、印字日付から消費期限を自動計算！冷蔵庫の直接撮影や特売チラシも一括認識します。
+          レシートから<strong>食品・調味料だけ</strong>を自動抽出し、レシート印字日から消費期限を自動計算！冷蔵庫や特売チラシも一括認識します。
         </p>
         <div class="grid grid-cols-3 gap-2">
           <label class="cursor-pointer py-3 px-2 rounded-2xl gold-gradient text-navy-950 font-black text-xs text-center shadow-lg active:scale-95 transition flex flex-col items-center justify-center gap-1">
@@ -405,7 +387,6 @@
             <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleInventoryAiScan(event, 'flyer')" />
           </label>
         </div>
-        <!-- Album Upload Fallback -->
         <div class="flex justify-center gap-4 text-[11px] text-slate-400 pt-1">
           <label class="cursor-pointer underline hover:text-gold-300">
             アルバムからレシート選択
@@ -419,14 +400,22 @@
         </div>
       </section>
 
+      <!-- Batch Meal Prep Split Stock -->
+      <section class="navy-card rounded-3xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-gold-400">🍱 作り置き分割ストック（1食ずつ消費）</h2>
+          <button onclick="openAddBatchModal()" class="text-xs text-gold-300 font-bold">+ 作り置き登録</button>
+        </div>
+        <div id="batchStockList" class="space-y-1.5"></div>
+      </section>
+
       <!-- Inventory List -->
       <section class="navy-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-white">🧊 現在の在庫リスト（料理すると自動減算）</h2>
+          <h2 class="text-sm font-black text-white">🧊 現在の在庫リスト（調理で自動消込）</h2>
           <button onclick="openAddInventoryModal()" class="px-3 py-1 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 text-xs font-bold">+ 手動追加</button>
         </div>
 
-        <!-- Filter Pills -->
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
           <button onclick="setInvFilter('all')" id="invFilt-all" class="inv-filt px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-950">すべて</button>
           <button onclick="setInvFilter('food')" id="invFilt-food" class="inv-filt px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 text-slate-300 border border-slate-700">🥬 食材</button>
@@ -437,29 +426,28 @@
         <div id="inventoryListContainer" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
       </section>
 
-      <!-- Nearby Bargain Shops Manager -->
+      <!-- Nearby Bargain Shops -->
       <section class="navy-card rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-400">🏪 近隣の特売ショップ＆最安メモ</h2>
+          <h2 class="text-sm font-black text-gold-400">🏪 近隣の特売ショップ＆最安価格メモ</h2>
           <button onclick="openAddBargainModal()" class="text-xs text-gold-300 font-bold">+ 特売登録</button>
         </div>
         <div id="bargainShopsList" class="space-y-1.5"></div>
       </section>
 
-      <!-- Smart Supermarket Aisle-Sorted Shopping List -->
+      <!-- Auto-Sorted Supermarket Aisle Shopping List -->
       <section class="navy-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-black text-white">🛒 売り場ルート順 買い物リスト</h2>
             <p class="text-[10px] text-slate-400">①青果→②鮮魚→③精肉→④卵乳冷蔵→⑤調味料→⑥冷凍</p>
           </div>
-          <div class="flex gap-1.5">
-            <button onclick="syncShoppingWithFirebase()" title="家族と同期" class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-300 text-[11px] font-bold">🔄 家族同期</button>
-            <button onclick="clearCheckedShopping()" class="px-2.5 py-1 rounded-xl bg-navy-950 border border-slate-700 text-slate-300 text-[11px] font-bold">済削除</button>
-          </div>
+          <button onclick="moveCheckedShoppingToInventory()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold">
+            ✅ 購入完了→在庫へ
+          </button>
         </div>
 
-        <div class="flex gap-2">
+        <div class="flex gap-1.5">
           <input id="newShopItemInput" type="text" placeholder="買うものを追加（例：鶏むね肉 2枚）" class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
           <select id="newShopAisleSelect" class="bg-navy-950 border border-slate-700 rounded-xl px-2 py-2 text-[11px] text-gold-300 font-bold">
             <option value="1">①青果</option>
@@ -476,10 +464,10 @@
       </section>
     </main>
 
-    <!-- ==================== TAB 3: MENU & CHEF PROPOSALS ==================== -->
+    <!-- ==================== TAB 3: 提案・調理 (COOKING, SCENES & HANDS-FREE) ==================== -->
     <main id="tab-menu" class="hidden p-4 space-y-4">
 
-      <!-- Who & Scene Selector -->
+      <!-- Scene & Headcount Selector -->
       <section class="navy-card rounded-3xl p-4 space-y-3">
         <h2 class="text-sm font-black text-gold-400">👨‍🍳 誰と食べる？＆食事シーン連動</h2>
         <div class="grid grid-cols-4 gap-1.5">
@@ -508,18 +496,17 @@
             <option value="朝食">🌅 朝食（時短・代謝UP）</option>
             <option value="昼食">☀️ 昼食（午後の活力）</option>
             <option value="夕食" selected>🌙 夕食（メイン・満足感）</option>
-            <option value="間食">🍩 間食・高タンパクおやつ</option>
+            <option value="間食">🍩 間食・おやつ枠</option>
             <option value="おつまみ">🍻 晩酌・低糖質おつまみ</option>
           </select>
         </div>
 
-        <!-- Action Buttons: AI Chef / 1-Day Full Course / Web Importer -->
         <div class="grid grid-cols-3 gap-1.5 pt-1">
           <button onclick="generateAiChefRecipe()" id="btnAiChef" class="py-2.5 px-2 rounded-xl gold-gradient text-navy-950 font-black text-[11px] shadow">
             ✨ AIシェフ考案
           </button>
-          <button onclick="generateOneDayFullCourse()" class="py-2.5 px-2 rounded-xl bg-navy-950 border border-gold-400/50 text-gold-300 font-bold text-[11px]">
-            📅 1日100点献立
+          <button onclick="generateOneDayFullCourse()" id="btnFullCourse" class="py-2.5 px-2 rounded-xl bg-navy-950 border border-gold-400/50 text-gold-300 font-bold text-[11px]">
+            📅 1日フルコース
           </button>
           <button onclick="openWebImportModal()" class="py-2.5 px-2 rounded-xl bg-navy-950 border border-slate-700 text-slate-200 font-bold text-[11px]">
             📥 レシピ取込
@@ -527,11 +514,9 @@
         </div>
       </section>
 
-      <!-- Convenience Store / Eating Out Instant Navigator -->
+      <!-- Convenience Store / Eating Out Navigator -->
       <section class="navy-card rounded-3xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-white">🏪 コンビニ・外食「今ここで何買う？」即決ナビ</h2>
-        </div>
+        <h2 class="text-sm font-black text-white">🏪 コンビニ・外食「今ここで何買う？」即決ナビ</h2>
         <div class="grid grid-cols-4 gap-1.5">
           <button onclick="showConvenienceCombo('seven')" class="py-2 rounded-xl bg-navy-950 border border-orange-400/40 text-orange-300 text-[11px] font-bold">セブン</button>
           <button onclick="showConvenienceCombo('lawson')" class="py-2 rounded-xl bg-navy-950 border border-sky-400/40 text-sky-300 text-[11px] font-bold">ローソン</button>
@@ -541,26 +526,26 @@
         <div id="convenienceResultBox" class="hidden space-y-2 pt-1"></div>
       </section>
 
-      <!-- 1-Day Full Course Output Box -->
+      <!-- 1-Day Full Course Box -->
       <div id="fullCourseBox" class="hidden navy-card rounded-3xl p-4 space-y-2.5 border border-gold-400"></div>
 
-      <!-- Recipe Proposal Cards -->
+      <!-- Recipe Proposals -->
       <section class="space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-black text-gold-400">🍽️ あなた＆在庫に最適化された提案</h2>
-          <span id="proposalFilterSummary" class="text-[10px] text-slate-400">在庫優先・好み反映済</span>
+          <span class="text-[10px] text-slate-400">在庫優先・NG除外済</span>
         </div>
         <div id="recipeProposalsContainer" class="space-y-3"></div>
       </section>
     </main>
 
-    <!-- ==================== TAB 4: BODY, HABITS & WORKOUT STUDIO ==================== -->
+    <!-- ==================== TAB 4: 身体・筋トレ (BODY, HABITS & WORKOUT) ==================== -->
     <main id="tab-body" class="hidden p-4 space-y-4">
 
-      <!-- Personal Profile, Taste, Snacking & Lifestyle Habits -->
+      <!-- Personal Profile & Preferences -->
       <section class="navy-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-400">🧬 完全パーソナル身体＆嗜好プロファイル</h2>
+          <h2 class="text-sm font-black text-gold-400">🧬 パーソナル身体＆嗜好プロファイル</h2>
           <button onclick="addNewFamilyMember()" class="px-2.5 py-1 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 text-[11px] font-bold">+ 家族追加</button>
         </div>
 
@@ -594,7 +579,6 @@
           </div>
         </div>
 
-        <!-- Goal Selector -->
         <div>
           <label class="block text-[10px] text-slate-400 font-bold mb-1">ボディメイク目標</label>
           <div class="grid grid-cols-3 gap-1.5">
@@ -604,28 +588,26 @@
           </div>
         </div>
 
-        <!-- Daily Work & Lifestyle Activity -->
         <div>
-          <label class="block text-[10px] text-slate-400 font-bold mb-1">仕事・普段の移動スタイル</label>
+          <label class="block text-[10px] text-slate-400 font-bold mb-1">仕事・普段の活動スタイル</label>
           <select id="profActivity" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold">
-            <option value="1.35">💻 デスクワーク・在宅中心（歩き少なめ）</option>
-            <option value="1.50">🚗 車移動メイン・外回り営業</option>
-            <option value="1.65">🚶 立ち仕事・通勤や日常の歩きが多い</option>
+            <option value="1.35">💻 デスクワーク・在宅中心</option>
+            <option value="1.50">🚗 車移動が多い・外回り</option>
+            <option value="1.65">🚶 立ち仕事・歩きが多い</option>
             <option value="1.85">🏗️ 現場ハードワーク・肉体労働</option>
           </select>
         </div>
 
-        <!-- Snacking, Taste Preferences, Alcohol & Cooking Constraints -->
         <div class="pt-2 border-t border-slate-800 space-y-2.5">
           <p class="text-xs font-black text-gold-300">🍩 間食癖・味覚・好き嫌い・生活習慣</p>
 
           <div>
-            <label class="block text-[10px] text-slate-400 font-bold mb-1">間食・おやつ習慣（ONで1日目標の18%を間食枠に自動先取り！）</label>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">間食・おやつ習慣（ONで1日目標の18%をおやつ枠に先取り）</label>
             <select id="profSnackHabit" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold">
-              <option value="none">間食はあまりしない（3食しっかり配分）</option>
-              <option value="afternoon">🍰 15時に甘いもの・間食をよくする（おやつ枠先取り）</option>
-              <option value="night">🌙 夜に口寂しくなりやすい（夜食・デザート枠先取り）</option>
-              <option value="frequent">🍫 間食が多い（高タンパクおやつ優先＆枠先取り）</option>
+              <option value="none">間食はあまりしない（3食配分）</option>
+              <option value="afternoon">🍰 15時に甘いもの・間食をよくする（18%おやつ枠先取り）</option>
+              <option value="night">🌙 夜に口寂しくなる（18%夜食・デザート枠先取り）</option>
+              <option value="frequent">🍫 間食が多い（高タンパクおやつ優先＆18%枠先取り）</option>
             </select>
           </div>
 
@@ -634,40 +616,40 @@
               <label class="block text-[10px] text-slate-400 font-bold mb-1">味覚タイプ</label>
               <select id="profTaste" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold">
                 <option value="balanced">バランス派</option>
-                <option value="sweet">🍯 甘党（甘辛・スイーツ好き）</option>
-                <option value="spicy">🌶️ 辛党（ピリ辛・エスニック好き）</option>
-                <option value="rich">🍖 こってり・ガッツリ派</option>
-                <option value="light">🍃 あっさり・和風だし派</option>
+                <option value="sweet">🍯 甘党（甘いもの・甘辛好き）</option>
+                <option value="spicy">🌶️ 辛党（ピリ辛・エスニック）</option>
+                <option value="rich">🍖 こってり派</option>
+                <option value="light">🍃 あっさり派</option>
               </select>
             </div>
             <div>
-              <label class="block text-[10px] text-slate-400 font-bold mb-1">お酒・晩酌習慣</label>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">お酒・カフェイン習慣</label>
               <select id="profAlcohol" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold">
-                <option value="none">飲まない / 週1未満</option>
+                <option value="none">お酒はほぼ飲まない</option>
                 <option value="highball">🥃 ハイボール・焼酎派</option>
-                <option value="beer">🍺 ビール・サワー派（糖質調整）</option>
+                <option value="beer">🍺 ビール・サワー派</option>
               </select>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[10px] text-slate-400 font-bold mb-1">好きなジャンル</label>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">好きな料理ジャンル</label>
               <input id="profFavGenre" type="text" placeholder="例：和食、鶏料理、麺類" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
             </div>
             <div>
-              <label class="block text-[10px] text-slate-400 font-bold mb-1">調理スタイル・家電</label>
+              <label class="block text-[10px] text-slate-400 font-bold mb-1">平日調理時間・家電</label>
               <select id="profCookStyle" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold">
                 <option value="any">標準（フライパン・鍋）</option>
-                <option value="quick10">⚡ 平日10分以内・超時短</option>
-                <option value="microwave">📦 レンチン・包丁いらず中心</option>
-                <option value="ricecooker">🍚 炊飯器・ほったらかし調理</option>
+                <option value="quick10">⚡ 10分以内・超時短</option>
+                <option value="microwave">📦 レンチン中心</option>
+                <option value="ricecooker">🍚 炊飯器ほったらかし</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label class="block text-[10px] text-slate-400 font-bold mb-1">苦手食材・アレルギー（カンマ区切りで献立・買い物から自動除外）</label>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">苦手食材・アレルギー（カンマ区切りで自動除外）</label>
             <input id="profNgFoods" type="text" placeholder="例：セロリ, パクチー, ピーマン, エビ" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
           </div>
         </div>
@@ -677,14 +659,13 @@
         </button>
       </section>
 
-      <!-- Muscle Training & Workout Studio -->
+      <!-- Workout Log & Rest Interval Timer -->
       <section class="navy-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-400">🏋️ 筋トレ・運動スタジオ＆休憩タイマー</h2>
-          <button onclick="generateAiWorkoutMenu()" class="px-2.5 py-1 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 text-[11px] font-bold">✨ AIメニュー提案</button>
+          <h2 class="text-sm font-black text-gold-400">🏋️ 筋トレ・運動ログ＆休憩タイマー</h2>
+          <button onclick="generateAiWorkoutMenu()" class="px-2.5 py-1 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 text-[11px] font-bold">✨ AIメニュー</button>
         </div>
 
-        <!-- Built-in Rest Interval Timer -->
         <div class="bg-navy-950/90 rounded-2xl p-3 border border-slate-800 flex items-center justify-between">
           <div>
             <p class="text-[10px] text-slate-400 font-bold">⏱️ セット間インターバルタイマー</p>
@@ -701,18 +682,17 @@
 
         <div id="aiWorkoutSuggestionBox" class="hidden bg-navy-950 p-3 rounded-xl border border-gold-400/40 text-xs text-slate-200 leading-relaxed"></div>
 
-        <!-- Detailed Workout Logger -->
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[10px] text-slate-400 font-bold mb-1">部位・運動種別</label>
+            <label class="block text-[10px] text-slate-400 font-bold mb-1">部位・種別</label>
             <select id="woPart" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold">
-              <option value="胸">💪 胸（ベンチプレス等）</option>
-              <option value="背中">🦍 背中（デッド・懸垂等）</option>
-              <option value="脚">🦵 脚（スクワット等）</option>
-              <option value="肩・腕">🏋️ 肩・腕</option>
+              <option value="胸">💪 胸</option>
+              <option value="背中">🦍 背中</option>
+              <option value="脚">🦵 脚</option>
+              <option value="肩">🏋️ 肩</option>
+              <option value="腕">💪 腕</option>
               <option value="腹筋・体幹">🔥 腹筋・体幹</option>
-              <option value="全身HIIT">⚡ 全身・HIIT</option>
-              <option value="有酸素">🏃 有酸素（ラン・バイク）</option>
+              <option value="有酸素・全身">🏃 有酸素・全身</option>
             </select>
           </div>
           <div>
@@ -741,14 +721,14 @@
         </div>
 
         <button onclick="logWorkoutSession()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs shadow">
-          🔥 ワークアウトを記録＆消費カロリーを今日の枠に加算
+          🔥 ワークアウトを記録＆消費カロリーを加算
         </button>
 
         <div id="postWorkoutAdviceBox" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs leading-relaxed"></div>
         <div id="todayWorkoutsList" class="space-y-1.5"></div>
       </section>
 
-      <!-- Weight Trend Chart & Auto-Tuning -->
+      <!-- Weight & Body Fat Trend SVG Graph + Auto-Tuning -->
       <section class="navy-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -757,27 +737,19 @@
           </div>
           <button onclick="logTodayWeightPrompt()" class="px-3 py-1.5 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 text-xs font-bold">+ 体重記録</button>
         </div>
-        <div class="w-full h-44 bg-navy-950/90 rounded-2xl p-2 border border-slate-800">
-          <canvas id="weightChartCanvas"></canvas>
-        </div>
-      </section>
-
-      <!-- Daily Supplements & Sleep Checklist -->
-      <section class="navy-card rounded-3xl p-4 space-y-2.5">
-        <h2 class="text-sm font-black text-white">💊 サプリ・睡眠コンディションチェック</h2>
-        <div class="grid grid-cols-2 gap-2" id="supplementsChecklist"></div>
+        <div id="weightSvgContainer" class="w-full bg-navy-950/90 rounded-2xl p-2 border border-slate-800"></div>
       </section>
     </main>
 
-    <!-- ==================== TAB 5: SETTINGS, ALBUM & SYNC ==================== -->
+    <!-- ==================== TAB 5: アルバム・設定 (ALBUM, BACKUP & OWNER) ==================== -->
     <main id="tab-settings" class="hidden p-4 space-y-4">
 
-      <!-- Dated Cooking Photo Album -->
+      <!-- Dated Cooking & Meal Album -->
       <section class="navy-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-black text-gold-400">📸 日付付き料理アルバム</h2>
-            <p class="text-[10px] text-slate-400">作った料理の写真・カロリー・PFCの記録ギャラリー</p>
+            <h2 class="text-sm font-black text-gold-400">📸 日付付き料理・食事アルバム</h2>
+            <p class="text-[10px] text-slate-400">作った料理の写真・メモ・栄養タグの記録ギャラリー</p>
           </div>
           <label class="cursor-pointer px-3 py-1.5 rounded-xl gold-gradient text-navy-950 text-xs font-black">
             + 写真追加
@@ -787,25 +759,25 @@
         <div id="cookingAlbumGrid" class="grid grid-cols-2 gap-2.5"></div>
       </section>
 
-      <!-- Family Real-time Sync -->
+      <!-- Family Cloud Sync -->
       <section class="navy-card rounded-3xl p-4 space-y-2.5">
-        <h2 class="text-sm font-black text-white">👨‍👩‍👧‍👦 家族・承認メンバー リアルタイム共有</h2>
+        <h2 class="text-sm font-black text-white">👨‍👩‍👧‍👦 家族・メンバー Firebaseクラウド同期</h2>
         <p class="text-xs text-slate-300 leading-relaxed">
-          同じFirebase承認グループの家族と、買い物リスト・冷蔵庫在庫・今日の献立予定をワンタップで共有できます。
+          同じFirebase承認グループの家族と、買い物リスト・冷蔵庫在庫をワンタップで同期できます。
         </p>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="pushFamilySharedData()" class="py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-bold">
-            ⬆️ 家族へ最新データを送信
+            ⬆️ 家族へデータ送信
           </button>
           <button onclick="pullFamilySharedData()" class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold">
-            ⬇️ 家族の最新データを受信
+            ⬇️ 家族データ受信
           </button>
         </div>
       </section>
 
-      <!-- JSON Backup & Restore -->
+      <!-- 1-Tap JSON Backup & Restore -->
       <section class="navy-card rounded-3xl p-4 space-y-2.5">
-        <h2 class="text-sm font-black text-white">💾 データ完全バックアップ＆復元</h2>
+        <h2 class="text-sm font-black text-white">💾 JSON完全バックアップ＆復元</h2>
         <p class="text-xs text-slate-300 leading-relaxed">
           身体データ・食事履歴・在庫・アルバム情報をJSONファイルとして保存・復元できます。
         </p>
@@ -824,8 +796,8 @@
       <section class="navy-card rounded-3xl p-4 space-y-2">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-black text-gold-400">👑 オーナー管理・AI APIキー設定</h2>
-            <p class="text-[11px] text-slate-400">メンバー承認・Gemini APIキー共有設定 (PIN: 8472)</p>
+            <h2 class="text-sm font-black text-gold-400">👑 オーナー管理パネル (PIN: 8472)</h2>
+            <p class="text-[11px] text-slate-400">メンバー承認・Gemini APIキー共有設定</p>
           </div>
           <button onclick="openOwnerPinModal()" class="px-4 py-2.5 rounded-xl gold-gradient text-navy-950 font-black text-xs">
             開く
@@ -839,7 +811,7 @@
       <div class="max-w-lg mx-auto grid grid-cols-5 py-1.5">
         <button onclick="switchTab('home')" id="nav-home" class="nav-tab flex flex-col items-center justify-center py-1 text-gold-400">
           <span class="text-lg">🏠</span>
-          <span class="text-[10px] font-black mt-0.5">ホーム</span>
+          <span class="text-[10px] font-black mt-0.5">ホーム・今日</span>
         </button>
         <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-400 relative">
           <span class="text-lg">🧊</span>
@@ -848,15 +820,15 @@
         </button>
         <button onclick="switchTab('menu')" id="nav-menu" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-400">
           <span class="text-lg">👨‍🍳</span>
-          <span class="text-[10px] font-bold mt-0.5">献立・提案</span>
+          <span class="text-[10px] font-bold mt-0.5">提案・調理</span>
         </button>
         <button onclick="switchTab('body')" id="nav-body" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-400">
           <span class="text-lg">🧬</span>
-          <span class="text-[10px] font-bold mt-0.5">身体・運動</span>
+          <span class="text-[10px] font-bold mt-0.5">身体・筋トレ</span>
         </button>
         <button onclick="switchTab('settings')" id="nav-settings" class="nav-tab flex flex-col items-center justify-center py-1 text-slate-400">
           <span class="text-lg">⚙️</span>
-          <span class="text-[10px] font-bold mt-0.5">設定・記録</span>
+          <span class="text-[10px] font-bold mt-0.5">アルバム・設定</span>
         </button>
       </div>
     </nav>
@@ -879,7 +851,6 @@
 
       <!-- Unlocked Admin Dashboard View -->
       <div id="ownerUnlockedView" class="hidden space-y-5">
-        <!-- Quick Approve Current Device -->
         <div class="p-3.5 rounded-2xl bg-gold-500/15 border border-gold-400/50 space-y-2">
           <p class="text-xs font-bold text-gold-300">📱 この端末のクイック権限設定</p>
           <button onclick="approveCurrentDeviceAsOwner()" class="w-full py-2.5 rounded-xl gold-gradient text-navy-950 font-black text-xs shadow">
@@ -887,19 +858,22 @@
           </button>
         </div>
 
-        <!-- Gemini API Key Shared Config -->
+        <!-- Gemini API Key Shared Config (Supports AQ. & AIza + gemini-3.5-flash-lite) -->
         <div class="p-3.5 rounded-2xl bg-navy-950/90 border border-slate-700 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-gold-400">🤖 Gemini APIキー共有設定 (全メンバー自動連携)</span>
-            <span id="ownerDetectedModelBadge" class="text-[10px] text-emerald-400 font-mono"></span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-gold-400">🤖 Gemini APIキー共有設定</span>
+            <span id="ownerDetectedModelBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">gemini-3.5-flash-lite</span>
           </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed">
+            Google AI StudioのAPIキー（<code class="text-gold-300">AQ.</code> / <code class="text-gold-300">AIza</code> 両対応）を保存すると全承認メンバーへ自動共有されます。
+          </p>
           <div class="relative flex items-center">
-            <input id="ownerGeminiKeyInput" type="password" placeholder="AIzaSy... (Google AI Studio APIキー)" class="w-full pr-10 pl-3 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-gold-400" />
-            <button type="button" onclick="toggleOwnerKeyVisibility()" class="absolute right-2.5 text-slate-300 text-sm">👁</button>
+            <input id="ownerGeminiKeyInput" type="password" placeholder="AQ.Ab8... または AIzaSy..." class="w-full pr-10 pl-3 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-gold-400" />
+            <button type="button" onclick="toggleOwnerKeyVisibility()" class="absolute right-2.5 text-slate-300 text-sm p-1">👁</button>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="testAndSaveGeminiKey()" id="btnTestGeminiKey" class="py-2.5 rounded-xl gold-gradient text-navy-950 font-black text-xs">
-              🔌 接続テスト＆保存
+            <button onclick="testAndSaveGeminiKey()" id="btnTestGeminiKey" class="py-2.5 rounded-xl gold-gradient text-navy-950 font-black text-xs shadow">
+              ⚡ 接続テスト＆保存
             </button>
             <button onclick="saveGeminiKeyOnly()" class="py-2.5 rounded-xl bg-navy-800 border border-slate-600 text-white font-bold text-xs">
               💾 キーのみ保存
@@ -934,12 +908,12 @@
         <button onclick="closeModal('scanConfirmModal')" class="w-7 h-7 rounded-full bg-navy-950 text-slate-300 text-xs">✕</button>
       </div>
       <div id="scanDateRow" class="flex items-center justify-between bg-navy-950 p-2.5 rounded-xl border border-slate-800">
-        <span class="text-xs text-slate-300 font-bold">📅 検出購入日:</span>
+        <span class="text-xs text-slate-300 font-bold">📅 レシート購入日:</span>
         <input id="scanDetectedDate" type="date" class="bg-transparent text-gold-400 font-bold text-xs focus:outline-none" />
       </div>
       <div id="scanItemsChecklist" class="space-y-2 max-h-64 overflow-y-auto"></div>
       <button onclick="commitScannedItems()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs shadow-lg">
-        ✅ チェックした項目を一括登録する
+        ✅ チェックした項目を在庫へ登録する
       </button>
     </div>
   </div>
@@ -955,16 +929,13 @@
         <button onclick="closeCookingMode()" class="px-3 py-1.5 rounded-xl bg-navy-800 text-slate-200 text-xs font-bold">閉じる</button>
       </div>
 
-      <!-- Nutrition & Family Portion Split Guide -->
       <div id="cookModalNutrition" class="navy-card rounded-2xl p-3 text-xs space-y-1.5"></div>
 
-      <!-- Ingredients List -->
       <div class="navy-card rounded-2xl p-3.5 space-y-2">
         <p class="text-xs font-black text-gold-400">🥕 必要な材料（人数反映済）</p>
         <div id="cookModalIngredients" class="grid grid-cols-2 gap-1.5 text-xs"></div>
       </div>
 
-      <!-- Large Step-by-Step Instructions with 1-Tap Timers -->
       <div class="navy-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <p class="text-xs font-black text-gold-400">👨‍🍳 調理ステップ（タップでタイマー起動）</p>
@@ -973,9 +944,8 @@
         <div id="cookModalSteps" class="space-y-3"></div>
       </div>
 
-      <!-- Complete Cooking & Auto-Deduct Inventory -->
       <div class="navy-card rounded-2xl p-4 space-y-3 border border-gold-400">
-        <p class="text-xs font-black text-gold-300">🎉 完成したら記録（在庫から自動減算＋栄養加算）</p>
+        <p class="text-xs font-black text-gold-300">🎉 完成したら記録（在庫から自動消込＋栄養加算）</p>
         <label class="cursor-pointer block w-full py-2.5 rounded-xl bg-navy-950 border border-dashed border-gold-400/60 text-center text-xs text-gold-300 font-bold">
           📷 完成写真をアルバムに残す（任意）
           <input id="cookFinishPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="previewCookFinishPhoto(event)" />
@@ -988,7 +958,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: GENERIC INPUT / BARCODE / STAPLE / BATCH / WEB IMPORT ==================== -->
+  <!-- ==================== MODAL: DYNAMIC INPUT / MANUAL / IMPORT ==================== -->
   <div id="dynamicActionModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="navy-card w-full max-w-md rounded-3xl p-5 max-h-[88vh] overflow-y-auto space-y-3.5 border border-gold-400">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
@@ -1001,28 +971,31 @@
 
   <script>
     /* =========================================================================
-     * 1. FIREBASE CONFIGURATION & STATE MANAGEMENT
+     * 1. FIREBASE REST CLIENT (ZERO SDK INIT FAILURES ON MOBILE SAFARI)
      * ========================================================================= */
-    const firebaseConfig = {
-      apiKey: "AIzaSyA3Ob6kpF9WiDUVvOCw7T8O0wCanUZZjiE",
-      authDomain: "hirocamera-5ccc8.firebaseapp.com",
-      databaseURL: "https://hirocamera-5ccc8-default-rtdb.firebaseio.com",
-      projectId: "hirocamera-5ccc8",
-      storageBucket: "hirocamera-5ccc8.firebasestorage.app",
-      messagingSenderId: "919656426944",
-      appId: "1:919656426944:web:cbb62fecb298ca87302c25"
-    };
-
-    let fbDb = null;
-    try {
-      firebase.initializeApp(firebaseConfig);
-      fbDb = firebase.database();
-    } catch (e) {
-      console.warn("Firebase offline fallback mode:", e);
-    }
-
+    const FB_PRIMARY = "https://hirocamera-5ccc8-default-rtdb.firebaseio.com";
+    const FB_FALLBACK = "https://hirocamera-5ccc8.firebaseio.com";
     const OWNER_PIN = "8472";
-    const LS_PREFIX = "hirocook_god_v1_";
+    const LS_PREFIX = "hirocook_god_v2_";
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+    async function fbRequest(path, method = "GET", bodyData = null) {
+      const opts = {
+        method,
+        headers: { "Content-Type": "application/json" }
+      };
+      if (bodyData !== null) opts.body = JSON.stringify(bodyData);
+
+      try {
+        const res = await fetch(`${FB_PRIMARY}${path}`, opts);
+        if (!res.ok) throw new Error("Primary RTDB HTTP " + res.status);
+        return await res.json();
+      } catch (e1) {
+        const res2 = await fetch(`${FB_FALLBACK}${path}`, opts);
+        if (!res2.ok) throw new Error("Fallback RTDB HTTP " + res2.status);
+        return await res2.json();
+      }
+    }
 
     function getDeviceId() {
       let id = localStorage.getItem(LS_PREFIX + "device_id");
@@ -1047,12 +1020,18 @@
       return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日(${days[d.getDay()]})`;
     }
 
-    // Core Application State
+    function sanitizeApiKey(raw) {
+      return String(raw || "").trim().replace(/^["'`]+|["'`]+$/g, "").replace(/\s+/g, "");
+    }
+
+    /* =========================================================================
+     * 2. APPLICATION STATE & SAMPLE INITIAL DATA
+     * ========================================================================= */
     let appState = {
       approved: localStorage.getItem(LS_PREFIX + "approved") === "true",
       role: localStorage.getItem(LS_PREFIX + "role") || "user",
-      geminiKey: localStorage.getItem(LS_PREFIX + "gemini_key") || "",
-      geminiModel: localStorage.getItem(LS_PREFIX + "gemini_model") || "gemini-2.5-flash",
+      geminiKey: sanitizeApiKey(localStorage.getItem(LS_PREFIX + "gemini_key") || ""),
+      geminiModel: localStorage.getItem(LS_PREFIX + "gemini_model") || DEFAULT_MODEL,
       activeMemberId: localStorage.getItem(LS_PREFIX + "active_member") || "member_self",
       members: JSON.parse(localStorage.getItem(LS_PREFIX + "members") || "null") || [
         {
@@ -1075,18 +1054,18 @@
       ],
       dailyLogs: JSON.parse(localStorage.getItem(LS_PREFIX + "daily_logs") || "{}"),
       inventory: JSON.parse(localStorage.getItem(LS_PREFIX + "inventory") || "null") || [
-        { id: "inv1", name: "鶏むね肉", category: "food", aisle: 3, addedDate: todayKey(), expireDays: 3, qty: "2枚" },
+        { id: "inv1", name: "鶏むね肉", category: "food", aisle: 3, addedDate: todayKey(), expireDays: 2, qty: "2枚" },
         { id: "inv2", name: "卵", category: "food", aisle: 4, addedDate: todayKey(), expireDays: 10, qty: "6個" },
         { id: "inv3", name: "キャベツ", category: "food", aisle: 1, addedDate: todayKey(), expireDays: 5, qty: "1/2玉" },
         { id: "inv4", name: "醤油", category: "seasoning", aisle: 5, addedDate: todayKey(), expireDays: 180, qty: "1本" },
         { id: "inv5", name: "ごま油", category: "seasoning", aisle: 5, addedDate: todayKey(), expireDays: 180, qty: "1本" }
       ],
       shoppingList: JSON.parse(localStorage.getItem(LS_PREFIX + "shopping") || "null") || [
-        { id: "sh1", name: "ブロッコリー", aisle: 1, checked: false, storeTag: "" },
-        { id: "sh2", name: "鮭切り身", aisle: 2, checked: false, storeTag: "" }
+        { id: "sh1", name: "ブロッコリー", aisle: 1, checked: false },
+        { id: "sh2", name: "鮭切り身", aisle: 2, checked: false }
       ],
       bargainShops: JSON.parse(localStorage.getItem(LS_PREFIX + "bargains") || "null") || [
-        { id: "bg1", shop: "業務スーパー", item: "鶏むね肉 100g 58円", note: "冷凍ブロッコリーも安い" }
+        { id: "bg1", shop: "業務スーパー", item: "鶏むね肉 100g 58円" }
       ],
       staples: JSON.parse(localStorage.getItem(LS_PREFIX + "staples") || "null") || [
         { id: "st1", name: "プロテイン1杯", kcal: 120, p: 24, f: 1.5, c: 3, salt: 0.2 },
@@ -1130,7 +1109,7 @@
       document.getElementById("toastText").textContent = msg;
       box.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3400);
     }
 
     function closeModal(id) {
@@ -1138,7 +1117,7 @@
     }
 
     /* =========================================================================
-     * 2. BUILT-IN RICH RECIPE DATABASE (OFFLINE + SMART FILTERING)
+     * 3. BUILT-IN RECIPE POOL
      * ========================================================================= */
     const BUILTIN_RECIPES = [
       {
@@ -1153,14 +1132,12 @@
           { name: "鶏むね肉", qty: "150g", aisle: 3 },
           { name: "キャベツ", qty: "120g", aisle: 1 },
           { name: "長ねぎ", qty: "1/3本", aisle: 1 },
-          { name: "ごま油", qty: "小さじ1", aisle: 5 },
-          { name: "鶏ガラスープの素", qty: "小さじ1", aisle: 5 }
+          { name: "ごま油", qty: "小さじ1", aisle: 5 }
         ],
         steps: [
-          "鶏むね肉をそぎ切りにし、酒と片栗粉少々（分量外）を揉み込む。",
+          "鶏むね肉をそぎ切りにし、酒と片栗粉少々を揉み込む。",
           "フライパンにごま油を熱し、鶏むね肉を中火で3分焼く。",
-          "ざく切りキャベツと刻みねぎを加え、強火で2分炒める。",
-          "鶏ガラスープの素とレモン汁・黒胡椒で味を調えて完成。"
+          "ざく切りキャベツと刻みねぎを加え、強火で2分炒めてレモン汁・黒胡椒で仕上げる。"
         ],
         familySplit: "家族分は最後にマヨネーズや追加のごま油を垂らしてコク増し！自分はそのまま＆白米150gで高タンパク・低脂質キープ。"
       },
@@ -1180,10 +1157,10 @@
         ],
         steps: [
           "ボウルに卵を溶きほぐし、付属タレを混ぜた納豆とチーズを加える。",
-          "耐熱皿に流し入れ、ふんわりラップして600Wで2分30秒加熱（またはフライパンで1分半焼く）。",
+          "耐熱皿に流し入れ、ふんわりラップして600Wで3分加熱（またはフライパンで2分焼く）。",
           "お好みで刻みねぎや醤油を少し垂らして完成。"
         ],
-        familySplit: "子ども・家族用にはケチャップを添えて。減量中の自分はケチャップなしで塩分・糖質をカット！"
+        familySplit: "家族・子ども用にはケチャップを添えて。減量中の自分はケチャップなしで糖質・塩分をカット！"
       },
       {
         id: "rec_3",
@@ -1196,16 +1173,15 @@
         ingredients: [
           { name: "鮭切り身", qty: "1切れ(100g)", aisle: 2 },
           { name: "ブロッコリー", qty: "100g", aisle: 1 },
-          { name: "しめじ", qty: "50g", aisle: 1 },
           { name: "バター", qty: "8g", aisle: 4 },
           { name: "醤油", qty: "小さじ1", aisle: 5 }
         ],
         steps: [
-          "フライパンに鮭・小房に分けたブロッコリー・しめじを並べる。",
+          "フライパンに鮭・小房に分けたブロッコリーを並べる。",
           "酒大さじ1を振りかけ、蓋をして中火で6分蒸し焼きにする。",
           "仕上げにバターと醤油を回し入れて香りを立たせたら完成。"
         ],
-        familySplit: "オメガ3とビタミンが豊富。家族はバター多め＆パンやパスタを添え、自分は玄米・白米でクリーンに調整。"
+        familySplit: "家族はバター多め＆パンやパスタを添え、自分は白米150gでクリーンにPFC調整。"
       },
       {
         id: "rec_4",
@@ -1218,41 +1194,18 @@
         ingredients: [
           { name: "鶏もも肉", qty: "120g", aisle: 3 },
           { name: "米", qty: "0.5合", aisle: 5 },
-          { name: "長ねぎ", qty: "1/3本", aisle: 1 },
           { name: "しょうが", qty: "1片", aisle: 1 },
           { name: "鶏ガラスープの素", qty: "小さじ1.5", aisle: 5 }
         ],
         steps: [
-          "炊飯器に洗った米・鶏もも肉（皮を取るとさらに低脂質）・千切りしょうが・水250ml・鶏ガラスープの素を入れる。",
+          "炊飯器に洗った米・鶏もも肉・千切りしょうが・水250ml・鶏ガラスープの素を入れる。",
           "通常炊飯スイッチを押すだけ。",
-          "炊き上がったら鶏肉をほぐし、刻みねぎと黒胡椒を振って完成。"
+          "炊き上がったら鶏肉をほぐし、黒胡椒を振って完成。"
         ],
-        familySplit: "胃腸疲れ・二日酔いの日にも最高。家族は鶏皮ごとジューシーに、自分は皮を外して取り分ければ脂質大幅カット！"
+        familySplit: "胃腸疲れ・二日酔いの日にも最適。家族は鶏皮ごとジューシーに、自分は皮を外して取り分ければ脂質大幅カット！"
       },
       {
         id: "rec_5",
-        name: "豚こまとキムチのピリ辛豆腐チャンプルー",
-        scene: "昼食",
-        timeMin: 12,
-        cookStyle: "quick10",
-        taste: "spicy",
-        kcal: 430, p: 29, f: 22, c: 19, salt: 2.3,
-        ingredients: [
-          { name: "豚こま切れ肉", qty: "100g", aisle: 3 },
-          { name: "木綿豆腐", qty: "150g", aisle: 4 },
-          { name: "キムチ", qty: "60g", aisle: 4 },
-          { name: "卵", qty: "1個", aisle: 4 },
-          { name: "ごま油", qty: "小さじ1", aisle: 5 }
-        ],
-        steps: [
-          "豆腐はキッチンペーパーに包み600Wで1分半水切りする。",
-          "フライパンでごま油を熱し、豚こま肉を2分炒める。",
-          "ちぎった豆腐とキムチを加えて2分炒め、溶き卵を回し入れて半熟で火を止める。"
-        ],
-        familySplit: "辛いものが苦手な家族がいる場合はキムチを入れる前に取り分け、焼肉のたれで味付けすれば2品同時に完成！"
-      },
-      {
-        id: "rec_6",
         name: "レンジで3分！濃厚プロテインチョコ蒸しパン（甘党おやつ）",
         scene: "間食",
         timeMin: 5,
@@ -1266,65 +1219,47 @@
           { name: "牛乳", qty: "40ml", aisle: 4 }
         ],
         steps: [
-          "耐熱マグカップに全材料を入れ、ダマがなくなるまでスプーンでよく混ぜる。",
-          "ラップなしで600Wの電子レンジで1分40秒加熱する。",
+          "耐熱マグカップに全材料を入れ、ダマがなくなるまでよく混ぜる。",
+          "ラップなしで600Wの電子レンジで2分加熱する。",
           "ふわっと膨らんだら完成！甘いもの欲を完全に満たす高タンパクおやつ。"
         ],
         familySplit: "間食習慣がONの人に最適！おやつ枠220kcal以内でタンパク質24gが摂れます。"
-      },
-      {
-        id: "rec_7",
-        name: "ささみと梅しそのさっぱり和え（晩酌・おつまみ）",
-        scene: "おつまみ",
-        timeMin: 8,
-        cookStyle: "microwave",
-        taste: "light",
-        kcal: 165, p: 29, f: 1.5, c: 5, salt: 1.5,
-        ingredients: [
-          { name: "鶏ささみ", qty: "2本(120g)", aisle: 3 },
-          { name: "大葉", qty: "3枚", aisle: 1 },
-          { name: "梅干し", qty: "1個", aisle: 5 },
-          { name: "ポン酢", qty: "小さじ2", aisle: 5 }
-        ],
-        steps: [
-          "ささみに酒小さじ1を振り、耐熱皿でラップして600Wで2分半加熱する。",
-          "粗熱が取れたら手で細く裂く。",
-          "叩いた梅肉・千切り大葉・ポン酢で和えて完成。"
-        ],
-        familySplit: "晩酌派の強い味方。ハイボールと合わせても極めて低脂質・低糖質！"
       }
     ];
 
     /* =========================================================================
-     * 3. FIREBASE REALTIME APPROVAL & OWNER PANEL (PIN: 8472)
+     * 4. FIREBASE APPROVAL GATE & OWNER PANEL (gemini-3.5-flash-lite + AQ/AIza)
      * ========================================================================= */
-    function initFirebaseApproval() {
+    async function initFirebaseSync() {
       document.getElementById("gateDeviceIdLabel").textContent = DEVICE_ID.slice(0, 12);
       if (appState.approved) {
         unlockAppUI();
       }
-      if (!fbDb) {
-        document.getElementById("gateStatusBadge").textContent = "オフラインモード";
-        return;
-      }
+      await syncSharedGeminiConfig();
+      await checkFirebaseApprovalStatus(false);
+    }
 
-      // Watch shared Gemini API config
-      fbDb.ref("hirocook_config").on("value", (snap) => {
-        const cfg = snap.val();
+    async function syncSharedGeminiConfig() {
+      try {
+        const cfg = await fbRequest("/hirocook_config.json");
         if (cfg && cfg.geminiApiKey) {
           appState.geminiKey = sanitizeApiKey(cfg.geminiApiKey);
-          if (cfg.geminiModel) appState.geminiModel = cfg.geminiModel;
+          appState.geminiModel = cfg.geminiModel || DEFAULT_MODEL;
           saveState();
           updateAiStatusBadges();
         }
-      });
+      } catch (e) {
+        console.warn("Config sync skipped:", e);
+      }
+    }
 
-      // Watch current device approval state
-      fbDb.ref("hirocook_users/" + DEVICE_ID).on("value", (snap) => {
-        const u = snap.val();
+    async function checkFirebaseApprovalStatus(manualTrigger = false) {
+      try {
+        const u = await fbRequest(`/hirocook_users/${DEVICE_ID}.json`);
         if (!u) {
           document.getElementById("gateStatusBadge").textContent = "未申請";
           if (!appState.approved) showGateUI();
+          if (manualTrigger) showToast("まだ利用申請が登録されていません", "ℹ️");
           return;
         }
         if (u.status === "approved") {
@@ -1332,6 +1267,7 @@
           appState.role = u.role || "user";
           saveState();
           unlockAppUI();
+          if (manualTrigger) showToast("承認が確認されました！", "✅");
         } else if (u.status === "suspended") {
           appState.approved = false;
           saveState();
@@ -1346,8 +1282,11 @@
           document.getElementById("gateStatusBadge").textContent = "承認待ち";
           document.getElementById("gatePendingNotice").classList.remove("hidden");
           document.getElementById("gateSuspendedNotice").classList.add("hidden");
+          if (manualTrigger) showToast("現在オーナーの承認待ちです", "⏳");
         }
-      });
+      } catch (e) {
+        document.getElementById("gateStatusBadge").textContent = "オフライン";
+      }
     }
 
     function showGateUI() {
@@ -1361,32 +1300,28 @@
       renderAll();
     }
 
-    function submitApprovalRequest() {
+    async function submitApprovalRequest() {
       const name = document.getElementById("reqUserName").value.trim();
       const note = document.getElementById("reqUserNote").value.trim();
       if (!name) {
         showToast("お名前を入力してください", "⚠️");
         return;
       }
-      if (!fbDb) {
-        showToast("Firebaseに接続できないためオフライン起動します", "📡");
-        appState.approved = true;
-        saveState();
-        unlockAppUI();
-        return;
+      try {
+        await fbRequest(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
+          deviceId: DEVICE_ID,
+          name,
+          note,
+          status: "pending",
+          role: "user",
+          requestedAt: Date.now()
+        });
+        document.getElementById("gateStatusBadge").textContent = "承認待ち";
+        document.getElementById("gatePendingNotice").classList.remove("hidden");
+        showToast("利用申請を送信しました！オーナー承認をお待ちください", "📨");
+      } catch (e) {
+        showToast("送信エラー: 通信環境を確認してください", "❌");
       }
-      fbDb.ref("hirocook_users/" + DEVICE_ID).set({
-        deviceId: DEVICE_ID,
-        name: name,
-        note: note,
-        status: "pending",
-        role: "user",
-        requestedAt: Date.now()
-      }).then(() => {
-        showToast("利用申請を送信しました！承認をお待ちください", "📨");
-      }).catch(() => {
-        showToast("送信に失敗しました。通信を確認してください", "❌");
-      });
     }
 
     function openOwnerPinModal() {
@@ -1402,7 +1337,7 @@
         document.getElementById("ownerPinGateView").classList.add("hidden");
         document.getElementById("ownerUnlockedView").classList.remove("hidden");
         document.getElementById("ownerGeminiKeyInput").value = appState.geminiKey || "";
-        document.getElementById("ownerDetectedModelBadge").textContent = appState.geminiModel || "";
+        document.getElementById("ownerDetectedModelBadge").textContent = appState.geminiModel || DEFAULT_MODEL;
         refreshOwnerUsersList();
         showToast("オーナー認証成功", "👑");
       } else {
@@ -1410,12 +1345,12 @@
       }
     }
 
-    function approveCurrentDeviceAsOwner() {
+    async function approveCurrentDeviceAsOwner() {
       appState.approved = true;
       appState.role = "owner";
       saveState();
-      if (fbDb) {
-        fbDb.ref("hirocook_users/" + DEVICE_ID).set({
+      try {
+        await fbRequest(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
           deviceId: DEVICE_ID,
           name: "オーナー端末",
           note: "Admin",
@@ -1423,14 +1358,10 @@
           role: "owner",
           approvedAt: Date.now()
         });
-      }
+      } catch (e) {}
       closeModal("ownerModal");
       unlockAppUI();
       showToast("オーナーとして承認＆即時起動しました！", "👑");
-    }
-
-    function sanitizeApiKey(raw) {
-      return String(raw || "").trim().replace(/^["']+|["']+$/g, "").replace(/\s+/g, "");
     }
 
     function toggleOwnerKeyVisibility() {
@@ -1438,9 +1369,9 @@
       inp.type = inp.type === "password" ? "text" : "password";
     }
 
+    // Tests gemini-3.5-flash-lite first (supports AQ. and AIza keys), with smart fallbacks
     async function testAndSaveGeminiKey() {
-      const raw = document.getElementById("ownerGeminiKeyInput").value;
-      const key = sanitizeApiKey(raw);
+      const key = sanitizeApiKey(document.getElementById("ownerGeminiKeyInput").value);
       document.getElementById("ownerGeminiKeyInput").value = key;
       const resBox = document.getElementById("ownerApiTestResult");
       const btn = document.getElementById("btnTestGeminiKey");
@@ -1451,74 +1382,84 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "⏳ モデル自動検出中...";
+      btn.textContent = "⏳ テスト中...";
       resBox.classList.remove("hidden");
       resBox.className = "p-2.5 rounded-xl text-[11px] bg-slate-800 text-slate-200";
-      resBox.textContent = "Google AI Studioから利用可能な最新Gemini Flashモデルを自動検索しています...";
+      resBox.textContent = "gemini-3.5-flash-lite で接続テストを実行しています...";
 
-      try {
-        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-        if (!listRes.ok) {
-          const errData = await listRes.json().catch(() => ({}));
-          throw new Error(errData.error?.message || `HTTP ${listRes.status}: APIキーが無効または制限されています`);
+      const candidateModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash-lite"];
+      let verifiedModel = null;
+      let lastErrorMsg = "";
+
+      for (const modelName of candidateModels) {
+        try {
+          const testRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: "Reply with OK only." }] }]
+            })
+          });
+          if (testRes.ok) {
+            verifiedModel = modelName;
+            break;
+          } else {
+            const errJson = await testRes.json().catch(() => ({}));
+            lastErrorMsg = errJson.error?.message || `HTTP ${testRes.status}`;
+          }
+        } catch (err) {
+          lastErrorMsg = err.message;
         }
-        const listJson = await listRes.json();
-        const models = (listJson.models || [])
-          .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
-          .map(m => m.name.replace("models/", ""));
+      }
 
-        const preferred = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"];
-        let selectedModel = preferred.find(p => models.includes(p)) || models.find(m => m.includes("flash")) || models[0];
-        if (!selectedModel) throw new Error("利用可能な生成モデルが見つかりませんでした。");
-
-        // Test generateContent
-        const testRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${encodeURIComponent(key)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: "Reply with OK only." }] }]
-          })
-        });
-        if (!testRes.ok) {
-          const tErr = await testRes.json().catch(() => ({}));
-          throw new Error(tErr.error?.message || `モデル(${selectedModel})テスト失敗: HTTP ${testRes.status}`);
-        }
-
+      if (verifiedModel) {
         appState.geminiKey = key;
-        appState.geminiModel = selectedModel;
+        appState.geminiModel = verifiedModel;
         saveState();
         updateAiStatusBadges();
-        document.getElementById("ownerDetectedModelBadge").textContent = selectedModel;
+        document.getElementById("ownerDetectedModelBadge").textContent = verifiedModel;
 
-        if (fbDb) {
-          await fbDb.ref("hirocook_config").set({
+        try {
+          await fbRequest("/hirocook_config.json", "PUT", {
             geminiApiKey: key,
-            geminiModel: selectedModel,
+            geminiModel: verifiedModel,
             updatedAt: Date.now()
           });
-        }
+        } catch (e) {}
 
         resBox.className = "p-2.5 rounded-xl text-[11px] bg-emerald-500/20 border border-emerald-400/50 text-emerald-200";
-        resBox.innerHTML = `✅ <strong>接続成功！</strong>検出モデル: <code class="font-mono font-bold">${selectedModel}</code><br>Firebaseへ保存し、全承認メンバーと自動共有しました。`;
-        showToast("Gemini API接続成功＆共有保存完了！", "✅");
-      } catch (err) {
+        resBox.innerHTML = `✅ <strong>接続成功！</strong>使用モデル: <code class="font-mono font-bold">${verifiedModel}</code><br>キーとモデルを保存し、全承認メンバーへ共有しました！`;
+        showToast(`接続成功 (${verifiedModel}) ＆保存完了！`, "✅");
+      } else {
+        // Still save key locally so user doesn't lose it, while reporting detailed reason
+        appState.geminiKey = key;
+        appState.geminiModel = DEFAULT_MODEL;
+        saveState();
         resBox.className = "p-2.5 rounded-xl text-[11px] bg-rose-500/20 border border-rose-400/50 text-rose-200";
-        resBox.innerHTML = `❌ <strong>接続エラー:</strong> ${err.message}<br><span class="opacity-80">※Google AI Studioで発行した「AIza...」から始まるキーかご確認ください。</span>`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🔌 接続テスト＆保存";
+        resBox.innerHTML = `❌ <strong>接続エラー:</strong> ${lastErrorMsg}<br><span class="opacity-85">※キー自体は保存しました。キーに前後の余分な文字が入っていないかご確認ください。</span>`;
       }
+
+      btn.disabled = false;
+      btn.textContent = "⚡ 接続テスト＆保存";
     }
 
-    function saveGeminiKeyOnly() {
+    async function saveGeminiKeyOnly() {
       const key = sanitizeApiKey(document.getElementById("ownerGeminiKeyInput").value);
+      document.getElementById("ownerGeminiKeyInput").value = key;
       appState.geminiKey = key;
+      appState.geminiModel = appState.geminiModel || DEFAULT_MODEL;
       saveState();
       updateAiStatusBadges();
-      if (fbDb && key) {
-        fbDb.ref("hirocook_config").update({ geminiApiKey: key, geminiModel: appState.geminiModel, updatedAt: Date.now() });
+      try {
+        await fbRequest("/hirocook_config.json", "PUT", {
+          geminiApiKey: key,
+          geminiModel: appState.geminiModel,
+          updatedAt: Date.now()
+        });
+        showToast("APIキーをFirebaseと端末に保存しました！", "💾");
+      } catch (e) {
+        showToast("端末にAPIキーを保存しました", "💾");
       }
-      showToast("APIキーを保存しました", "💾");
     }
 
     let currentOwnerUserFilter = "pending";
@@ -1533,17 +1474,20 @@
       renderOwnerUsersList();
     }
 
-    function refreshOwnerUsersList() {
-      if (!fbDb) return;
-      fbDb.ref("hirocook_users").once("value", (snap) => {
-        cachedAllUsers = snap.val() || {};
+    async function refreshOwnerUsersList() {
+      try {
+        const data = await fbRequest("/hirocook_users.json");
+        cachedAllUsers = data || {};
         renderOwnerUsersList();
-      });
+      } catch (e) {
+        showToast("メンバー一覧の取得に失敗しました", "❌");
+      }
     }
 
     function renderOwnerUsersList() {
       const box = document.getElementById("ownerUsersContainer");
       const list = Object.values(cachedAllUsers).filter(u => {
+        if (!u || typeof u !== "object") return false;
         if (currentOwnerUserFilter === "all") return true;
         return (u.status || "pending") === currentOwnerUserFilter;
       });
@@ -1558,7 +1502,7 @@
             <p class="text-[10px] text-slate-400 truncate">${u.note || ""} (${(u.deviceId || "").slice(0, 10)})</p>
           </div>
           <div class="flex gap-1 shrink-0">
-            <button onclick="setUserStatus('${u.deviceId}', 'approved')" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">承認</button>
+            <button onclick="setUserStatus('${u.deviceId}', 'approved')" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">承認する</button>
             <button onclick="setUserStatus('${u.deviceId}', 'suspended')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">停止</button>
             <button onclick="deleteUserRecord('${u.deviceId}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">削除</button>
           </div>
@@ -1566,29 +1510,33 @@
       `).join("");
     }
 
-    function setUserStatus(devId, status) {
-      if (!fbDb) return;
-      fbDb.ref("hirocook_users/" + devId).update({ status: status }).then(() => {
-        refreshOwnerUsersList();
-        showToast(`ステータスを「${status}」に更新しました`);
-      });
+    async function setUserStatus(devId, status) {
+      try {
+        await fbRequest(`/hirocook_users/${devId}.json`, "PATCH", { status });
+        await refreshOwnerUsersList();
+        showToast(`ステータスを「${status}」に更新しました`, "✅");
+      } catch (e) {
+        showToast("更新に失敗しました", "❌");
+      }
     }
 
-    function deleteUserRecord(devId) {
-      if (!fbDb) return;
-      fbDb.ref("hirocook_users/" + devId).remove().then(() => {
-        refreshOwnerUsersList();
-        showToast("ユーザーを削除しました", "🗑️");
-      });
+    async function deleteUserRecord(devId) {
+      try {
+        await fbRequest(`/hirocook_users/${devId}.json`, "DELETE");
+        await refreshOwnerUsersList();
+        showToast("メンバーを削除しました", "🗑️");
+      } catch (e) {
+        showToast("削除に失敗しました", "❌");
+      }
     }
 
     /* =========================================================================
-     * 4. GEMINI AI CORE CALLER (TEXT & VISION)
+     * 5. GEMINI AI CALLER (gemini-3.5-flash-lite + COMPRESSED VISION)
      * ========================================================================= */
     async function callGeminiAI(promptText, base64Image = null, mimeType = "image/jpeg") {
       const key = sanitizeApiKey(appState.geminiKey);
-      if (!key) throw new Error("Gemini APIキーが未設定です。👑オーナー管理パネルで設定してください。");
-      const model = appState.geminiModel || "gemini-2.5-flash";
+      if (!key) throw new Error("Gemini APIキーが未設定です。👑オーナー管理パネルで登録してください。");
+      const model = appState.geminiModel || DEFAULT_MODEL;
       const parts = [{ text: promptText }];
       if (base64Image) {
         parts.push({ inline_data: { mime_type: mimeType, data: base64Image } });
@@ -1600,21 +1548,36 @@
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error?.message || `AI通信エラー (${res.status})`);
+        throw new Error(err.error?.message || `AI通信エラー (HTTP ${res.status})`);
       }
       const data = await res.json();
       return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     }
 
-    function fileToBase64(file) {
+    // Compress images via Canvas for fast mobile upload
+    function compressImageFile(file, maxDim = 1024) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          const res = reader.result;
-          const base64 = res.split(",")[1];
-          resolve({ base64, mimeType: file.type || "image/jpeg", dataUrl: res });
-        };
         reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg", dataUrl });
+          };
+          img.src = reader.result;
+        };
         reader.readAsDataURL(file);
       });
     }
@@ -1628,7 +1591,7 @@
       const badge = document.getElementById("aiKeyReadyBadge");
       if (!badge) return;
       if (appState.geminiKey) {
-        badge.textContent = `AI準備完了 (${appState.geminiModel})`;
+        badge.textContent = `AI準備完了 (${appState.geminiModel || DEFAULT_MODEL})`;
         badge.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold";
       } else {
         badge.textContent = "APIキー未設定";
@@ -1637,7 +1600,7 @@
     }
 
     /* =========================================================================
-     * 5. PERSONAL NUTRITION ENGINE (BMR, TDEE, PFC, SALT, WATER, WEEKLY BANK)
+     * 6. PERSONAL NUTRITION ENGINE (BMR, TDEE, PFC, SALT, WATER, WEEKLY BANK)
      * ========================================================================= */
     function getActiveMember() {
       return appState.members.find(m => m.id === appState.activeMemberId) || appState.members[0];
@@ -1647,11 +1610,11 @@
       const key = `${todayKey()}_${appState.activeMemberId}`;
       if (!appState.dailyLogs[key]) {
         appState.dailyLogs[key] = {
-          condition: "normal",
+          condition: "great",
+          nightOutReserve: 0,
           meals: [],
           waterMl: 0,
-          workouts: [],
-          supplements: { protein: false, multivitamin: false, creatine: false, sleep7h: false }
+          workouts: []
         };
       }
       return appState.dailyLogs[key];
@@ -1661,28 +1624,18 @@
       const m = getActiveMember();
       const log = getTodayLog();
 
-      // Mifflin-St Jeor Equation
       let bmr = (10 * m.weight) + (6.25 * m.height) - (5 * m.age) + (m.gender === "male" ? 5 : -161);
       bmr = Math.round(bmr);
 
-      // Base Maintenance Calories (TDEE)
       let maintKcal = Math.round(bmr * (Number(m.activity) || 1.5));
-
-      // Add today's logged workouts
       const workoutBurn = (log.workouts || []).reduce((sum, w) => sum + (Number(w.kcal) || 0), 0);
       maintKcal += workoutBurn;
 
-      // Goal Adjustment
       let targetKcal = maintKcal;
       if (m.goal === "cut") targetKcal = Math.max(1200, maintKcal - 450);
       if (m.goal === "bulk") targetKcal = maintKcal + 350;
 
-      // Condition Adjustments
-      if (log.condition === "workout" && workoutBurn === 0) {
-        targetKcal += 150;
-      }
-
-      // Weekly Calorie Bank Calculation (Past 6 days + Today)
+      // Weekly Calorie Bank (Past 6 days)
       let weeklyDelta = 0;
       for (let i = 1; i <= 6; i++) {
         const d = new Date();
@@ -1695,40 +1648,38 @@
         }
       }
 
-      // Auto-recovery if overate recently (weeklyDelta < -200)
       let recoveryAdj = 0;
       if (weeklyDelta < -200) {
         recoveryAdj = Math.max(-250, Math.round(weeklyDelta / 3));
         targetKcal = Math.max(1200, targetKcal + recoveryAdj);
       }
 
-      // Pre-allocate Snack Slot if Snack Habit is active
+      const nightOutReserve = Number(log.nightOutReserve) || 0;
+      const daytimeAllowance = Math.max(600, targetKcal - nightOutReserve);
+
       const hasSnackHabit = m.snackHabit && m.snackHabit !== "none";
       const snackReserveKcal = hasSnackHabit ? Math.round(targetKcal * 0.18) : 0;
 
-      // PFC Grams
       const pMult = m.goal === "cut" ? 2.1 : (m.goal === "bulk" ? 2.0 : 1.7);
       const targetP = Math.round(m.weight * pMult);
       const fatRatio = m.goal === "cut" ? 0.22 : 0.27;
       const targetF = Math.round((targetKcal * fatRatio) / 9);
       const targetC = Math.max(50, Math.round((targetKcal - (targetP * 4) - (targetF * 9)) / 4));
 
-      // Salt Target (g) - adjusted by gender, workout sweat, and condition
       let targetSalt = m.gender === "male" ? 7.5 : 6.5;
-      if (log.condition === "workout" || workoutBurn > 200 || log.condition === "recovery") targetSalt += 0.8;
+      if (workoutBurn > 200 || log.condition === "hangover") targetSalt += 0.8;
       targetSalt = Number(targetSalt.toFixed(1));
 
-      // Water Target (ml)
-      let targetWater = Math.round(m.weight * 35 + (workoutBurn > 0 ? 500 : 0) + (log.condition === "recovery" ? 400 : 0));
+      let targetWater = Math.round(m.weight * 35 + (workoutBurn > 0 ? 500 : 0) + (log.condition === "hangover" ? 500 : 0));
 
       return {
-        bmr, maintKcal, targetKcal, targetP, targetF, targetC,
-        targetSalt, targetWater, snackReserveKcal, weeklyDelta, recoveryAdj, workoutBurn
+        bmr, maintKcal, targetKcal, daytimeAllowance, nightOutReserve,
+        targetP, targetF, targetC, targetSalt, targetWater, snackReserveKcal, weeklyDelta, recoveryAdj
       };
     }
 
     /* =========================================================================
-     * 6. TAB NAVIGATION & DASHBOARD RENDERING
+     * 7. NAVIGATION & DASHBOARD RENDERING
      * ========================================================================= */
     function switchTab(tabName) {
       ["home", "inventory", "menu", "body", "settings"].forEach(t => {
@@ -1743,7 +1694,7 @@
         }
       });
       if (tabName === "menu") renderMenuProposals();
-      if (tabName === "body") renderWeightChart();
+      if (tabName === "body") renderWeightSvgChart();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1760,9 +1711,8 @@
       renderMenuProposals();
       renderProfileForm();
       renderWorkoutsList();
-      renderSupplements();
       renderAlbum();
-      renderWeightChart();
+      renderWeightSvgChart();
     }
 
     function renderMemberDropdown() {
@@ -1776,7 +1726,7 @@
       appState.activeMemberId = memberId;
       saveState();
       renderAll();
-      showToast(`${getActiveMember().name} のデータに切り替えました`, "👤");
+      showToast(`${getActiveMember().name} に切り替えました`, "👤");
     }
 
     function setDayCondition(cond) {
@@ -1785,8 +1735,14 @@
       saveState();
       renderDashboard();
       renderMenuProposals();
-      const names = { normal: "通常モード", workout: "筋トレ日モード", nightout: "夜の会食先読み逆算ON", recovery: "胃腸ケア・二日酔い回復モード" };
-      showToast(names[cond] || cond, "⚡");
+    }
+
+    function updateNightOutReserve(val) {
+      const log = getTodayLog();
+      log.nightOutReserve = Math.max(0, Number(val) || 0);
+      saveState();
+      renderDashboard();
+      showToast(log.nightOutReserve > 0 ? `夜の会食枠 ${log.nightOutReserve}kcal を先取り確保しました！` : "夜会食枠を解除しました", "🍻");
     }
 
     function renderDashboard() {
@@ -1794,19 +1750,16 @@
       const log = getTodayLog();
       const m = getActiveMember();
 
-      // Condition Buttons UI
-      ["normal", "workout", "nightout", "recovery"].forEach(c => {
+      ["great", "hangover", "stomach", "sleepy"].forEach(c => {
         const b = document.getElementById("cond-" + c);
-        if (log.condition === c) {
-          b.className = "cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-gold-400 bg-gold-500/20 text-gold-300 text-center";
-        } else {
-          b.className = "cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-900/80 text-slate-300 text-center";
-        }
+        b.className = log.condition === c
+          ? "cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-gold-400 bg-gold-500/20 text-gold-300 text-center"
+          : "cond-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-900/80 text-slate-300 text-center";
       });
-      const condLabels = { normal: "通常モード", workout: "筋トレ強化モード", nightout: "夜会食先読み中", recovery: "消化ケア＆水分補給" };
-      document.getElementById("activeConditionLabel").textContent = condLabels[log.condition] || "通常モード";
+      const condLabels = { great: "絶好調", hangover: "二日酔い回復モード", stomach: "胃腸いたわりモード", sleepy: "寝不足リカバリー" };
+      document.getElementById("activeConditionLabel").textContent = condLabels[log.condition] || "絶好調";
+      document.getElementById("nightOutReserveInput").value = log.nightOutReserve || "";
 
-      // Sum consumed
       const sum = log.meals.reduce((acc, item) => {
         acc.kcal += Number(item.kcal) || 0;
         acc.p += Number(item.p) || 0;
@@ -1816,7 +1769,7 @@
         return acc;
       }, { kcal: 0, p: 0, f: 0, c: 0, salt: 0 });
 
-      const goalLabels = { cut: "🔥 減量モード", maintain: "⚖️ 維持（メンテ）", bulk: "💪 増量モード" };
+      const goalLabels = { cut: "🔥 減量", maintain: "⚖️ 維持", bulk: "💪 増量" };
       document.getElementById("dashGoalBadge").textContent = goalLabels[m.goal] || "⚖️ 維持";
       document.getElementById("dashMaintKcal").textContent = t.maintKcal.toLocaleString();
       document.getElementById("dashTargetKcal").textContent = t.targetKcal.toLocaleString();
@@ -1826,8 +1779,7 @@
       const remEl = document.getElementById("dashRemainingKcal");
       remEl.textContent = remKcal.toLocaleString();
       remEl.className = remKcal < 0 ? "text-3xl font-black text-rose-400 tracking-tight" : "text-3xl font-black text-gold-400 tracking-tight";
-
-      document.getElementById("dashSnackReserveNote").textContent = t.snackReserveKcal > 0 ? `(内おやつ枠 ${t.snackReserveKcal}kcal先取り)` : "";
+      document.getElementById("dashSnackReserveNote").textContent = t.snackReserveKcal > 0 ? `(内おやつ枠 ${t.snackReserveKcal}kcal)` : "";
 
       // Weekly Bank
       const wbEl = document.getElementById("weeklyBankVal");
@@ -1836,26 +1788,25 @@
       wbEl.textContent = `${totalBank >= 0 ? "+" : ""}${totalBank} kcal`;
       if (t.recoveryAdj < 0) {
         wbEl.className = "text-sm font-black text-amber-400 mt-0.5";
-        wbAdv.textContent = `自動調整中 (${t.recoveryAdj}kcal/日)`;
+        wbAdv.textContent = `自動調整 (${t.recoveryAdj}kcal/日)`;
       } else {
         wbEl.className = "text-sm font-black text-emerald-400 mt-0.5";
         wbAdv.textContent = "週間ペース順調";
       }
 
-      // Bars
       document.getElementById("barKcal").style.width = `${Math.min(100, Math.round((sum.kcal / t.targetKcal) * 100))}%`;
 
       document.getElementById("pValText").textContent = `${Math.round(sum.p)}/${t.targetP}g`;
       document.getElementById("barP").style.width = `${Math.min(100, Math.round((sum.p / t.targetP) * 100))}%`;
-      document.getElementById("pRemText").textContent = sum.p >= t.targetP ? "✅ 目標達成！" : `あと ${Math.round(t.targetP - sum.p)}g 不足`;
+      document.getElementById("pRemText").textContent = sum.p >= t.targetP ? "✅ 達成！" : `あと ${Math.round(t.targetP - sum.p)}g`;
 
       document.getElementById("fValText").textContent = `${Math.round(sum.f)}/${t.targetF}g`;
       document.getElementById("barF").style.width = `${Math.min(100, Math.round((sum.f / t.targetF) * 100))}%`;
-      document.getElementById("fRemText").textContent = sum.f > t.targetF ? `⚠️ +${Math.round(sum.f - t.targetF)}g 超過` : `あと ${Math.round(t.targetF - sum.f)}g`;
+      document.getElementById("fRemText").textContent = sum.f > t.targetF ? `⚠️ +${Math.round(sum.f - t.targetF)}g` : `あと ${Math.round(t.targetF - sum.f)}g`;
 
       document.getElementById("cValText").textContent = `${Math.round(sum.c)}/${t.targetC}g`;
       document.getElementById("barC").style.width = `${Math.min(100, Math.round((sum.c / t.targetC) * 100))}%`;
-      document.getElementById("cRemText").textContent = sum.c >= t.targetC ? "✅ 十分補給済" : `あと ${Math.round(t.targetC - sum.c)}g`;
+      document.getElementById("cRemText").textContent = sum.c >= t.targetC ? "✅ 十分" : `あと ${Math.round(t.targetC - sum.c)}g`;
 
       // Salt
       const saltRounded = Number(sum.salt.toFixed(1));
@@ -1863,13 +1814,13 @@
       document.getElementById("barSalt").style.width = `${Math.min(100, Math.round((saltRounded / t.targetSalt) * 100))}%`;
       const remSalt = Number((t.targetSalt - saltRounded).toFixed(1));
       if (remSalt < 0) {
-        document.getElementById("saltStatusText").textContent = `🚨 塩分 ${Math.abs(remSalt)}g オーバー！水分とカリウム摂取を`;
+        document.getElementById("saltStatusText").textContent = `🚨 塩分 ${Math.abs(remSalt)}g 超過！水分補給を`;
         document.getElementById("saltStatusText").className = "text-[10px] text-rose-300 font-bold mt-1";
       } else if (sum.kcal > t.targetKcal * 0.5 && saltRounded < t.targetSalt * 0.35) {
-        document.getElementById("saltStatusText").textContent = `⚠️ 塩分が不足気味（あと ${remSalt}g）。味噌汁等で補給を`;
+        document.getElementById("saltStatusText").textContent = `⚠️ 塩分不足気味（あと ${remSalt}g）`;
         document.getElementById("saltStatusText").className = "text-[10px] text-amber-300 font-bold mt-1";
       } else {
-        document.getElementById("saltStatusText").textContent = `あと ${remSalt}g（適正バランス）`;
+        document.getElementById("saltStatusText").textContent = `あと ${remSalt}g（適正範囲）`;
         document.getElementById("saltStatusText").className = "text-[10px] text-slate-300 mt-1";
       }
 
@@ -1877,36 +1828,29 @@
       document.getElementById("waterValText").textContent = `${log.waterMl} / ${t.targetWater}ml`;
       document.getElementById("barWater").style.width = `${Math.min(100, Math.round((log.waterMl / t.targetWater) * 100))}%`;
 
-      // Smart Real-time Alerts
-      renderSmartAlerts(t, sum, remKcal, remSalt, log);
-
-      // Today's Meal Log List
+      renderSmartAlerts(t, sum, remKcal, log);
       renderTodayMealsList(log);
-
-      // End-of-Day Lifestyle Score
       renderLifestyleScore(t, sum, log);
     }
 
-    function renderSmartAlerts(t, sum, remKcal, remSalt, log) {
+    function renderSmartAlerts(t, sum, remKcal, log) {
       const alerts = [];
-
-      if (log.condition === "nightout") {
-        const dayAllowance = Math.max(600, Math.round(t.targetKcal * 0.45));
+      if (t.nightOutReserve > 0) {
         alerts.push({
           color: "bg-amber-500/15 border-amber-400/50 text-amber-200",
-          text: `🍻 夜会食先読みON：夜の飲み会枠を確保するため、朝＋昼の合計は【${dayAllowance}kcal以内・低脂質】に抑えるのがベストです！`
+          text: `🍻 夜会食先読み中：夜の ${t.nightOutReserve}kcal を残すため、昼間は合計【${t.daytimeAllowance}kcal以内】で調整しましょう！`
         });
       }
-      if (log.condition === "recovery") {
+      if (log.condition === "hangover" || log.condition === "stomach") {
         alerts.push({
           color: "bg-emerald-500/15 border-emerald-400/50 text-emerald-200",
-          text: `🌿 胃腸・二日酔い回復モード：無理な高タンパクは控え、水分${t.targetWater}ml＋味噌汁やスープで塩分・ミネラルを補給しましょう。`
+          text: `🍵 消化ケアモード：脂質を抑え、水分 ${t.targetWater}ml と温かいスープで塩分・ミネラルを優先補給しましょう。`
         });
       }
       if (remKcal < 0) {
         alerts.push({
           color: "bg-rose-500/15 border-rose-400/50 text-rose-200",
-          text: `⚠️ 本日の目標カロリーを ${Math.abs(remKcal)}kcal オーバー中。明日から3日間、1日あたり-${Math.min(250, Math.round(Math.abs(remKcal)/3))}kcalで自動リカバリーします。`
+          text: `⚠️ 本日の目標を ${Math.abs(remKcal)}kcal オーバー。週間カロリーバンクで明日以降に自動分散リカバリーします。`
         });
       } else if (sum.kcal > 0 && (t.targetP - sum.p) >= 25) {
         alerts.push({
@@ -1914,28 +1858,19 @@
           text: `🥩 タンパク質があと【${Math.round(t.targetP - sum.p)}g】不足しています！鶏むね・魚・卵・プロテインを追加しましょう。`
         });
       }
-      if (sum.kcal > 300 && (t.targetF - sum.f) >= 20 && remKcal < 600) {
-        alerts.push({
-          color: "bg-amber-500/15 border-amber-400/50 text-amber-200",
-          text: `🥑 脂質があと【${Math.round(t.targetF - sum.f)}g】不足しています（ホルモンバランス維持のため良質な脂を少し足しましょう）。`
-        });
-      }
-
-      // Expiring Inventory Alert
       const expiringCount = appState.inventory.filter(item => getDaysLeft(item) <= 2).length;
       const dot = document.getElementById("navExpiringDot");
       if (expiringCount > 0) {
         dot.classList.remove("hidden");
         alerts.push({
           color: "bg-gold-500/15 border-gold-400/50 text-gold-200",
-          text: `⏰ 消費期限が2日以内の食材が【${expiringCount}品】あります！「献立・提案」タブで優先消化レシピを表示中です。`
+          text: `⏰ 消費期限2日以内の食材が【${expiringCount}品】あります！「提案・調理」で優先レスキューレシピを表示中。`
         });
       } else {
         dot.classList.add("hidden");
       }
 
-      const box = document.getElementById("smartAlertsContainer");
-      box.innerHTML = alerts.slice(0, 3).map(a =>
+      document.getElementById("smartAlertsContainer").innerHTML = alerts.slice(0, 3).map(a =>
         `<div class="p-3 rounded-2xl border text-xs leading-relaxed font-medium ${a.color}">${a.text}</div>`
       ).join("");
     }
@@ -1952,7 +1887,7 @@
       document.getElementById("todayMealCountBadge").textContent = `${log.meals.length}件`;
       const list = document.getElementById("todayMealLogList");
       if (log.meals.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">まだ食事記録がありません。上のAI入力や定番フードから1タップ記録できます！</p>`;
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">まだ食事記録がありません。一言AI記録や定番フードから1タップで追加できます！</p>`;
         return;
       }
       list.innerHTML = log.meals.map((meal, idx) => `
@@ -1972,8 +1907,7 @@
     }
 
     function deleteTodayMeal(idx) {
-      const log = getTodayLog();
-      log.meals.splice(idx, 1);
+      getTodayLog().meals.splice(idx, 1);
       saveState();
       renderDashboard();
       showToast("食事記録を削除しました", "🗑️");
@@ -1990,28 +1924,44 @@
       const kcalRatio = sum.kcal / t.targetKcal;
       if (kcalRatio >= 0.85 && kcalRatio <= 1.1) score += 20;
       else if (kcalRatio >= 0.65 && kcalRatio <= 1.2) score += 10;
-
       if (sum.p >= t.targetP * 0.85) score += 15;
       else if (sum.p >= t.targetP * 0.6) score += 8;
-
       if (sum.salt <= t.targetSalt) score += 5;
       if (log.waterMl >= t.targetWater * 0.8) score += 5;
-      if ((log.workouts || []).length > 0 || log.condition === "workout") score += 5;
+      if ((log.workouts || []).length > 0) score += 5;
 
       score = Math.min(100, score);
       scoreEl.textContent = score;
 
-      let tip = "素晴らしいバランスです！この調子で継続しましょう。";
+      let tip = "完璧に近いライフスタイル管理です！この調子で継続しましょう。";
       if (sum.p < t.targetP * 0.8) tip = "タンパク質をあと1品（プロテインや鶏むね・卵）足すと一気に90点超えを狙えます！";
-      else if (sum.salt > t.targetSalt) tip = "タンパク質は優秀ですが塩分がやや高め。明日はカリウム豊富な野菜や果物を意識しましょう。";
-      else if (log.waterMl < t.targetWater * 0.7) tip = "食事バランスは良好！代謝アップのため水分補給をあとコップ2杯増やしましょう。";
+      else if (sum.salt > t.targetSalt) tip = "塩分が目標を超過気味。カリウム豊富な野菜や海藻・バナナと水分でバランスを整えましょう。";
+      else if (log.waterMl < t.targetWater * 0.7) tip = "食事内容は優秀！代謝維持のため水分をあとコップ2杯飲みましょう。";
 
       fbEl.textContent = `【総合 ${score}点】${tip}`;
     }
 
     /* =========================================================================
-     * 7. MULTI-MODAL QUICK MEAL LOGGING (AI TEXT, CAMERA, BARCODE, STAPLES, BATCH)
+     * 8. ONE-LINE AI FOOD LOGGER, VOICE, CAMERA & STAPLES
      * ========================================================================= */
+    function startVoiceMealInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast("お使いのブラウザは音声入力に非対応です", "⚠️");
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = "ja-JP";
+      showToast("🎤 食べたものを話しかけてください...", "🎙️");
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById("aiNaturalMealInput").value = transcript;
+        logMealByNaturalLanguage();
+      };
+      rec.onerror = () => showToast("音声を認識できませんでした", "❌");
+      rec.start();
+    }
+
     async function logMealByNaturalLanguage() {
       const inp = document.getElementById("aiNaturalMealInput");
       const text = inp.value.trim();
@@ -2028,18 +1978,16 @@
       try {
         let parsed;
         if (appState.geminiKey) {
-          const prompt = `日本の食事栄養管理アシスタントとして、以下の食事入力の合計栄養素を推定しJSONのみで返してください。Markdown不要。
+          const prompt = `日本の栄養管理AIとして、以下の食事の合計栄養素を推定しJSONのみで返してください。Markdown不要。
 入力: "${text}"
 JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`;
           const raw = await callGeminiAI(prompt);
           parsed = parseJsonFromAi(raw);
         } else {
-          // Offline Smart Fallback Estimator
-          parsed = offlineEstimateMeal(text);
+          parsed = { name: text, kcal: 420, p: 22, f: 14, c: 48, salt: 2.0 };
         }
 
-        const log = getTodayLog();
-        log.meals.unshift({
+        getTodayLog().meals.unshift({
           slot,
           name: parsed.name || text,
           kcal: Math.round(Number(parsed.kcal) || 350),
@@ -2060,37 +2008,25 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
       }
     }
 
-    function offlineEstimateMeal(text) {
-      let kcal = 420, p = 20, f = 14, c = 50, salt = 2.0;
-      if (text.includes("ラーメン")) { kcal = 680; p = 24; f = 24; c = 85; salt = 5.5; }
-      else if (text.includes("サラダチキン")) { kcal = 120; p = 24; f = 1.5; c = 1; salt = 1.4; }
-      else if (text.includes("ハイボール")) { kcal = 140; p = 0; f = 0; c = 0; salt = 0; }
-      else if (text.includes("カレー")) { kcal = 760; p = 18; f = 22; c = 115; salt = 3.2; }
-      else if (text.includes("おにぎり")) { kcal = 190; p = 4; f = 1; c = 40; salt = 1.1; }
-      return { name: text, kcal, p, f, c, salt };
-    }
-
     async function handleMealVisionScan(event, mode) {
       const file = event.target.files?.[0];
       if (!file) return;
       event.target.value = "";
       if (!appState.geminiKey) {
-        showToast("AIカメラ解析にはオーナー管理パネルでのAPIキー設定が必要です", "⚠️");
+        showToast("👑オーナー管理パネルでAPIキーを設定してください", "⚠️");
         return;
       }
-
-      showToast("📸 AIが栄養成分を解析中...", "🤖");
+      showToast("📸 AIが画像を解析しています...", "🤖");
       try {
-        const { base64, mimeType } = await fileToBase64(file);
+        const { base64, mimeType } = await compressImageFile(file);
         const prompt = mode === "label"
-          ? `この栄養成分表示ラベルを読み取り、JSONのみで返してください。Markdown不要。{"name":"商品名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`
-          : `この外食・料理写真を分析し、1人前の推定栄養素をJSONのみで返してください。Markdown不要。{"name":"料理名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`;
+          ? `この栄養成分表示ラベルを読み取りJSONのみで返してください。Markdown不要。{"name":"商品名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`
+          : `この料理・外食写真から1人前の推定栄養素をJSONのみで返してください。Markdown不要。{"name":"料理名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`;
 
         const raw = await callGeminiAI(prompt, base64, mimeType);
         const parsed = parseJsonFromAi(raw);
         const slot = document.getElementById("quickMealSlot").value;
-        const log = getTodayLog();
-        log.meals.unshift({
+        getTodayLog().meals.unshift({
           slot,
           name: parsed.name || "カメラ解析食事",
           kcal: Math.round(Number(parsed.kcal) || 400),
@@ -2108,42 +2044,31 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
     }
 
     function openBarcodeManualModal() {
-      document.getElementById("dynModalTitle").textContent = "🔍 JANバーコード検索 / 詳細手動記録";
+      document.getElementById("dynModalTitle").textContent = "✏️ 手動・JANコード栄養記録";
       document.getElementById("dynModalBody").innerHTML = `
-        <div class="space-y-2">
-          <label class="block text-xs text-slate-300 font-bold">JANコード（13桁/8桁）または商品名</label>
-          <div class="flex gap-2">
-            <input id="janInput" type="text" placeholder="例：4902102072618 / ファミチキ" class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-            <button onclick="lookupJanOrProduct()" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 font-black text-xs">AI検索</button>
-          </div>
+        <div class="flex gap-2">
+          <input id="janInput" type="text" placeholder="JANコードまたは商品名でAI検索" class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
+          <button onclick="lookupJanOrProduct()" class="px-3 py-2 rounded-xl bg-gold-500 text-navy-950 font-black text-xs">AI検索</button>
         </div>
         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
-          <div class="col-span-2">
-            <label class="block text-[10px] text-slate-400">料理・食品名</label>
-            <input id="manMealName" type="text" placeholder="例：鶏むねステーキ" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-          </div>
+          <div class="col-span-2"><label class="block text-[10px] text-slate-400">食品・料理名</label><input id="manMealName" type="text" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
           <div><label class="block text-[10px] text-slate-400">カロリー(kcal)</label><input id="manMealKcal" type="number" value="350" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
           <div><label class="block text-[10px] text-slate-400">塩分(g)</label><input id="manMealSalt" type="number" step="0.1" value="1.5" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
-          <div><label class="block text-[10px] text-slate-400">タンパク質 P(g)</label><input id="manMealP" type="number" step="0.1" value="30" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
-          <div><label class="block text-[10px] text-slate-400">脂質 F(g)</label><input id="manMealF" type="number" step="0.1" value="10" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
-          <div class="col-span-2"><label class="block text-[10px] text-slate-400">炭水化物 C(g)</label><input id="manMealC" type="number" step="0.1" value="32" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400">P タンパク質(g)</label><input id="manMealP" type="number" step="0.1" value="30" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
+          <div><label class="block text-[10px] text-slate-400">F 脂質(g)</label><input id="manMealF" type="number" step="0.1" value="10" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
+          <div class="col-span-2"><label class="block text-[10px] text-slate-400">C 炭水化物(g)</label><input id="manMealC" type="number" step="0.1" value="32" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
         </div>
-        <button onclick="commitManualMeal()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs">今日の食事に記録する</button>
+        <button onclick="commitManualMeal()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs">今日の食事に記録</button>
       `;
       document.getElementById("dynamicActionModal").classList.remove("hidden");
     }
 
     async function lookupJanOrProduct() {
       const q = document.getElementById("janInput").value.trim();
-      if (!q) return;
-      if (!appState.geminiKey) {
-        document.getElementById("manMealName").value = q;
-        showToast("手動で数値を微調整して記録できます", "📝");
-        return;
-      }
-      showToast("AIで商品栄養データを検索中...", "🔍");
+      if (!q || !appState.geminiKey) return;
+      showToast("AIで商品データを検索中...", "🔍");
       try {
-        const raw = await callGeminiAI(`日本の市販食品またはJANコード「${q}」の1食分栄養成分を推定しJSONのみで返してください。{"name":"商品名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`);
+        const raw = await callGeminiAI(`日本の市販食品またはJAN「${q}」の1食分栄養成分を推定しJSONのみで返してください。{"name":"商品名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`);
         const d = parseJsonFromAi(raw);
         document.getElementById("manMealName").value = d.name || q;
         document.getElementById("manMealKcal").value = d.kcal || 300;
@@ -2151,18 +2076,15 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
         document.getElementById("manMealF").value = d.f || 10;
         document.getElementById("manMealC").value = d.c || 35;
         document.getElementById("manMealSalt").value = d.salt || 1.5;
-      } catch (e) {
-        showToast("検索エラー: " + e.message, "❌");
-      }
+      } catch (e) { showToast("検索エラー: " + e.message, "❌"); }
     }
 
     function commitManualMeal() {
       const name = document.getElementById("manMealName").value.trim();
-      if (!name) { showToast("食品名を入力してください", "⚠️"); return; }
+      if (!name) return;
       const slot = document.getElementById("quickMealSlot").value;
       getTodayLog().meals.unshift({
-        slot,
-        name,
+        slot, name,
         kcal: Number(document.getElementById("manMealKcal").value) || 0,
         p: Number(document.getElementById("manMealP").value) || 0,
         f: Number(document.getElementById("manMealF").value) || 0,
@@ -2175,10 +2097,8 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
       showToast(`「${name}」を記録しました`, "✅");
     }
 
-    // Staple Foods
     function renderStapleChips() {
-      const box = document.getElementById("stapleFoodsChips");
-      box.innerHTML = appState.staples.map(s => `
+      document.getElementById("stapleFoodsChips").innerHTML = appState.staples.map(s => `
         <button onclick="logStapleFood('${s.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-navy-950 border border-slate-700 hover:border-gold-400 text-xs text-white font-bold flex items-center gap-1">
           <span>+ ${s.name}</span>
           <span class="text-[10px] text-gold-400">${s.kcal}kcal</span>
@@ -2216,8 +2136,7 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
       const name = document.getElementById("stName").value.trim();
       if (!name) return;
       appState.staples.push({
-        id: "st_" + Date.now(),
-        name,
+        id: "st_" + Date.now(), name,
         kcal: Number(document.getElementById("stKcal").value) || 100,
         p: Number(document.getElementById("stP").value) || 10,
         f: Number(document.getElementById("stF").value) || 2,
@@ -2230,11 +2149,32 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
       showToast("マイ定番に追加しました", "⚡");
     }
 
-    // Batch Meal Prep Stock (作り置き分割ストック)
+    /* =========================================================================
+     * 9. INVENTORY, BATCH STOCK, RECEIPT/FRIDGE/FLYER AI SCAN & SHOPPING AISLES
+     * ========================================================================= */
+    let currentInvFilter = "all";
+    let pendingScannedItems = [];
+
+    function getDaysLeft(item) {
+      const added = new Date(item.addedDate + "T00:00:00");
+      const now = new Date(todayKey() + "T00:00:00");
+      const passed = Math.floor((now - added) / (1000 * 60 * 60 * 24));
+      return (Number(item.expireDays) || 5) - passed;
+    }
+
+    function setInvFilter(filt) {
+      currentInvFilter = filt;
+      document.querySelectorAll(".inv-filt").forEach(b => {
+        b.className = "inv-filt px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 text-slate-300 border border-slate-700";
+      });
+      document.getElementById("invFilt-" + filt).className = "inv-filt px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-950";
+      renderInventory();
+    }
+
     function renderBatchStocks() {
       const box = document.getElementById("batchStockList");
       if (appState.batchStocks.length === 0) {
-        box.innerHTML = `<p class="text-[10px] text-slate-400">作り置き登録なし（カレーや低温調理鶏むね等を登録すると1食ずつ減算できます）</p>`;
+        box.innerHTML = `<p class="text-[10px] text-slate-400">作り置き登録なし（カレーや低温調理鶏むね等を4食分で登録→1食ずつ消費可能）</p>`;
         return;
       }
       box.innerHTML = appState.batchStocks.map(b => `
@@ -2253,7 +2193,7 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
     function openAddBatchModal() {
       document.getElementById("dynModalTitle").textContent = "🍱 作り置き・大鍋ストック登録";
       document.getElementById("dynModalBody").innerHTML = `
-        <input id="btName" type="text" placeholder="料理名（例：鶏むね肉の低温調理・無水カレー）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
+        <input id="btName" type="text" placeholder="料理名（例：鶏むね低温調理・無水カレー）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
         <div class="grid grid-cols-2 gap-2">
           <div><label class="block text-[10px] text-slate-400">何食分作った？</label><input id="btServings" type="number" value="4" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
           <div><label class="block text-[10px] text-slate-400">1食あたりkcal</label><input id="btKcal" type="number" value="380" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
@@ -2262,7 +2202,7 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
           <div><label class="block text-[10px] text-slate-400">1食 C(g)</label><input id="btC" type="number" value="35" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
           <div><label class="block text-[10px] text-slate-400">1食 塩分(g)</label><input id="btSalt" type="number" step="0.1" value="1.8" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
         </div>
-        <button onclick="saveNewBatch()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs">ストックに登録</button>
+        <button onclick="saveNewBatch()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs">ストック登録</button>
       `;
       document.getElementById("dynamicActionModal").classList.remove("hidden");
     }
@@ -2272,10 +2212,7 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
       if (!name) return;
       const total = Math.max(1, Number(document.getElementById("btServings").value) || 4);
       appState.batchStocks.push({
-        id: "bt_" + Date.now(),
-        name,
-        totalServings: total,
-        remServings: total,
+        id: "bt_" + Date.now(), name, totalServings: total, remServings: total,
         kcal: Number(document.getElementById("btKcal").value) || 350,
         p: Number(document.getElementById("btP").value) || 25,
         f: Number(document.getElementById("btF").value) || 10,
@@ -2302,28 +2239,6 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
       showToast(`「${b.name}」1食分を消費＆栄養記録しました！`, "🍱");
     }
 
-    /* =========================================================================
-     * 8. INVENTORY AI SCANNERS (RECEIPT, FRIDGE, FLYER) & SHOPPING AISLES
-     * ========================================================================= */
-    let currentInvFilter = "all";
-    let pendingScannedItems = [];
-
-    function getDaysLeft(item) {
-      const added = new Date(item.addedDate + "T00:00:00");
-      const now = new Date(todayKey() + "T00:00:00");
-      const passed = Math.floor((now - added) / (1000 * 60 * 60 * 24));
-      return (Number(item.expireDays) || 5) - passed;
-    }
-
-    function setInvFilter(filt) {
-      currentInvFilter = filt;
-      document.querySelectorAll(".inv-filt").forEach(b => {
-        b.className = "inv-filt px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 text-slate-300 border border-slate-700";
-      });
-      document.getElementById("invFilt-" + filt).className = "inv-filt px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-950";
-      renderInventory();
-    }
-
     function renderInventory() {
       const box = document.getElementById("inventoryListContainer");
       const items = appState.inventory.filter(item => {
@@ -2340,7 +2255,7 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
 
       box.innerHTML = items.map(item => {
         const left = getDaysLeft(item);
-        let badge = `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">あと${left}日</span>`;
+        let badge = `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">新鮮 あと${left}日</span>`;
         if (item.category === "seasoning") badge = `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">🧂調味料</span>`;
         else if (left <= 0) badge = `<span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 font-black">🚨 期限切れ/当日</span>`;
         else if (left <= 2) badge = `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 font-black">⚠️ あと${left}日</span>`;
@@ -2352,7 +2267,7 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
                 <span class="text-xs font-bold text-white">${item.name}</span>
                 ${badge}
               </div>
-              <p class="text-[10px] text-slate-400 mt-0.5">登録日: ${item.addedDate} ・ 目安量: ${item.qty || "1個"}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">登録日: ${item.addedDate} ・ 量: ${item.qty || "1個"}</p>
             </div>
             <button onclick="removeInventoryItem('${item.id}')" class="text-slate-500 hover:text-rose-400 text-xs px-2 py-1">削除</button>
           </div>
@@ -2401,8 +2316,7 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
       const name = document.getElementById("newInvName").value.trim();
       if (!name) return;
       appState.inventory.unshift({
-        id: "inv_" + Date.now(),
-        name,
+        id: "inv_" + Date.now(), name,
         category: document.getElementById("newInvCat").value,
         aisle: 3,
         addedDate: document.getElementById("newInvDate").value || todayKey(),
@@ -2425,20 +2339,20 @@ JSON形式: {"name":"整理した料理名","kcal":数値,"p":数値,"f":数値,
         return;
       }
 
-      showToast("🤖 Gemini AIが画像を詳細スキャン中...", "📸");
+      showToast("🤖 Gemini AIが画像を解析中...", "📸");
       try {
-        const { base64, mimeType } = await fileToBase64(file);
+        const { base64, mimeType } = await compressImageFile(file);
         let prompt = "";
         if (mode === "receipt") {
           prompt = `このスーパーのレシート画像を解析し、JSONのみで出力してください。Markdown不要。
 厳守ルール：
-1. ティッシュ・洗剤・レジ袋・割引・合計は完全除外し、「食品」と「調味料」だけを抽出する。
-2. レシート特有の略称は料理レシピと照合しやすい標準名へ変換する（例：「国産若鶏ムネ」→「鶏むね肉」、「ｷｯｺｰﾏﾝ丸大豆」→「醤油」）。
-3. レシートに印字された購入日を YYYY-MM-DD 形式で抽出する（読めない場合は "${todayKey()}"）。
+1. 日用品・レジ袋・割引・合計は完全除外し、「食品」と「調味料」だけを抽出する。
+2. レシート略称は料理レシピと照合しやすい標準名へ変換（例：「国産若鶏ムネ」→「鶏むね肉」）。
+3. 印字された購入日を YYYY-MM-DD 形式で抽出（不明時は "${todayKey()}"）。
 4. 生鮮食品はexpireDaysを2〜5、調味料は90〜180に設定。aisleは1:青果,2:鮮魚,3:精肉,4:卵乳冷蔵,5:調味料乾物,6:冷凍。
 JSON形式: {"receiptDate":"YYYY-MM-DD","items":[{"name":"鶏むね肉","category":"food","aisle":3,"expireDays":3,"qty":"1パック"}]}`;
         } else if (mode === "fridge") {
-          prompt = `この冷蔵庫の中の写真から、写っている食材や調味料ボトルをすべて認識しJSONのみで返してください。Markdown不要。
+          prompt = `この冷蔵庫の中の写真から、写っている食材や調味料をすべて認識しJSONのみで返してください。Markdown不要。
 JSON形式: {"receiptDate":"${todayKey()}","items":[{"name":"卵","category":"food","aisle":4,"expireDays":10,"qty":"1パック"}]}`;
         } else {
           prompt = `このスーパーの特売チラシ写真から、お買い得な食品・特売価格を抽出しJSONのみで返してください。Markdown不要。
@@ -2454,8 +2368,7 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
             appState.bargainShops.unshift({
               id: "bg_" + Date.now() + Math.random(),
               shop,
-              item: `${b.item} (${b.price || "特売"})`,
-              note: "チラシAI読取"
+              item: `${b.item} (${b.price || "特売"})`
             });
           });
           saveState();
@@ -2465,7 +2378,6 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
           return;
         }
 
-        // Receipt or Fridge Confirmation Checklist
         const existingNames = new Set(appState.inventory.map(x => x.name));
         pendingScannedItems = (parsed.items || []).map((it, i) => ({
           idx: i,
@@ -2525,10 +2437,8 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
       showToast(`${count}品を在庫リストに登録しました！`, "✅");
     }
 
-    // Bargain Shops
     function renderBargainShops() {
-      const box = document.getElementById("bargainShopsList");
-      box.innerHTML = appState.bargainShops.map(b => `
+      document.getElementById("bargainShopsList").innerHTML = appState.bargainShops.map(b => `
         <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-800 flex items-center justify-between text-xs">
           <div>
             <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] mr-1.5">${b.shop}</span>
@@ -2543,7 +2453,7 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
       document.getElementById("dynModalTitle").textContent = "🏪 近隣の特売ショップ・最安メモ登録";
       document.getElementById("dynModalBody").innerHTML = `
         <input id="bgShop" type="text" placeholder="店名（例：ロピア、業務スーパー、ライフ）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-        <input id="bgItem" type="text" placeholder="特売品・価格（例：卵1パック 178円 / 毎週火曜野菜市）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
+        <input id="bgItem" type="text" placeholder="特売品・価格（例：卵1パック 178円 / 火曜野菜市）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
         <button onclick="saveNewBargain()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs">特売情報を登録</button>
       `;
       document.getElementById("dynamicActionModal").classList.remove("hidden");
@@ -2553,7 +2463,7 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
       const shop = document.getElementById("bgShop").value.trim();
       const item = document.getElementById("bgItem").value.trim();
       if (!shop || !item) return;
-      appState.bargainShops.unshift({ id: "bg_" + Date.now(), shop, item, note: "" });
+      appState.bargainShops.unshift({ id: "bg_" + Date.now(), shop, item });
       saveState();
       closeModal("dynamicActionModal");
       renderBargainShops();
@@ -2567,7 +2477,6 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
       renderBargainShops();
     }
 
-    // Smart Aisle-Sorted Shopping List
     const AISLE_NAMES = {
       1: "① 青果コーナー",
       2: "② 鮮魚コーナー",
@@ -2593,7 +2502,6 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
           lastAisle = item.aisle;
           html += `<p class="text-[11px] font-black text-gold-400 pt-1.5">${AISLE_NAMES[item.aisle] || "その他"}</p>`;
         }
-        // Match bargain store automatically
         const bargainMatch = appState.bargainShops.find(b => b.item.includes(item.name.split(" ")[0]));
         const tag = bargainMatch ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold ml-1.5">🏷️ ${bargainMatch.shop}が安い</span>` : "";
 
@@ -2635,22 +2543,34 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
       renderShoppingList();
     }
 
-    function clearCheckedShopping() {
+    // 1-Tap Purchase Completed -> Move checked items directly into Fridge Inventory!
+    function moveCheckedShoppingToInventory() {
+      const checkedItems = appState.shoppingList.filter(x => x.checked);
+      if (checkedItems.length === 0) {
+        showToast("購入した項目にチェックを入れてください", "⚠️");
+        return;
+      }
+      checkedItems.forEach(it => {
+        appState.inventory.unshift({
+          id: "inv_" + Date.now() + Math.random(),
+          name: it.name.replace(/\s*\(.*?\)/g, ""),
+          category: it.aisle === 5 ? "seasoning" : "food",
+          aisle: it.aisle || 3,
+          addedDate: todayKey(),
+          expireDays: it.aisle === 5 ? 120 : 5,
+          qty: "1個"
+        });
+      });
       appState.shoppingList = appState.shoppingList.filter(x => !x.checked);
       saveState();
       renderShoppingList();
-      showToast("チェック済みを整理しました", "🧹");
-    }
-
-    function syncShoppingWithFirebase() {
-      if (!fbDb) { showToast("オフラインのため同期できません", "📡"); return; }
-      fbDb.ref("hirocook_family_shared/shopping").set(appState.shoppingList).then(() => {
-        showToast("家族と買い物リストを同期しました！", "🔄");
-      });
+      renderInventory();
+      renderDashboard();
+      showToast(`${checkedItems.length}品を在庫リストへ自動移動しました！`, "🧊");
     }
 
     /* =========================================================================
-     * 9. MENU PROPOSALS, CONVENIENCE NAVIGATOR, HANDS-FREE COOKING & AUTO-DEDUCT
+     * 10. MENU PROPOSALS, CONVENIENCE NAVIGATOR & HANDS-FREE COOKING MODE
      * ========================================================================= */
     let currentWhoMode = "solo";
     let activeCookingRecipe = null;
@@ -2685,7 +2605,6 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
 
       const pool = getAllRecipesPool().filter(r => {
         if (scene !== "all" && r.scene !== scene) return false;
-        // Filter out NG ingredients
         if (ngList.some(ng => r.ingredients.some(ing => ing.name.includes(ng)) || r.name.includes(ng))) return false;
         return true;
       });
@@ -2706,7 +2625,7 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
 
       const box = document.getElementById("recipeProposalsContainer");
       if (scored.length === 0) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">条件に合うレシピがありません。「✨ AIシェフ考案」で今の条件にぴったりのレシピを作成できます！</p>`;
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">条件に合うレシピがありません。「✨ AIシェフ考案」で専用レシピを作成できます！</p>`;
         return;
       }
 
@@ -2733,7 +2652,7 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
 
           ${currentWhoMode === "family" && r.familySplit ? `
             <div class="p-2.5 rounded-xl bg-navy-950/90 border border-gold-500/30 text-[11px] text-gold-200 leading-relaxed">
-              👨‍👩‍👧‍👦 <strong>家族取り分けガイド：</strong>${r.familySplit}
+              👨‍👩‍👧‍👦 <strong>家族取り分け調整ガイド：</strong>${r.familySplit}
             </div>
           ` : ""}
 
@@ -2785,12 +2704,12 @@ JSON形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"
         const scene = document.getElementById("menuSceneSelect").value;
         const inv = appState.inventory.map(x => x.name).join("、");
         const prompt = `あなたは一流パーソナルシェフです。以下の条件に最適化されたレシピ1品を考案しJSONのみで返してください。Markdown不要。
-- 目的: ${m.goal} / 残り目標: ${t.targetKcal}kcal, P:${t.targetP}g, 塩分:${t.targetSalt}g
+- 目的: ${m.goal} / 目標: ${t.targetKcal}kcal, P:${t.targetP}g, 塩分:${t.targetSalt}g
 - シーン: ${scene} / 誰と: ${currentWhoMode}
 - 味覚・好み: ${m.taste} / 苦手除外: ${m.ngFoods || "なし"} / 調理スタイル: ${m.cookStyle}
-- 冷蔵庫の在庫: ${inv}
+- 冷蔵庫在庫: ${inv}
 JSON形式:
-{"name":"料理名","scene":"${scene === "all" ? "夕食" : scene}","timeMin":15,"cookStyle":"${m.cookStyle}","taste":"${m.taste}","kcal":420,"p":35,"f":12,"c":40,"salt":1.8,"ingredients":[{"name":"鶏むね肉","qty":"150g","aisle":3}],"steps":["手順1","手順2"],"familySplit":"家族と同じ食卓で自分だけPFC調整するコツ"}`;
+{"name":"料理名","scene":"${scene === "all" ? "夕食" : scene}","timeMin":15,"cookStyle":"${m.cookStyle}","taste":"${m.taste}","kcal":420,"p":35,"f":12,"c":40,"salt":1.8,"ingredients":[{"name":"鶏むね肉","qty":"150g","aisle":3}],"steps":["手順1","手順2"],"familySplit":"家族と同じ食卓で自分だけPFC・ご飯量を調整するコツ"}`;
 
         const raw = await callGeminiAI(prompt);
         const rec = parseJsonFromAi(raw);
@@ -2812,17 +2731,17 @@ JSON形式:
       const box = document.getElementById("fullCourseBox");
       box.classList.remove("hidden");
       const b = BUILTIN_RECIPES[1];
-      const l = BUILTIN_RECIPES[4];
+      const l = BUILTIN_RECIPES[2];
       const d = BUILTIN_RECIPES[0];
-      const s = BUILTIN_RECIPES[5];
+      const s = BUILTIN_RECIPES[4];
       const totalKcal = b.kcal + l.kcal + d.kcal + s.kcal;
       const totalP = b.p + l.p + d.p + s.p;
       box.innerHTML = `
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-black text-gold-400">📅 本日の100点フルコース献立プラン</h3>
+          <h3 class="text-sm font-black text-gold-400">📅 本日の100点フルコース献立</h3>
           <button onclick="document.getElementById('fullCourseBox').classList.add('hidden')" class="text-xs text-slate-400">✕</button>
         </div>
-        <p class="text-[11px] text-slate-300">目標 ${t.targetKcal}kcal に対し、4食合計 <strong class="text-gold-400">${totalKcal}kcal / タンパク質 ${totalP}g</strong>（不足分は白米量で微調整）</p>
+        <p class="text-[11px] text-slate-300">目標 ${t.targetKcal}kcal に対し、4食合計 <strong class="text-gold-400">${totalKcal}kcal / タンパク質 ${totalP}g</strong>（残りは白米量で微調整）</p>
         <div class="space-y-1.5 text-xs">
           <div class="p-2 rounded-xl bg-navy-950">🌅 <strong>朝食:</strong> ${b.name} (${b.kcal}kcal / P:${b.p}g)</div>
           <div class="p-2 rounded-xl bg-navy-950">☀️ <strong>昼食:</strong> ${l.name} (${l.kcal}kcal / P:${l.p}g)</div>
@@ -2830,15 +2749,13 @@ JSON形式:
           <div class="p-2 rounded-xl bg-navy-950">🌙 <strong>夕食:</strong> ${d.name} (${d.kcal}kcal / P:${d.p}g)</div>
         </div>
       `;
-      showToast("1日トータル献立プランを生成しました", "📅");
     }
 
     function showConvenienceCombo(store) {
-      const t = computeNutritionTargets();
       const combos = {
         seven: [
           { title: "王道減量＆高タンパクセット", items: "サラダチキン(ハーブ) + もち麦おにぎり(梅) + カップみそ汁(わかめ)", kcal: 335, p: 31, f: 3, c: 44, salt: 2.8 },
-          { title: "甘党満足・間食込みセット", items: "たんぱく質が摂れるチキン＆チリ + ザバスミルクプロテイン + わらび餅", kcal: 490, p: 38, f: 9, c: 64, salt: 2.3 }
+          { title: "甘党満足・おやつ枠込みセット", items: "たんぱく質が摂れるチキン＆チリ + ザバスプロテイン + わらび餅", kcal: 490, p: 38, f: 9, c: 64, salt: 2.3 }
         ],
         lawson: [
           { title: "ロカボ＆高タンパク即決セット", items: "ブランパン2個 + スモークささみ + 具だくさん豚汁", kcal: 390, p: 33, f: 14, c: 31, salt: 3.1 },
@@ -2846,7 +2763,7 @@ JSON形式:
         ],
         famima: [
           { title: "ファミマ高タンパク鉄板セット", items: "グリルチキン(ゆず七味) + 塩おむすび + 枝豆", kcal: 410, p: 34, f: 7, c: 52, salt: 2.6 },
-          { title: "晩酌おつまみセット", items: "お母さん食堂 砂肝の黒胡椒焼き + 冷奴 + 炭酸水", kcal: 215, p: 27, f: 6, c: 9, salt: 1.9 }
+          { title: "晩酌おつまみセット", items: "砂肝の黒胡椒焼き + 冷奴 + 炭酸水", kcal: 215, p: 27, f: 6, c: 9, salt: 1.9 }
         ],
         eatout: [
           { title: "大戸屋 / やよい軒 鉄板定食", items: "しまほっけ定食（ご飯少なめ・味噌汁半分残しで減塩）", kcal: 540, p: 38, f: 16, c: 58, salt: 2.9 },
@@ -2856,7 +2773,7 @@ JSON形式:
       const list = combos[store] || combos.seven;
       const box = document.getElementById("convenienceResultBox");
       box.classList.remove("hidden");
-      box.innerHTML = list.map((c, idx) => `
+      box.innerHTML = list.map(c => `
         <div class="p-3 rounded-2xl bg-navy-950 border border-gold-500/30 space-y-1.5">
           <div class="flex justify-between items-center">
             <span class="text-xs font-black text-gold-300">${c.title}</span>
@@ -2881,8 +2798,8 @@ JSON形式:
     function openWebImportModal() {
       document.getElementById("dynModalTitle").textContent = "📥 Webレシピ・SNS文章一発取り込み";
       document.getElementById("dynModalBody").innerHTML = `
-        <p class="text-xs text-slate-300">ネットやSNSで見つけたレシピのテキストやURLを貼り付けると、AIが材料・手順・栄養を抽出してマイレシピ化します。</p>
-        <textarea id="webRecipeText" rows="5" placeholder="レシピの文章や材料・作り方をここに貼り付け..." class="w-full p-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"></textarea>
+        <p class="text-xs text-slate-300">レシピの文章やURLを貼り付けると、AIが材料・手順・栄養を抽出してマイレシピ化します。</p>
+        <textarea id="webRecipeText" rows="5" placeholder="レシピの文章をここに貼り付け..." class="w-full p-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs"></textarea>
         <button onclick="importWebRecipeText()" class="w-full py-3 rounded-xl gold-gradient text-navy-950 font-black text-xs">AIで解析してマイレシピ保存</button>
       `;
       document.getElementById("dynamicActionModal").classList.remove("hidden");
@@ -2890,11 +2807,10 @@ JSON形式:
 
     async function importWebRecipeText() {
       const txt = document.getElementById("webRecipeText").value.trim();
-      if (!txt) return;
-      if (!appState.geminiKey) { showToast("APIキー設定が必要です", "⚠️"); return; }
+      if (!txt || !appState.geminiKey) return;
       showToast("レシピを解析中...", "📥");
       try {
-        const raw = await callGeminiAI(`以下のレシピテキストから広告や雑談を除き、1人前の栄養を推定してJSONのみで返してください。
+        const raw = await callGeminiAI(`以下のレシピテキストから1人前の栄養を推定してJSONのみで返してください。
 テキスト: ${txt}
 JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any","taste":"balanced","kcal":400,"p":25,"f":12,"c":45,"salt":1.8,"ingredients":[{"name":"食材","qty":"分量","aisle":3}],"steps":["手順1","手順2"],"familySplit":"取り分けポイント"}`);
         const rec = parseJsonFromAi(raw);
@@ -2904,12 +2820,9 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
         closeModal("dynamicActionModal");
         renderMenuProposals();
         showToast(`「${rec.name}」を取り込みました！`, "✅");
-      } catch (e) {
-        showToast("取り込みエラー: " + e.message, "❌");
-      }
+      } catch (e) { showToast("取り込みエラー: " + e.message, "❌"); }
     }
 
-    // Hands-Free Cooking Mode
     async function openCookingMode(recipeId, headcount) {
       const r = getAllRecipesPool().find(x => x.id === recipeId);
       if (!r) return;
@@ -2945,7 +2858,6 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
 
       document.getElementById("cookingModeModal").classList.remove("hidden");
 
-      // Request Screen Wake Lock
       try {
         if ("wakeLock" in navigator) {
           wakeLockSentinel = await navigator.wakeLock.request("screen");
@@ -2984,7 +2896,7 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
     async function previewCookFinishPhoto(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      const { dataUrl } = await fileToBase64(file);
+      const { dataUrl } = await compressImageFile(file, 800);
       cookFinishPhotoDataUrl = dataUrl;
       const img = document.getElementById("cookFinishPreview");
       img.src = dataUrl;
@@ -2994,20 +2906,11 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
     function completeCookedRecipe() {
       if (!activeCookingRecipe) return;
       const r = activeCookingRecipe;
-
-      // 1. Log 1 serving nutrition to Today's Log
       const slot = r.scene === "間食" ? "間食" : (r.scene === "朝食" ? "朝食" : (r.scene === "昼食" ? "昼食" : "夕食"));
       getTodayLog().meals.unshift({
-        slot,
-        name: r.name,
-        kcal: r.kcal,
-        p: r.p,
-        f: r.f,
-        c: r.c,
-        salt: r.salt
+        slot, name: r.name, kcal: r.kcal, p: r.p, f: r.f, c: r.c, salt: r.salt
       });
 
-      // 2. Automatically deduct non-seasoning ingredients from Inventory
       let deductedCount = 0;
       r.ingredients.forEach(ing => {
         const idx = appState.inventory.findIndex(inv =>
@@ -3019,7 +2922,6 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
         }
       });
 
-      // 3. Save to Dated Cooking Album if photo attached
       if (cookFinishPhotoDataUrl) {
         appState.album.unshift({
           id: "alb_" + Date.now(),
@@ -3041,7 +2943,7 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
     }
 
     /* =========================================================================
-     * 10. BODY PROFILE, WORKOUT STUDIO, REST TIMER & WEIGHT CHART
+     * 11. BODY PROFILE, WORKOUT STUDIO & SVG WEIGHT CHART
      * ========================================================================= */
     function renderProfileForm() {
       const m = getActiveMember();
@@ -3103,19 +3005,9 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
       appState.members.push({
         id: newId,
         name: `家族メンバー${appState.members.length}`,
-        gender: "female",
-        age: 30,
-        height: 160,
-        weight: 52,
-        bodyFat: "",
-        goal: "maintain",
-        activity: 1.50,
-        snackHabit: "afternoon",
-        taste: "sweet",
-        alcohol: "none",
-        favGenre: "和食・パスタ",
-        cookStyle: "any",
-        ngFoods: ""
+        gender: "female", age: 30, height: 160, weight: 52, bodyFat: "",
+        goal: "maintain", activity: 1.50, snackHabit: "afternoon",
+        taste: "sweet", alcohol: "none", favGenre: "和食・パスタ", cookStyle: "any", ngFoods: ""
       });
       appState.activeMemberId = newId;
       saveState();
@@ -3123,7 +3015,6 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
       showToast("新しい家族プロファイルを作成しました", "👨‍👩‍👧‍👦");
     }
 
-    // Rest Timer
     function startRestTimer(seconds) {
       clearInterval(window._restInterval);
       let rem = seconds;
@@ -3149,13 +3040,13 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
     function generateAiWorkoutMenu() {
       const part = document.getElementById("woPart").value;
       const menus = {
-        "胸": "1. ベンチプレス 8〜10回×4セット / 2. インクラインダンベルプレス 10回×3セット / 3. ケーブルフライ 12〜15回×3セット",
+        "胸": "1. ベンチプレス 8〜10回×4セット / 2. インクラインダンベルプレス 10回×3セット / 3. ケーブルフライ 12回×3セット",
         "背中": "1. 懸垂(ラットプル) 10回×4セット / 2. ベントオーバーロウ 10回×3セット / 3. シーテッドロウ 12回×3セット",
         "脚": "1. バーベルスクワット 8〜10回×4セット / 2. ルーマニアンデッドリフト 10回×3セット / 3. レッグエクステンション 15回×3セット",
-        "肩・腕": "1. ダンベルショルダープレス 10回×4セット / 2. サイドレイズ 15回×4セット / 3. バーベルカール＆トライセプス 12回×3セット",
+        "肩": "1. ダンベルショルダープレス 10回×4セット / 2. サイドレイズ 15回×4セット / 3. リアレイズ 15回×3セット",
+        "腕": "1. バーベルカール 10回×3セット / 2. ケーブルプレスダウン 12回×3セット / 3. ハンマーカール 12回×3セット",
         "腹筋・体幹": "1. ハンギングレッグレイズ 12回×3セット / 2. アブローラー 10回×3セット / 3. プランク 60秒×3セット",
-        "全身HIIT": "バーピー20秒＋休憩10秒 × 8ラウンド（計4分×2セット・アフターバーン最大化）",
-        "有酸素": "傾斜トレッドミル早歩き（傾斜8%・速度5.5km/h）30分＋クールダウン5分"
+        "有酸素・全身": "傾斜トレッドミル早歩き（傾斜8%・速度5.5km/h）30分＋クールダウン5分"
       };
       const box = document.getElementById("aiWorkoutSuggestionBox");
       box.classList.remove("hidden");
@@ -3171,8 +3062,7 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
       const sets = Number(document.getElementById("woSets").value) || 3;
       const mins = Number(document.getElementById("woMinutes").value) || 30;
 
-      // METs approx 6.0 for resistance training, 7.5 for cardio/HIIT
-      const mets = (part === "有酸素" || part === "全身HIIT") ? 7.5 : 6.0;
+      const mets = part === "有酸素・全身" ? 7.5 : 6.0;
       const burnKcal = Math.round(mets * m.weight * (mins / 60) * 1.05);
 
       const log = getTodayLog();
@@ -3183,14 +3073,13 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
 
       const adv = document.getElementById("postWorkoutAdviceBox");
       adv.classList.remove("hidden");
-      adv.innerHTML = `🔥 <strong>+${burnKcal}kcal 消費加算！</strong><br>トレ後ゴールデンタイム補給：タンパク質 <strong>${Math.round(m.weight * 0.4)}g</strong> ＋ 吸収の良い炭水化物（おにぎりやバナナ）＋ 水分500mlを摂ると筋合成と回復が最大化します！`;
+      adv.innerHTML = `🔥 <strong>+${burnKcal}kcal 消費加算！</strong><br>トレ後ゴールデンタイム補給：タンパク質 <strong>${Math.round(m.weight * 0.4)}g</strong> ＋ おにぎりやバナナ＋水分500mlで筋合成と回復が最大化します！`;
       showToast(`ワークアウト記録完了 (+${burnKcal}kcal)`, "💪");
     }
 
     function renderWorkoutsList() {
       const log = getTodayLog();
-      const box = document.getElementById("todayWorkoutsList");
-      box.innerHTML = (log.workouts || []).map(w => `
+      document.getElementById("todayWorkoutsList").innerHTML = (log.workouts || []).map(w => `
         <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-800 flex justify-between items-center text-xs">
           <div>
             <span class="text-gold-400 font-bold">[${w.part}]</span> <span class="text-white font-bold">${w.exercise}</span>
@@ -3201,7 +3090,6 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
       `).join("");
     }
 
-    // Weight Chart (Responsive HTML5 Canvas)
     function logTodayWeightPrompt() {
       document.getElementById("dynModalTitle").textContent = "⚖️ 今日の体重を記録";
       document.getElementById("dynModalBody").innerHTML = `
@@ -3224,67 +3112,46 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
       showToast(`体重 ${w}kg を記録しました！`, "📈");
     }
 
-    function renderWeightChart() {
-      const canvas = document.getElementById("weightChartCanvas");
-      if (!canvas) return;
-      const parent = canvas.parentElement;
-      canvas.width = parent.clientWidth - 16;
-      canvas.height = parent.clientHeight - 16;
-      const ctx = canvas.getContext("2d");
-      const data = appState.weightHistory.slice(-10);
+    function renderWeightSvgChart() {
+      const container = document.getElementById("weightSvgContainer");
+      if (!container) return;
+      const data = appState.weightHistory.slice(-8);
       if (data.length === 0) return;
 
       const weights = data.map(d => d.weight);
       const minW = Math.min(...weights) - 0.8;
       const maxW = Math.max(...weights) + 0.8;
-      const padL = 34, padR = 14, padT = 16, padB = 22;
-      const w = canvas.width - padL - padR;
-      const h = canvas.height - padT - padB;
+      const W = 320, H = 140, padL = 36, padR = 16, padT = 16, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Grid lines
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.15)";
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= 3; i++) {
-        const y = padT + (h / 3) * i;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(padL + w, y);
-        ctx.stroke();
-        const labelVal = (maxW - ((maxW - minW) / 3) * i).toFixed(1);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "10px Inter, sans-serif";
-        ctx.fillText(labelVal, 2, y + 3);
-      }
-
-      // Line
-      ctx.strokeStyle = "#f5c542";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      data.forEach((pt, i) => {
-        const x = padL + (data.length === 1 ? w / 2 : (w / (data.length - 1)) * i);
-        const y = padT + h - ((pt.weight - minW) / (maxW - minW)) * h;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      // Points & Dates
-      data.forEach((pt, i) => {
-        const x = padL + (data.length === 1 ? w / 2 : (w / (data.length - 1)) * i);
-        const y = padT + h - ((pt.weight - minW) / (maxW - minW)) * h;
-        ctx.fillStyle = "#d4af37";
-        ctx.beginPath();
-        ctx.arc(x, y, 4, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "9px Inter, sans-serif";
-        ctx.fillText(pt.date.slice(5), x - 12, padT + h + 14);
+      const points = data.map((pt, i) => {
+        const x = padL + (data.length === 1 ? plotW / 2 : (plotW / (data.length - 1)) * i);
+        const y = padT + plotH - ((pt.weight - minW) / (maxW - minW)) * plotH;
+        return { x, y, weight: pt.weight, date: pt.date.slice(5) };
       });
 
-      // Auto-tune diagnosis
+      const polylineStr = points.map(p => `${p.x},${p.y}`).join(" ");
+      const gridLines = [0, 0.5, 1].map(ratio => {
+        const y = padT + plotH * ratio;
+        const val = (maxW - (maxW - minW) * ratio).toFixed(1);
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+                <text x="4" y="${y + 3}" fill="#94a3b8" font-size="9">${val}</text>`;
+      }).join("");
+
+      const dots = points.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="4" fill="#facc15" />
+        <text x="${p.x}" y="${H - 6}" text-anchor="middle" fill="#cbd5e1" font-size="9">${p.date}</text>
+      `).join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 overflow-visible">
+          ${gridLines}
+          <polyline fill="none" stroke="#eab308" stroke-width="2.5" points="${polylineStr}" />
+          ${dots}
+        </svg>
+      `;
+
       if (data.length >= 2) {
         const diff = Number((data[data.length - 1].weight - data[0].weight).toFixed(1));
         const m = getActiveMember();
@@ -3292,41 +3159,13 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
         if (m.goal === "cut" && diff >= 0) {
           adv.textContent = `⚠️ 直近変化 ${diff >= 0 ? "+" + diff : diff}kg：減量停滞気味のため目標を-150kcal調整するのがおすすめです。`;
         } else {
-          adv.textContent = `📊 直近トレンド: ${diff >= 0 ? "+" + diff : diff}kg（現在の目標カロリー設定で順調に推移中）`;
+          adv.textContent = `📊 直近トレンド: ${diff >= 0 ? "+" + diff : diff}kg（現在の目標カロリーで順調に推移中）`;
         }
       }
     }
 
-    // Supplements Checklist
-    function renderSupplements() {
-      const log = getTodayLog();
-      const supps = [
-        { key: "protein", label: "🥤 プロテイン" },
-        { key: "multivitamin", label: "🍋 マルチビタミン" },
-        { key: "creatine", label: "⚡ クレアチン" },
-        { key: "sleep7h", label: "😴 睡眠7時間以上" }
-      ];
-      document.getElementById("supplementsChecklist").innerHTML = supps.map(s => {
-        const checked = !!log.supplements?.[s.key];
-        return `
-          <button onclick="toggleSupplement('${s.key}')" class="p-2.5 rounded-xl border text-xs font-bold flex items-center justify-between ${checked ? "border-emerald-400 bg-emerald-500/20 text-emerald-200" : "border-slate-800 bg-navy-950 text-slate-300"}">
-            <span>${s.label}</span>
-            <span>${checked ? "✅" : "⬜"}</span>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function toggleSupplement(key) {
-      const log = getTodayLog();
-      if (!log.supplements) log.supplements = {};
-      log.supplements[key] = !log.supplements[key];
-      saveState();
-      renderSupplements();
-    }
-
     /* =========================================================================
-     * 11. ALBUM, FAMILY SYNC & BACKUP RESTORE
+     * 12. ALBUM, FIREBASE FAMILY SYNC & JSON BACKUP
      * ========================================================================= */
     function renderAlbum() {
       const grid = document.getElementById("cookingAlbumGrid");
@@ -3349,7 +3188,7 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
     async function addAlbumPhotoDirect(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      const { dataUrl } = await fileToBase64(file);
+      const { dataUrl } = await compressImageFile(file, 800);
       appState.album.unshift({
         id: "alb_" + Date.now(),
         date: todayKey(),
@@ -3363,26 +3202,31 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
       showToast("日付付き料理アルバムに保存しました！", "📸");
     }
 
-    function pushFamilySharedData() {
-      if (!fbDb) { showToast("オフラインのため送信できません", "📡"); return; }
-      fbDb.ref("hirocook_family_shared").set({
-        shopping: appState.shoppingList,
-        inventory: appState.inventory,
-        updatedAt: Date.now()
-      }).then(() => showToast("家族へ在庫・買い物リストを送信しました！", "⬆️"));
+    async function pushFamilySharedData() {
+      try {
+        await fbRequest("/hirocook_family_shared.json", "PUT", {
+          shopping: appState.shoppingList,
+          inventory: appState.inventory,
+          updatedAt: Date.now()
+        });
+        showToast("家族へ在庫・買い物リストを送信しました！", "⬆️");
+      } catch (e) {
+        showToast("送信エラー: 通信を確認してください", "❌");
+      }
     }
 
-    function pullFamilySharedData() {
-      if (!fbDb) { showToast("オフラインのため受信できません", "📡"); return; }
-      fbDb.ref("hirocook_family_shared").once("value", (snap) => {
-        const d = snap.val();
+    async function pullFamilySharedData() {
+      try {
+        const d = await fbRequest("/hirocook_family_shared.json");
         if (!d) { showToast("共有データはまだありません", "ℹ️"); return; }
         if (d.shopping) appState.shoppingList = d.shopping;
         if (d.inventory) appState.inventory = d.inventory;
         saveState();
         renderAll();
         showToast("家族の最新データを受信・反映しました！", "⬇️");
-      });
+      } catch (e) {
+        showToast("受信エラー: 通信を確認してください", "❌");
+      }
     }
 
     function exportBackupJson() {
@@ -3390,7 +3234,7 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `HIROcook_backup_${todayKey()}.json`;
+      a.download = `HIROcook_GOD_backup_${todayKey()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("バックアップファイルを保存しました", "📤");
@@ -3415,15 +3259,10 @@ JSON形式: {"name":"料理名","scene":"夕食","timeMin":15,"cookStyle":"any",
     }
 
     /* =========================================================================
-     * 12. INITIALIZE ON WINDOW LOAD
+     * 13. INITIALIZE ON WINDOW LOAD
      * ========================================================================= */
     window.addEventListener("load", () => {
-      initFirebaseApproval();
-      window.addEventListener("resize", () => {
-        if (!document.getElementById("tab-body").classList.contains("hidden")) {
-          renderWeightChart();
-        }
-      });
+      initFirebaseSync();
     });
   </script>
 </body>
