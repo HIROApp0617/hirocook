@@ -1,0 +1,16 @@
+{
+  "name": "HIROcook",
+  "short_name": "HIROcook",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b192c",
+  "theme_color": "#0b192c",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
