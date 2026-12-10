@@ -1,13 +1,3 @@
-他の機能（ホーム画面の収支計算・食事/水分/筋トレの記録と即削除・本格筋トレのkg×回×セット詳細・パーソナル身体＆日常活動＆目標シミュレーター・隠しオーナー扉＆Firebaseメンバー承認・APIキー共有・売り場別買い物リスト）は一切変更せずそのまま維持し、ご要望の「食品残リスト（登録日基準の消費期限アラート）」「余り食材からの料理提案」「作りたい料理の足らずの材料表示＆不足分だけ買い物リスト追加」「時間がないとき・普通・時間があるときの選択肢」を追加した最新版の index.html です。
-今回追加した機能（すべて「献立・買物」タブ＆ホーム連携に実装）
- * 📦 食品残リスト（冷蔵庫・AIレシート撮影＆手入力の在庫管理）
-   * 冷蔵庫撮影・レシート撮影・手入力で追加した食材を「食品残リスト」として登録日付きで自動保存します。
-   * 食材の種類に応じて消費期限の目安日数を自動判定（登録後に -1日 / +1日 で調整・使い切った で削除も可能）し、登録日を基準に「期限切れ」「本日〜明日が期限」「早めに消費推奨」のアラートを自動で出します（ホーム画面にも期限間近アラートを通知）。
- * ⏱️ 調理時間・手間スタイルの選択肢
-   * 「⚡ 時間がない（時短・10分以内）」「🍳 普通（15〜20分）」「🍲 時間がある（じっくり本格）」を選択でき、献立一覧の絞り込みとAIシェフのレシピ考案の両方に連動します。
- * 🔍 作りたい料理の「足らずの材料」診断＆ワンタップ買い物追加
-   * 「作りたい料理名」を入力してボタンを押すと、現在の食品残リストと照合して「✅ 家にある材料」と「🛒 足らずの材料」を即座に判定します。
-   * すべてのレシピカードにも「在庫にある材料」と「足らずの材料（全部揃っていれば『買い物不要！』表示）」が自動表示され、「🛒 足らずだけ買物リストへ」ボタンで足りない食材だけを売り場別買い物リストへ一発追加できます。
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -112,8 +102,7 @@
           <span id="gateStatusPill" class="text-[10px] px-2.5 py-0.5 rounded-full bg-navy-950 text-slate-300 font-bold border border-slate-700">確認中...</span>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">
-          招待メンバー専用アプリです。お名前（ニックネーム可）を入力して利用申請を行ってください。<br>
-          <span class="text-[10px] text-gold-300">※ホーム画面に追加後にこの画面が出た場合は、申請したお名前を入れて「申請状況確認」を押してください。</span>
+          招待メンバー専用アプリです。お名前（ニックネーム可）を入力して利用申請を行ってください。
         </p>
         <div>
           <label class="block text-[11px] font-bold text-slate-300 mb-1">お名前・ニックネーム</label>
@@ -133,7 +122,7 @@
         </div>
 
         <div id="gatePendingBox" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs leading-relaxed">
-          ⏳ <strong>承認待ちです。</strong>管理者の承認後に自動ログイン（または「申請状況確認」でログイン）できます。<br>
+          ⏳ <strong>承認待ちです。</strong>管理者の承認後に「申請状況確認」を押すとログインできます。<br>
           <span class="text-[10px] text-amber-300/80 font-mono">端末ID: <span id="gateDevIdText"></span></span>
         </div>
         <div id="gateSuspendedBox" class="hidden p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs leading-relaxed">
@@ -563,91 +552,47 @@
       </section>
     </main>
 
-    <!-- ==================== TAB 3: 👨‍🍳 献立・買物（食品残リスト・消費期限アラート・時短/じっくり・足らずの材料） ==================== -->
+    <!-- ==================== TAB 3: 👨‍🍳 献立・買物（好みジャンル優先・タイマーなし・売り場順） ==================== -->
     <main id="view-menu" class="hidden p-4 space-y-4">
 
-      <!-- Leftover Food Stock List (冷蔵庫・レシート撮影 & 手入力 + 登録日基準の消費期限アラート) -->
-      <section class="luxury-card rounded-3xl p-4 space-y-3 border-2 border-gold-500/40">
+      <!-- AI Fridge/Receipt Scanner & Manual Ingredient Input -->
+      <section class="luxury-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <div>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">FOOD LOSS ZERO</span>
-            <h2 class="text-sm font-black text-gold-300 mt-0.5">📦 食品残リスト（冷蔵庫・レシート在庫＆期限管理）</h2>
-          </div>
+          <h2 class="text-sm font-black text-gold-300">📸 冷蔵庫・レシート食材登録（写真・手入力）</h2>
           <span id="aiStatusChip" class="text-[10px] px-2 py-0.5 rounded-full bg-navy-950 text-slate-300 font-bold border border-slate-700">AI待機中</span>
         </div>
-
         <div class="grid grid-cols-2 gap-2">
           <label class="cursor-pointer py-3 px-2 rounded-2xl bg-navy-950 border border-gold-400/60 text-gold-300 font-black text-xs text-center active:scale-95 flex flex-col items-center gap-1">
             <span class="text-lg">🧊</span>
             <span>冷蔵庫の中を撮影</span>
-            <span class="text-[9px] font-normal text-slate-300">残リストへ自動登録</span>
+            <span class="text-[9px] font-normal text-slate-300">食材から献立を提案</span>
             <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFridgeOrReceiptForMenu(event, 'fridge')" />
           </label>
           <label class="cursor-pointer py-3 px-2 rounded-2xl bg-navy-950 border border-emerald-400/60 text-emerald-300 font-black text-xs text-center active:scale-95 flex flex-col items-center gap-1">
             <span class="text-lg">🧾</span>
             <span>レシートを撮影</span>
-            <span class="text-[9px] font-normal text-slate-300">購入品を在庫へ登録</span>
+            <span class="text-[9px] font-normal text-slate-300">買った食材を自動抽出</span>
             <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFridgeOrReceiptForMenu(event, 'receipt')" />
           </label>
         </div>
-
         <div class="flex gap-1.5">
-          <input id="manualFridgeInput" type="text" onkeydown="if(event.key==='Enter') addManualFridgeIngredients()" placeholder="✏️ 手入力で残リスト追加（例：鶏むね肉, キャベツ, 卵）" class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
-          <select id="manualFridgeShelfDays" class="bg-navy-950 border border-slate-700 rounded-xl px-2 py-2 text-[11px] text-gold-300 font-bold shrink-0">
-            <option value="auto" selected>期限:自動</option>
-            <option value="2">2日以内</option>
-            <option value="3">3日以内</option>
-            <option value="5">5日以内</option>
-            <option value="7">7日以内</option>
-            <option value="14">14日以内</option>
-          </select>
-          <button onclick="addManualFridgeIngredients()" class="px-3.5 py-2 rounded-xl gold-gradient text-navy-900 font-black text-xs shrink-0 active:scale-95">登録</button>
+          <input id="manualFridgeInput" type="text" onkeydown="if(event.key==='Enter') addManualFridgeIngredients()" placeholder="✏️ 手入力で食材追加（例：鶏むね肉, キャベツ, 卵）" class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
+          <button onclick="addManualFridgeIngredients()" class="px-3.5 py-2 rounded-xl gold-gradient text-navy-900 font-black text-xs shrink-0 active:scale-95">追加</button>
         </div>
-
-        <!-- Expiry Alert Banner (Based on Registration Date) -->
-        <div id="fridgeExpiryAlertBanner" class="hidden p-3 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-200 text-xs leading-relaxed"></div>
-
-        <!-- Registered Leftover Food Inventory List -->
-        <div id="scannedIngredientsBox" class="p-3 rounded-2xl bg-navy-950 border border-slate-800 space-y-2"></div>
+        <div id="scannedIngredientsBox" class="hidden p-2.5 rounded-xl bg-navy-950 border border-slate-800 text-[11px] text-emerald-300"></div>
       </section>
 
-      <!-- Recipe Planner (Time-Based Selection + Missing Ingredients Check) -->
+      <!-- Recipe Planner -->
       <section class="luxury-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-black text-gold-300">🍽️ 余り食材＆調理時間別 AI献立提案</h2>
-            <p class="text-[10px] text-slate-400">家にある食材優先＆足らずの材料を自動判定</p>
-          </div>
-          <select id="menuTimeScene" onchange="renderMenuProposals()" class="bg-navy-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white font-bold shrink-0">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-gold-300">🍽️ あなた好みのAI献立提案</h2>
+          <select id="menuTimeScene" onchange="renderMenuProposals()" class="bg-navy-950 border border-slate-700 rounded-xl px-2.5 py-1 text-xs text-white font-bold">
             <option value="all">すべて</option>
             <option value="朝食">🌅 朝食</option>
             <option value="昼食">☀️ 昼食</option>
             <option value="夕食" selected>🌙 夕食</option>
             <option value="間食">🍩 間食・おやつ</option>
           </select>
-        </div>
-
-        <!-- Cooking Time Availability Selector -->
-        <div class="space-y-1">
-          <span class="text-[10px] text-slate-300 font-bold">⏱️ 今の調理時間・手間スタイルを選択</span>
-          <div class="grid grid-cols-4 gap-1">
-            <button type="button" onclick="selectMenuCookTime('all')" id="cookTimeBtn-all" class="py-2 px-1 rounded-xl text-[10px] font-black gold-gradient text-navy-900">すべて</button>
-            <button type="button" onclick="selectMenuCookTime('quick')" id="cookTimeBtn-quick" class="py-2 px-1 rounded-xl text-[10px] font-bold bg-navy-950 border border-slate-700 text-slate-300">⚡ 時間なし<br><span class="text-[9px] font-normal">10分時短</span></button>
-            <button type="button" onclick="selectMenuCookTime('normal')" id="cookTimeBtn-normal" class="py-2 px-1 rounded-xl text-[10px] font-bold bg-navy-950 border border-slate-700 text-slate-300">🍳 普通<br><span class="text-[9px] font-normal">15〜20分</span></button>
-            <button type="button" onclick="selectMenuCookTime('slow')" id="cookTimeBtn-slow" class="py-2 px-1 rounded-xl text-[10px] font-bold bg-navy-950 border border-slate-700 text-slate-300">🍲 時間あり<br><span class="text-[9px] font-normal">じっくり本格</span></button>
-          </div>
-        </div>
-
-        <!-- Desired Dish Missing-Ingredient Checker -->
-        <div class="p-3 rounded-2xl bg-navy-950 border border-gold-500/40 space-y-2">
-          <label class="block text-[11px] font-black text-gold-300">🔍 作りたい料理の「足らずの材料」診断</label>
-          <div class="flex gap-1.5">
-            <input id="desiredDishInput" type="text" onkeydown="if(event.key==='Enter') checkDesiredDishMissingIngredients()" placeholder="例：肉じゃが、オムライス、カレー、生姜焼き" class="flex-1 px-3 py-2 rounded-xl bg-navy-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
-            <button onclick="checkDesiredDishMissingIngredients()" id="btnCheckDesiredDish" class="px-3 py-2 rounded-xl gold-gradient text-navy-900 font-black text-xs shrink-0 active:scale-95">
-              不足診断
-            </button>
-          </div>
-          <div id="desiredDishDiagnosisResult" class="hidden"></div>
         </div>
 
         <div class="space-y-1">
@@ -659,7 +604,7 @@
         </div>
 
         <button onclick="requestAiChefRecipe()" id="btnGenerateChefRecipe" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow active:scale-[0.98]">
-          ✨ 食品残リスト＆時間に合わせてAIシェフがレシピ提案
+          ✨ AIシェフ専用レシピを考案する
         </button>
 
         <div id="menuProposalsList" class="space-y-3 pt-1"></div>
@@ -870,7 +815,7 @@
     </nav>
   </div>
 
-  <!-- ==================== MODAL: RECIPE DETAIL (WITH STOCK & MISSING INGREDIENTS) ==================== -->
+  <!-- ==================== MODAL: RECIPE DETAIL (NO COOKING TIMERS) ==================== -->
   <div id="recipeDetailModal" class="fixed inset-0 z-[110] hidden bg-navy-900 flex flex-col justify-between p-5 overflow-y-auto">
     <div class="max-w-md w-full mx-auto space-y-4">
       <div class="flex items-center justify-between border-b border-gold-500/30 pb-3">
@@ -883,15 +828,9 @@
 
       <div id="recDetailNutritionBox" class="luxury-card rounded-2xl p-3 text-xs space-y-1"></div>
 
-      <div class="luxury-card rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-black text-gold-300">🥕 材料・在庫照合（1人前基準）</p>
-          <span id="recDetailStockSummaryBadge" class="text-[10px] font-bold"></span>
-        </div>
-        <div id="recDetailIngredients" class="grid grid-cols-1 gap-1.5 text-xs"></div>
-        <button id="btnModalAddMissingOnly" onclick="addActiveRecipeMissingToShopping()" class="hidden w-full py-2.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-200 font-black text-xs active:scale-95">
-          🛒 足らずの材料だけ買い物リストに追加
-        </button>
+      <div class="luxury-card rounded-2xl p-3.5 space-y-2">
+        <p class="text-xs font-black text-gold-300">🥕 材料（1人前基準）</p>
+        <div id="recDetailIngredients" class="grid grid-cols-2 gap-1.5 text-xs"></div>
       </div>
 
       <div class="luxury-card rounded-2xl p-4 space-y-2.5">
@@ -969,7 +908,7 @@
     }
 
     async function fbCall(path, method = "GET", body = null) {
-      const opts = { method, cache: "no-store", headers: { "Content-Type": "application/json" } };
+      const opts = { method, headers: { "Content-Type": "application/json" } };
       if (body !== null) opts.body = JSON.stringify(body);
       try {
         const res = await fetch(`${FB_PRIMARY}${path}`, opts);
@@ -1117,20 +1056,6 @@
       return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
     }
 
-    function addDaysToIsoDate(isoDateStr, days) {
-      const base = new Date((isoDateStr || getTodayDateStr()) + "T00:00:00");
-      if (isNaN(base)) return getTodayDateStr();
-      base.setDate(base.getDate() + Number(days));
-      return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, "0")}-${String(base.getDate()).padStart(2, "0")}`;
-    }
-
-    function diffDaysBetweenIso(fromIso, toIso) {
-      const a = new Date((fromIso || getTodayDateStr()) + "T00:00:00");
-      const b = new Date((toIso || getTodayDateStr()) + "T00:00:00");
-      if (isNaN(a) || isNaN(b)) return 0;
-      return Math.round((b - a) / 86400000);
-    }
-
     let state = {
       approved: localStorage.getItem(STORE_KEY + "approved") === "true",
       role: localStorage.getItem(STORE_KEY + "role") || "user",
@@ -1174,8 +1099,7 @@
         { id: "st_3", name: "サラダチキン", kcal: 115, p: 24, f: 1.2, c: 1 },
         { id: "st_4", name: "ゆで卵 2個", kcal: 150, p: 12.6, f: 10.6, c: 0.4 }
       ],
-      customRecipes: JSON.parse(localStorage.getItem(STORE_KEY + "custom_recipes") || "[]"),
-      fridgeInventory: JSON.parse(localStorage.getItem(STORE_KEY + "fridge_inventory") || "[]")
+      customRecipes: JSON.parse(localStorage.getItem(STORE_KEY + "custom_recipes") || "[]")
     };
 
     function persistState() {
@@ -1189,7 +1113,6 @@
       localStorage.setItem(STORE_KEY + "shopping", JSON.stringify(state.shoppingList));
       localStorage.setItem(STORE_KEY + "staples", JSON.stringify(state.staples));
       localStorage.setItem(STORE_KEY + "custom_recipes", JSON.stringify(state.customRecipes));
-      localStorage.setItem(STORE_KEY + "fridge_inventory", JSON.stringify(state.fridgeInventory));
     }
 
     function showToast(msg, icon = "✨") {
@@ -1208,45 +1131,8 @@
     /* =========================================================================
      * 4. APPROVAL GATE & OWNER ADMIN PANEL
      * ========================================================================= */
-    let approvalPollTimer = null;
-
-    function startApprovalPolling() {
-      stopApprovalPolling();
-      approvalPollTimer = setInterval(() => {
-        if (!state.approved) {
-          syncApprovalFromFirebase(false);
-        } else {
-          stopApprovalPolling();
-        }
-      }, 5000);
-    }
-
-    function stopApprovalPolling() {
-      if (approvalPollTimer) {
-        clearInterval(approvalPollTimer);
-        approvalPollTimer = null;
-      }
-    }
-
-    async function findApprovedMemberByName(inputName) {
-      const target = String(inputName || "").trim();
-      if (!target) return null;
-      try {
-        const allUsers = await fbCall("/hirocook_users.json");
-        if (!allUsers || typeof allUsers !== "object") return null;
-        const list = Object.values(allUsers).filter(u => u && typeof u === "object");
-        return list.find(u => String(u.name || "").trim() === target && u.status === "approved") || null;
-      } catch (e) {
-        return null;
-      }
-    }
-
     async function initializeAppAuth() {
       document.getElementById("gateDevIdText").textContent = DEVICE_ID.slice(0, 12);
-      const savedPendingName = localStorage.getItem(STORE_KEY + "pending_name");
-      if (savedPendingName) {
-        document.getElementById("gateNameInput").value = savedPendingName;
-      }
 
       // URL parameter ?owner=1 opens the Owner Security Gate automatically
       const params = new URLSearchParams(window.location.search);
@@ -1256,8 +1142,6 @@
 
       if (state.approved) {
         revealMainApp();
-      } else {
-        startApprovalPolling();
       }
       await fetchSharedConfigFromFirebase();
       await syncApprovalFromFirebase(false);
@@ -1278,46 +1162,20 @@
       try {
         const userRec = await fbCall(`/hirocook_users/${DEVICE_ID}.json`);
         if (!userRec) {
-          const typedName = (document.getElementById("gateNameInput")?.value || localStorage.getItem(STORE_KEY + "pending_name") || "").trim();
-          if (typedName) {
-            const matchedApproved = await findApprovedMemberByName(typedName);
-            if (matchedApproved) {
-              await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
-                deviceId: DEVICE_ID,
-                name: matchedApproved.name,
-                note: matchedApproved.note || "ホーム画面PWA連携",
-                status: "approved",
-                role: matchedApproved.role || "user",
-                approvedAt: Date.now()
-              });
-              state.approved = true;
-              state.role = matchedApproved.role || "user";
-              persistState();
-              stopApprovalPolling();
-              await fetchSharedConfigFromFirebase();
-              revealMainApp();
-              showToast(`${matchedApproved.name}さんの承認済みアカウントでログインしました！`, "✅");
-              return;
-            }
-          }
-
           document.getElementById("gateStatusPill").textContent = "未申請";
           if (!state.approved) showApprovalGate();
-          if (manual) showToast("まだ承認が見つかりません。申請したお名前を入れて確認してください", "ℹ️");
+          if (manual) showToast("まだ利用申請が登録されていません", "ℹ️");
           return;
         }
         if (userRec.status === "approved") {
           state.approved = true;
           state.role = userRec.role || "user";
           persistState();
-          stopApprovalPolling();
-          await fetchSharedConfigFromFirebase();
           revealMainApp();
           if (manual) showToast("承認が確認されました！", "✅");
         } else if (userRec.status === "suspended") {
           state.approved = false;
           persistState();
-          stopApprovalPolling();
           showApprovalGate();
           document.getElementById("gateStatusPill").textContent = "停止中";
           document.getElementById("gateSuspendedBox").classList.remove("hidden");
@@ -1326,7 +1184,6 @@
           state.approved = false;
           persistState();
           showApprovalGate();
-          startApprovalPolling();
           document.getElementById("gateStatusPill").textContent = "承認待ち";
           document.getElementById("gatePendingBox").classList.remove("hidden");
           document.getElementById("gateSuspendedBox").classList.add("hidden");
@@ -1362,28 +1219,7 @@
         showToast("お名前を入力してください", "⚠️");
         return;
       }
-      localStorage.setItem(STORE_KEY + "pending_name", name);
       try {
-        const alreadyApproved = await findApprovedMemberByName(name);
-        if (alreadyApproved) {
-          await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
-            deviceId: DEVICE_ID,
-            name: alreadyApproved.name,
-            note: note || alreadyApproved.note || "ホーム画面PWA連携",
-            status: "approved",
-            role: alreadyApproved.role || "user",
-            approvedAt: Date.now()
-          });
-          state.approved = true;
-          state.role = alreadyApproved.role || "user";
-          persistState();
-          stopApprovalPolling();
-          await fetchSharedConfigFromFirebase();
-          revealMainApp();
-          showToast(`${alreadyApproved.name}さんは承認済みのため即ログインしました！`, "✅");
-          return;
-        }
-
         await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
           deviceId: DEVICE_ID,
           name,
@@ -1394,7 +1230,6 @@
         });
         document.getElementById("gateStatusPill").textContent = "承認待ち";
         document.getElementById("gatePendingBox").classList.remove("hidden");
-        startApprovalPolling();
         showToast("利用申請を送信しました！", "📨");
       } catch (e) {
         showToast("送信エラー：通信状況を確認してください", "❌");
@@ -1515,9 +1350,7 @@
     }
 
     function renderOwnerUsersList() {
-      const allList = Object.entries(ownerUsersCache)
-        .filter(([, u]) => u && typeof u === "object")
-        .map(([key, u]) => ({ ...u, deviceId: u.deviceId || key }));
+      const allList = Object.values(ownerUsersCache).filter(u => u && typeof u === "object");
       const pendingCount = allList.filter(u => (u.status || "pending") === "pending").length;
       const approvedCount = allList.filter(u => u.status === "approved").length;
       const suspendedCount = allList.filter(u => u.status === "suspended").length;
@@ -1554,18 +1387,10 @@
 
     async function updateMemberApprovalStatus(devId, status) {
       try {
-        const existing = ownerUsersCache[devId] || { deviceId: devId, name: "メンバー", role: "user" };
-        await fbCall(`/hirocook_users/${devId}.json`, "PUT", {
-          ...existing,
-          deviceId: devId,
-          status,
-          updatedAt: Date.now()
-        });
+        await fbCall(`/hirocook_users/${devId}.json`, "PATCH", { status });
         await loadFirebaseUsersList();
         showToast("ステータスを更新しました", "✅");
-      } catch (e) {
-        showToast("更新エラー: " + e.message, "❌");
-      }
+      } catch (e) {}
     }
 
     async function removeMemberRecord(devId) {
@@ -1573,9 +1398,7 @@
         await fbCall(`/hirocook_users/${devId}.json`, "DELETE");
         await loadFirebaseUsersList();
         showToast("メンバーを削除しました", "🗑️");
-      } catch (e) {
-        showToast("削除エラー: " + e.message, "❌");
-      }
+      } catch (e) {}
     }
 
     /* =========================================================================
@@ -2306,7 +2129,6 @@
         initWorkoutUI();
         renderWorkoutLogsEverywhere();
       } else if (tabName === "menu") {
-        renderScannedIngredientsBox();
         renderMenuProposals();
         renderShoppingDeptList();
       } else if (tabName === "profile") {
@@ -2323,7 +2145,6 @@
       renderStapleFoodChips();
       initWorkoutUI();
       renderWorkoutLogsEverywhere();
-      renderScannedIngredientsBox();
       renderMenuProposals();
       renderShoppingDeptList();
       renderHolisticProfileForm();
@@ -2421,16 +2242,6 @@
           msg: `🥩 タンパク質があと【${Math.round(t.targetP - sums.p)}g】不足しています！`
         });
       }
-
-      const urgentFoods = (state.fridgeInventory || []).filter(item => getExpiryStatus(item).daysLeft <= 2);
-      if (urgentFoods.length > 0) {
-        const names = urgentFoods.slice(0, 3).map(x => x.name).join("・");
-        alerts.push({
-          cls: "bg-amber-500/15 border-amber-400/50 text-amber-200",
-          msg: `📦 食品残リストに消費期限が近い食材（${names}${urgentFoods.length > 3 ? " 他" : ""}）があります！献立タブで優先消費レシピを提案中です。`
-        });
-      }
-
       document.getElementById("homeSmartAlerts").innerHTML = alerts.map(a =>
         `<div class="p-3 rounded-2xl border text-xs leading-relaxed font-medium ${a.cls}">${a.msg}</div>`
       ).join("");
@@ -2689,20 +2500,13 @@
     }
 
     /* =========================================================================
-     * 9. LEFTOVER FOOD INVENTORY, EXPIRY ALERTS, TIME-BASED RECIPES & MISSING ITEMS
+     * 9. MEAL PLANNER (NO TIMERS) & DEPARTMENT SHOPPING LIST
      * ========================================================================= */
-    const COOK_TIME_LABELS = {
-      quick: "⚡ 時間なし・10分時短",
-      normal: "🍳 普通・15〜20分",
-      slow: "🍲 時間あり・じっくり本格"
-    };
-
     const DEFAULT_RECIPES = [
       {
         id: "rec_1",
         name: "鶏むね肉とキャベツの旨塩ねぎレモン炒め",
         scene: "夕食",
-        timeType: "quick",
         genres: ["和食", "肉料理", "ヘルシー蒸し料理"],
         kcal: 340, p: 38, f: 9, c: 14,
         ingredients: [
@@ -2711,16 +2515,15 @@
           { name: "ごま油", qty: "小さじ1", dept: "seasoning" }
         ],
         steps: [
-          "鶏むね肉を薄めのそぎ切りにし、塩胡椒と片栗粉少々を揉み込む。",
-          "フライパンにごま油を熱し、鶏むね肉を強めの中火でサッと焼く。",
-          "ざく切りキャベツを加えて強火で一気に炒め合わせ、レモン汁・黒胡椒で仕上げる。"
+          "鶏むね肉をそぎ切りにし、酒と片栗粉少々を揉み込む。",
+          "フライパンにごま油を熱し、鶏むね肉を中火でこんがり焼く。",
+          "ざく切りキャベツを加え、強火でさっと炒めてレモン汁・黒胡椒で仕上げる。"
         ]
       },
       {
         id: "rec_2",
         name: "ふわとろ納豆チーズオムレツ",
         scene: "朝食",
-        timeType: "quick",
         genres: ["和食", "洋食", "ヘルシー蒸し料理"],
         kcal: 365, p: 26, f: 22, c: 11,
         ingredients: [
@@ -2738,7 +2541,6 @@
         id: "rec_3",
         name: "鮭とブロッコリーのガーリックバター蒸し",
         scene: "夕食",
-        timeType: "normal",
         genres: ["洋食", "魚介・刺身", "ヘルシー蒸し料理"],
         kcal: 410, p: 32, f: 21, c: 12,
         ingredients: [
@@ -2756,7 +2558,6 @@
         id: "rec_4",
         name: "濃厚プロテインチョコ蒸しパン（間食枠）",
         scene: "間食",
-        timeType: "quick",
         genres: ["カフェ・スイーツ"],
         kcal: 220, p: 24, f: 4, c: 22,
         ingredients: [
@@ -2768,225 +2569,47 @@
           "電子レンジでふわっと膨らむまで加熱する。",
           "甘いもの欲を満たす高タンパクおやつの完成！"
         ]
-      },
-      {
-        id: "rec_5",
-        name: "豚こまと玉ねぎの10分生姜焼き丼",
-        scene: "昼食",
-        timeType: "quick",
-        genres: ["和食", "丼もの", "肉料理"],
-        kcal: 540, p: 29, f: 16, c: 66,
-        ingredients: [
-          { name: "豚こま切れ肉", qty: "130g", dept: "meat" },
-          { name: "玉ねぎ", qty: "1/2個", dept: "veg" },
-          { name: "醤油", qty: "大さじ1", dept: "seasoning" },
-          { name: "おろし生姜", qty: "小さじ1", dept: "seasoning" }
-        ],
-        steps: [
-          "薄切りにした玉ねぎと豚こま切れ肉をフライパンで同時に強火で炒める。",
-          "肉の色が変わったら醤油・みりん・おろし生姜を絡めて汁気を飛ばす。",
-          "温かいご飯の上に盛り付けて完成。"
-        ]
-      },
-      {
-        id: "rec_6",
-        name: "鶏手羽元と大根・卵のじっくり旨煮",
-        scene: "夕食",
-        timeType: "slow",
-        genres: ["和食", "肉料理", "鍋・スープ"],
-        kcal: 450, p: 36, f: 19, c: 24,
-        ingredients: [
-          { name: "鶏手羽元", qty: "4本", dept: "meat" },
-          { name: "大根", qty: "150g", dept: "veg" },
-          { name: "卵", qty: "2個", dept: "dairy" },
-          { name: "醤油", qty: "大さじ2", dept: "seasoning" }
-        ],
-        steps: [
-          "鍋に焼き目をつけた鶏手羽元、半月切りの大根、ゆで卵、だし汁・醤油・みりんを入れる。",
-          "落とし蓋をして弱火でじっくり味が染み込むまで煮込む。",
-          "大根が透き通り照りが出たら器に盛り付けて完成。"
-        ]
       }
     ];
 
     let menuGenreSelected = null;
-    let menuCookTimeFilter = "all";
+    let scannedFridgeItems = [];
     let activeRecipeObj = null;
 
-    function guessDeptFromName(name) {
-      const s = String(name || "");
-      if (/肉|鶏|豚|牛|鮭|魚|刺身|鯖|さば|マグロ|えび|エビ|イカ|タコ|ベーコン|ウインナー|ハム/.test(s)) return "meat";
-      if (/キャベツ|レタス|ブロッコリー|玉ねぎ|にんじん|人参|じゃがいも|大根|ねぎ|ネギ|トマト|きゅうり|もやし|きのこ|しめじ|えのき|ピーマン|ほうれん草|小松菜|白菜|りんご|バナナ/.test(s)) return "veg";
-      if (/卵|たまご|牛乳|ミルク|チーズ|ヨーグルト|納豆|豆腐|厚揚げ|豆乳|プロテイン/.test(s)) return "dairy";
-      return "seasoning";
-    }
-
-    function estimateShelfLifeDays(name, dept) {
-      const s = String(name || "");
-      if (/刺身|生魚|ひき肉|ミンチ|もやし|豆腐|生クリーム/.test(s)) return 2;
-      if (/鶏|豚|牛|肉|鮭|魚|鯖|さば|レタス|ほうれん草|小松菜|カット野菜|きのこ|しめじ|えのき|牛乳|納豆/.test(s)) return 3;
-      if (/キャベツ|白菜|ブロッコリー|ピーマン|トマト|きゅうり|大根|にんじん|人参|ベーコン|ウインナー|ハム/.test(s)) return 5;
-      if (/卵|たまご|チーズ|ヨーグルト|じゃがいも|玉ねぎ/.test(s)) return 10;
-      if (/冷凍|缶詰|乾物|米|パスタ|麺|醤油|みそ|味噌|油|ソース|ケチャップ|マヨネーズ|塩|砂糖/.test(s)) return 30;
-      const d = dept || guessDeptFromName(s);
-      if (d === "meat") return 3;
-      if (d === "veg") return 5;
-      if (d === "dairy") return 7;
-      return 30;
-    }
-
-    function getExpiryStatus(item) {
-      const reg = item.registeredAt || getTodayDateStr();
-      const shelf = Math.max(1, Number(item.shelfLifeDays) || 5);
-      const expiryDate = addDaysToIsoDate(reg, shelf);
-      const today = getTodayDateStr();
-      const daysLeft = diffDaysBetweenIso(today, expiryDate);
-      const elapsedDays = Math.max(0, diffDaysBetweenIso(reg, today));
-
-      if (daysLeft < 0) {
-        return {
-          daysLeft, elapsedDays, expiryDate,
-          level: "expired",
-          badgeText: `🔴 期限切れ(${Math.abs(daysLeft)}日超過)`,
-          cardCls: "border-rose-500/70 bg-rose-950/30",
-          badgeCls: "text-rose-300"
-        };
-      }
-      if (daysLeft <= 1) {
-        return {
-          daysLeft, elapsedDays, expiryDate,
-          level: "urgent",
-          badgeText: daysLeft === 0 ? "🟠 本日が期限！(最優先)" : "🟠 明日が期限！(あと1日)",
-          cardCls: "border-amber-400/70 bg-amber-950/25",
-          badgeCls: "text-amber-300"
-        };
-      }
-      if (daysLeft <= 3) {
-        return {
-          daysLeft, elapsedDays, expiryDate,
-          level: "soon",
-          badgeText: `🟡 消費推奨(あと${daysLeft}日)`,
-          cardCls: "border-yellow-500/40 bg-navy-900",
-          badgeCls: "text-yellow-300"
-        };
-      }
-      return {
-        daysLeft, elapsedDays, expiryDate,
-        level: "ok",
-        badgeText: `🟢 登録${reg.slice(5)} (あと${daysLeft}日)`,
-        cardCls: "border-slate-800 bg-navy-900",
-        badgeCls: "text-emerald-300"
-      };
-    }
-
-    function upsertLeftoverFoods(namesList, customShelfDays = "auto") {
-      const today = getTodayDateStr();
-      let addedCount = 0;
-      namesList.forEach(rawName => {
-        const cleanName = String(rawName || "").trim();
-        if (!cleanName) return;
-        const dept = guessDeptFromName(cleanName);
-        const shelfDays = customShelfDays === "auto"
-          ? estimateShelfLifeDays(cleanName, dept)
-          : Math.max(1, Number(customShelfDays) || 5);
-
-        const existing = state.fridgeInventory.find(x => x.name === cleanName);
-        if (existing) {
-          existing.registeredAt = today;
-          existing.shelfLifeDays = shelfDays;
-        } else {
-          state.fridgeInventory.unshift({
-            id: "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            name: cleanName,
-            dept,
-            registeredAt: today,
-            shelfLifeDays: shelfDays
-          });
-        }
-        addedCount++;
-      });
-      persistState();
-      return addedCount;
-    }
-
-    function adjustLeftoverShelfLife(id, deltaDays) {
-      const item = state.fridgeInventory.find(x => x.id === id);
-      if (!item) return;
-      item.shelfLifeDays = Math.max(1, (Number(item.shelfLifeDays) || 3) + deltaDays);
-      persistState();
-      renderScannedIngredientsBox();
+    function resetMenuGenreFilter() {
+      menuGenreSelected = null;
       renderMenuProposals();
-      renderHomeDashboard();
     }
 
-    function removeFridgeIngredientById(id) {
-      state.fridgeInventory = state.fridgeInventory.filter(x => x.id !== id);
-      persistState();
-      renderScannedIngredientsBox();
+    function toggleMenuGenre(g) {
+      menuGenreSelected = menuGenreSelected === g ? null : g;
       renderMenuProposals();
-      renderHomeDashboard();
-      showToast("使い切った食材を在庫から削除しました", "✅");
     }
 
-    function clearAllFridgeIngredients() {
-      state.fridgeInventory = [];
-      persistState();
-      renderScannedIngredientsBox();
-      renderMenuProposals();
-      renderHomeDashboard();
-      showToast("食品残リストをすべてクリアしました", "🗑️");
+    function getCombinedRecipes() {
+      return [...state.customRecipes, ...DEFAULT_RECIPES];
     }
 
     function renderScannedIngredientsBox() {
       const box = document.getElementById("scannedIngredientsBox");
-      const alertBanner = document.getElementById("fridgeExpiryAlertBanner");
       if (!box) return;
-
-      const list = state.fridgeInventory || [];
-      if (list.length === 0) {
-        if (alertBanner) alertBanner.classList.add("hidden");
-        box.innerHTML = `
-          <p class="text-[11px] text-slate-400 text-center py-2">
-            まだ食品残リストに食材がありません。<br>上の写真撮影または手入力で登録すると、消費期限アラート＆余り物レシピが自動起動します！
-          </p>
-        `;
+      if (scannedFridgeItems.length === 0) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
         return;
       }
-
-      // Sort by urgency (soonest expiry first)
-      const enriched = list.map(item => ({ item, st: getExpiryStatus(item) }))
-        .sort((a, b) => a.st.daysLeft - b.st.daysLeft);
-
-      const urgentOnes = enriched.filter(x => x.st.daysLeft <= 2);
-      if (alertBanner) {
-        if (urgentOnes.length > 0) {
-          alertBanner.classList.remove("hidden");
-          alertBanner.innerHTML = `⚠️ <strong>消費期限アラート（食品ロス防止）：</strong><br>
-            <strong class="text-white">${urgentOnes.map(x => `${x.item.name}（${x.st.badgeText}）`).join(" / ")}</strong><br>
-            <span class="text-[10px]">下の献立提案では、これらの期限間近食材を使う料理を最優先で表示しています！</span>`;
-        } else {
-          alertBanner.classList.add("hidden");
-        }
-      }
-
+      box.classList.remove("hidden");
       box.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-black text-emerald-300">📦 登録中の食品残リスト（${enriched.length}品）</span>
-          <button type="button" onclick="clearAllFridgeIngredients()" class="text-[10px] text-slate-400 underline">すべて削除</button>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-bold text-emerald-300">✅ 登録済み食材（献立提案に優先反映中）</span>
+          <button type="button" onclick="clearAllFridgeIngredients()" class="text-[10px] text-slate-400 underline">すべてクリア</button>
         </div>
-        <div class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
-          ${enriched.map(({ item, st }) => `
-            <div class="p-2 rounded-xl border ${st.cardCls} flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-xs font-black text-white truncate">${item.name}</p>
-                <p class="text-[10px] font-bold ${st.badgeCls}">${st.badgeText} <span class="text-slate-400 font-normal">(登録:${item.registeredAt})</span></p>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="adjustLeftoverShelfLife('${item.id}', -1)" title="期限を1日早める" class="px-1.5 py-1 rounded bg-navy-950 border border-slate-700 text-slate-300 text-[10px] font-bold">-1日</button>
-                <button type="button" onclick="adjustLeftoverShelfLife('${item.id}', 1)" title="期限を1日延ばす" class="px-1.5 py-1 rounded bg-navy-950 border border-slate-700 text-slate-300 text-[10px] font-bold">+1日</button>
-                <button type="button" onclick="removeFridgeIngredientById('${item.id}')" class="px-2 py-1 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-black">使い切り</button>
-              </div>
-            </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${scannedFridgeItems.map((item, idx) => `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold">
+              ${item}
+              <button type="button" onclick="removeFridgeIngredientAt(${idx})" class="text-rose-300 font-black ml-0.5">×</button>
+            </span>
           `).join("")}
         </div>
       `;
@@ -2994,19 +2617,33 @@
 
     function addManualFridgeIngredients() {
       const inp = document.getElementById("manualFridgeInput");
-      const shelfSel = document.getElementById("manualFridgeShelfDays");
       const raw = inp.value.trim();
       if (!raw) {
         showToast("食材名を入力してください", "⚠️");
         return;
       }
       const added = raw.split(/[,、・\s]+/).map(s => s.trim()).filter(Boolean);
-      upsertLeftoverFoods(added, shelfSel ? shelfSel.value : "auto");
+      added.forEach(item => {
+        if (!scannedFridgeItems.includes(item)) {
+          scannedFridgeItems.push(item);
+        }
+      });
       inp.value = "";
       renderScannedIngredientsBox();
       renderMenuProposals();
-      renderHomeDashboard();
-      showToast(`「${added.join("・")}」を食品残リストに登録しました！`, "📦");
+      showToast(`「${added.join("・")}」を食材リストに追加しました！`, "✏️");
+    }
+
+    function removeFridgeIngredientAt(idx) {
+      scannedFridgeItems.splice(idx, 1);
+      renderScannedIngredientsBox();
+      renderMenuProposals();
+    }
+
+    function clearAllFridgeIngredients() {
+      scannedFridgeItems = [];
+      renderScannedIngredientsBox();
+      renderMenuProposals();
     }
 
     async function scanFridgeOrReceiptForMenu(event, mode) {
@@ -3026,88 +2663,14 @@
         const raw = await callGeminiWithFallback(prompt, base64, mimeType);
         const items = extractAiJson(raw);
         if (Array.isArray(items) && items.length > 0) {
-          upsertLeftoverFoods(items, "auto");
+          scannedFridgeItems = [...new Set([...scannedFridgeItems, ...items])];
           renderScannedIngredientsBox();
           renderMenuProposals();
-          renderHomeDashboard();
-          showToast(`${items.length}品を食品残リストに登録しました！`, "🧊");
+          showToast(`${items.length}品の食材を認識しました！`, "🧊");
         }
       } catch (e) {
         showToast(`スキャンエラー: ${e.message}`, "❌");
       }
-    }
-
-    function normalizeIngredientName(str) {
-      return String(str || "")
-        .replace(/卵|たまご|タマゴ/g, "卵")
-        .replace(/ねぎ|ネギ|長ねぎ|長ネギ|刻みねぎ/g, "ねぎ")
-        .replace(/鶏むね肉|鶏むね|とりむね|鶏胸肉/g, "鶏むね")
-        .replace(/鶏もも肉|鶏もも|とりもも/g, "鶏もも")
-        .replace(/豚こま切れ肉|豚こま|豚バラ|豚肉/g, "豚")
-        .replace(/にんじん|人参/g, "にんじん")
-        .replace(/じゃがいも|ジャガイモ/g, "じゃがいも")
-        .replace(/玉ねぎ|たまねぎ|タマネギ/g, "玉ねぎ")
-        .replace(/醤油|しょうゆ/g, "醤油")
-        .trim();
-    }
-
-    function isIngredientInLeftoverStock(ingName) {
-      const inv = state.fridgeInventory || [];
-      const normTarget = normalizeIngredientName(ingName);
-      return inv.find(stockItem => {
-        const normStock = normalizeIngredientName(stockItem.name);
-        return normStock.includes(normTarget) || normTarget.includes(normStock);
-      }) || null;
-    }
-
-    function analyzeRecipeStockMatch(recipe) {
-      const ings = recipe.ingredients || [];
-      const inStock = [];
-      const missing = [];
-      let usesExpiring = false;
-
-      ings.forEach(ing => {
-        const matchedStock = isIngredientInLeftoverStock(ing.name);
-        if (matchedStock) {
-          inStock.push(ing);
-          if (getExpiryStatus(matchedStock).daysLeft <= 2) {
-            usesExpiring = true;
-          }
-        } else {
-          missing.push(ing);
-        }
-      });
-
-      const matchRate = ings.length > 0 ? Math.round((inStock.length / ings.length) * 100) : 0;
-      return { inStock, missing, matchRate, usesExpiring };
-    }
-
-    function selectMenuCookTime(timeVal) {
-      menuCookTimeFilter = timeVal;
-      ["all", "quick", "normal", "slow"].forEach(k => {
-        const btn = document.getElementById("cookTimeBtn-" + k);
-        if (!btn) return;
-        if (k === timeVal) {
-          btn.className = "py-2 px-1 rounded-xl text-[10px] font-black gold-gradient text-navy-900";
-        } else {
-          btn.className = "py-2 px-1 rounded-xl text-[10px] font-bold bg-navy-950 border border-slate-700 text-slate-300";
-        }
-      });
-      renderMenuProposals();
-    }
-
-    function resetMenuGenreFilter() {
-      menuGenreSelected = null;
-      renderMenuProposals();
-    }
-
-    function toggleMenuGenre(g) {
-      menuGenreSelected = menuGenreSelected === g ? null : g;
-      renderMenuProposals();
-    }
-
-    function getCombinedRecipes() {
-      return [...state.customRecipes, ...DEFAULT_RECIPES];
     }
 
     function renderMenuProposals() {
@@ -3133,96 +2696,48 @@
 
       const list = getCombinedRecipes().filter(r => {
         if (scene !== "all" && r.scene !== scene) return false;
-        if (menuCookTimeFilter !== "all" && (r.timeType || "normal") !== menuCookTimeFilter) return false;
         if (menuGenreSelected && !(r.genres || []).includes(menuGenreSelected)) return false;
         if (ngWords.some(ng => r.ingredients.some(i => i.name.includes(ng)) || r.name.includes(ng))) return false;
         return true;
       }).map(r => {
-        const stockInfo = analyzeRecipeStockMatch(r);
-        const genreScore = (r.genres || []).some(g => favs.includes(g)) ? 25 : 0;
-        const expiringScore = stockInfo.usesExpiring ? 60 : 0;
-        const fridgeScore = stockInfo.inStock.length * 20;
-        return {
-          ...r,
-          stockInfo,
-          priority: expiringScore + fridgeScore + genreScore,
-          isFavMatch: genreScore > 0
-        };
+        const genreScore = (r.genres || []).some(g => favs.includes(g)) ? 30 : 0;
+        const fridgeScore = scannedFridgeItems.some(sf => r.ingredients.some(i => i.name.includes(sf) || sf.includes(i.name))) ? 40 : 0;
+        return { ...r, priority: genreScore + fridgeScore, isFavMatch: genreScore > 0 };
       }).sort((a, b) => b.priority - a.priority);
 
       const box = document.getElementById("menuProposalsList");
       if (list.length === 0) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">条件に合うレシピがまだありません。「✨ 食品残リスト＆時間に合わせてAIシェフがレシピ提案」を押すと即作成します！</p>`;
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当レシピがありません。「✨ AIシェフ専用レシピを考案する」を押すと即作成します！</p>`;
         return;
       }
 
-      box.innerHTML = list.map(r => {
-        const tLabel = COOK_TIME_LABELS[r.timeType || "normal"] || "🍳 普通・15〜20分";
-        const { inStock, missing, usesExpiring } = r.stockInfo;
-        const inStockHtml = inStock.length > 0
-          ? `<p class="text-[11px] text-emerald-300">✅ 在庫あり: <strong>${inStock.map(x => x.name).join("・")}</strong></p>`
-          : `<p class="text-[11px] text-slate-400">✅ 在庫あり: なし</p>`;
-        const missingHtml = missing.length > 0
-          ? `<p class="text-[11px] text-amber-300">🛒 足らずの材料: <strong>${missing.map(x => `${x.name}(${x.qty})`).join("・")}</strong></p>`
-          : `<p class="text-[11px] text-emerald-300 font-black">🎉 足らずの材料なし！今ある在庫だけで作れます</p>`;
-
-        return `
-          <div class="p-3.5 rounded-2xl bg-navy-950 border ${usesExpiring ? "border-amber-400/60" : "border-slate-800"} space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex flex-wrap items-center gap-1">
-                  <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-bold">${r.scene}</span>
-                  <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">${tLabel}</span>
-                  ${usesExpiring ? `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 font-black">🔥 期限間近食材を活用</span>` : ""}
-                  ${r.isFavMatch ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">★好み一致</span>` : ""}
-                </div>
-                <h3 class="text-sm font-black text-white mt-1.5">${r.name}</h3>
+      box.innerHTML = list.map(r => `
+        <div class="p-3.5 rounded-2xl bg-navy-950 border border-slate-800 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-bold">${r.scene}</span>
+                ${r.isFavMatch ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">★好みジャンル一致</span>` : ""}
               </div>
-              <p class="text-sm font-black text-gold-400 shrink-0">${r.kcal} kcal</p>
+              <h3 class="text-sm font-black text-white mt-1.5">${r.name}</h3>
             </div>
-
-            <div class="p-2.5 rounded-xl bg-navy-900 border border-slate-800/80 space-y-1">
-              ${inStockHtml}
-              ${missingHtml}
-            </div>
-
-            <p class="text-[11px] text-slate-300">
-              P: <strong class="text-sky-300">${r.p}g</strong> / F: <strong class="text-amber-300">${r.f}g</strong> / C: <strong class="text-emerald-300">${r.c}g</strong>
-            </p>
-
-            <div class="grid grid-cols-2 gap-2">
-              ${missing.length > 0
-                ? `<button onclick="addMissingIngredientsToShopping('${r.id}')" class="py-2 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 text-xs font-black">🛒 足らずだけ買物へ</button>`
-                : `<button onclick="addRecipeIngredientsToShopping('${r.id}')" class="py-2 rounded-xl bg-navy-900 border border-slate-700 text-slate-300 text-xs font-bold">🛒 全材料を買物へ</button>`
-              }
-              <button onclick="openRecipeDetailModal('${r.id}')" class="py-2 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow">
-                👨‍🍳 レシピを見る
-              </button>
-            </div>
+            <p class="text-sm font-black text-gold-400 shrink-0">${r.kcal} kcal</p>
           </div>
-        `;
-      }).join("");
-    }
 
-    function addMissingIngredientsToShopping(recId) {
-      const r = getCombinedRecipes().find(x => x.id === recId);
-      if (!r) return;
-      const { missing } = analyzeRecipeStockMatch(r);
-      if (missing.length === 0) {
-        showToast("足らずの材料はありません！", "🎉");
-        return;
-      }
-      missing.forEach(ing => {
-        state.shoppingList.push({
-          id: "sh_" + Date.now() + Math.random(),
-          name: `${ing.name} (${ing.qty})`,
-          dept: ing.dept || guessDeptFromName(ing.name),
-          checked: false
-        });
-      });
-      persistState();
-      renderShoppingDeptList();
-      showToast(`足らずの材料（${missing.map(x => x.name).join("・")}）を買物リストに追加しました！`, "🛒");
+          <p class="text-[11px] text-slate-300">
+            P: <strong class="text-sky-300">${r.p}g</strong> / F: <strong class="text-amber-300">${r.f}g</strong> / C: <strong class="text-emerald-300">${r.c}g</strong>
+          </p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="addRecipeIngredientsToShopping('${r.id}')" class="py-2 rounded-xl bg-navy-900 border border-slate-700 text-slate-200 text-xs font-bold">
+              🛒 材料を買物リストへ
+            </button>
+            <button onclick="openRecipeDetailModal('${r.id}')" class="py-2 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow">
+              👨‍🍳 レシピを見る
+            </button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function addRecipeIngredientsToShopping(recId) {
@@ -3232,91 +2747,13 @@
         state.shoppingList.push({
           id: "sh_" + Date.now() + Math.random(),
           name: `${ing.name} (${ing.qty})`,
-          dept: ing.dept || guessDeptFromName(ing.name),
+          dept: ing.dept || "seasoning",
           checked: false
         });
       });
       persistState();
       renderShoppingDeptList();
       showToast(`「${r.name}」の材料を買い物リストに追加しました！`, "🛒");
-    }
-
-    async function checkDesiredDishMissingIngredients() {
-      const dishName = document.getElementById("desiredDishInput").value.trim();
-      if (!dishName) {
-        showToast("作りたい料理名を入力してください", "⚠️");
-        return;
-      }
-
-      const resultBox = document.getElementById("desiredDishDiagnosisResult");
-      // First check if already in combined recipes
-      const existing = getCombinedRecipes().find(r => r.name.includes(dishName) || dishName.includes(r.name));
-      if (existing) {
-        const { inStock, missing } = analyzeRecipeStockMatch(existing);
-        resultBox.classList.remove("hidden");
-        resultBox.innerHTML = `
-          <div class="p-3 rounded-xl bg-navy-900 border border-gold-400/50 space-y-2 text-xs">
-            <p class="font-black text-white">📋 「${existing.name}」の在庫照合結果</p>
-            <p class="text-emerald-300">✅ 家にある材料: <strong>${inStock.length > 0 ? inStock.map(x => x.name).join("・") : "なし"}</strong></p>
-            <p class="text-amber-300">🛒 足らずの材料: <strong>${missing.length > 0 ? missing.map(x => `${x.name}(${x.qty})`).join("・") : "なし（全部揃っています！）"}</strong></p>
-            <div class="flex gap-2">
-              ${missing.length > 0 ? `<button onclick="addMissingIngredientsToShopping('${existing.id}')" class="flex-1 py-2 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 font-black text-[11px]">🛒 足らずだけ買物リストへ</button>` : ""}
-              <button onclick="openRecipeDetailModal('${existing.id}')" class="flex-1 py-2 rounded-lg gold-gradient text-navy-900 font-black text-[11px]">👨‍🍳 レシピを開く</button>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (!state.geminiKey) {
-        showToast("オーナー管理パネルでAPIキーを設定すると任意の料理の不足材料をAI診断できます", "⚠️");
-        return;
-      }
-
-      const btn = document.getElementById("btnCheckDesiredDish");
-      btn.disabled = true;
-      btn.textContent = "診断中...";
-
-      try {
-        const m = getCurrentMember();
-        const scene = document.getElementById("menuTimeScene").value;
-        const timeType = menuCookTimeFilter === "all" ? "normal" : menuCookTimeFilter;
-        const stockNames = (state.fridgeInventory || []).map(x => x.name).join("、") || "なし";
-
-        const prompt = `あなたはプロのパーソナルシェフです。ユーザーが作りたい料理「${dishName}」の1人前レシピと材料を作成し、JSONのみで返してください。Markdown不要。
-- 今の調理時間希望: ${COOK_TIME_LABELS[timeType]}
-- 現在の食品残リスト（家にある食材）: ${stockNames}
-- 除外食材: ${m.ngFoods || "なし"}
-JSON形式:
-{"name":"${dishName}","scene":"${scene === "all" ? "夕食" : scene}","timeType":"${timeType}","genres":["和食"],"kcal":450,"p":28,"f":15,"c":48,"ingredients":[{"name":"食材1","qty":"分量","dept":"meat"}],"steps":["手順1","手順2"]}`;
-
-        const raw = await callGeminiWithFallback(prompt);
-        const rec = extractAiJson(raw);
-        rec.id = "custom_" + Date.now();
-        state.customRecipes.unshift(rec);
-        persistState();
-        renderMenuProposals();
-
-        const { inStock, missing } = analyzeRecipeStockMatch(rec);
-        resultBox.classList.remove("hidden");
-        resultBox.innerHTML = `
-          <div class="p-3 rounded-xl bg-navy-900 border border-gold-400/50 space-y-2 text-xs">
-            <p class="font-black text-white">✨ 「${rec.name}」の在庫照合＆レシピ作成完了</p>
-            <p class="text-emerald-300">✅ 家にある材料: <strong>${inStock.length > 0 ? inStock.map(x => x.name).join("・") : "なし"}</strong></p>
-            <p class="text-amber-300">🛒 足らずの材料: <strong>${missing.length > 0 ? missing.map(x => `${x.name}(${x.qty})`).join("・") : "なし（全部揃っています！）"}</strong></p>
-            <div class="flex gap-2">
-              ${missing.length > 0 ? `<button onclick="addMissingIngredientsToShopping('${rec.id}')" class="flex-1 py-2 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 font-black text-[11px]">🛒 足らずだけ買物リストへ</button>` : ""}
-              <button onclick="openRecipeDetailModal('${rec.id}')" class="flex-1 py-2 rounded-lg gold-gradient text-navy-900 font-black text-[11px]">👨‍🍳 レシピを見る</button>
-            </div>
-          </div>
-        `;
-        showToast(`「${rec.name}」の不足材料を診断しました！`, "🔍");
-      } catch (e) {
-        showToast(`診断エラー: ${e.message}`, "❌");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "不足診断";
-      }
     }
 
     async function requestAiChefRecipe() {
@@ -3326,37 +2763,24 @@ JSON形式:
       }
       const btn = document.getElementById("btnGenerateChefRecipe");
       btn.disabled = true;
-      btn.textContent = "⏳ 食品残リスト＆時間からAI考案中...";
+      btn.textContent = "⏳ AIシェフが考案中...";
       try {
         const m = getCurrentMember();
         const t = calculateMemberTargets();
         const scene = document.getElementById("menuTimeScene").value;
         const genres = menuGenreSelected || (m.favGenres || []).join("、") || "和食";
-        const selectedTime = menuCookTimeFilter === "all" ? "normal" : menuCookTimeFilter;
-        const timeInstruction = selectedTime === "quick"
-          ? "時間がないので10分以内でサッと作れる超時短料理（レンチン・ワンパン・和え物など）にしてください。"
-          : (selectedTime === "slow"
-            ? "時間に余裕があるので、じっくり煮込む・下味をつけるなど本格的で満足感の高い料理にしてください。"
-            : "15〜20分程度で作れる標準的な家庭料理にしてください。");
+        const fridgeText = scannedFridgeItems.length > 0 ? scannedFridgeItems.join("、") : "指定なし";
 
-        const invWithStatus = (state.fridgeInventory || []).map(item => {
-          const st = getExpiryStatus(item);
-          return `${item.name}(${st.badgeText})`;
-        });
-        const fridgeText = invWithStatus.length > 0 ? invWithStatus.join("、") : "指定なし";
-
-        const prompt = `食品ロス削減に強い一流パーソナルシェフとして、以下の条件に最適なレシピ1品を考案しJSONのみで返してください。Markdown不要。
-- 調理時間の条件: ${timeInstruction}
+        const prompt = `一流パーソナルシェフとして以下の条件に最適なレシピ1品を考案しJSONのみで返してください。Markdown不要。調理タイマーや分数の指示は書かないでください。
 - 目標: ${m.goalMode} / 1日目標: ${t.targetKcal}kcal, P:${t.targetP}g
 - 時間帯: ${scene} / 好きジャンル: ${genres} / 除外食材: ${m.ngFoods || "なし"}
-- 食品残リスト（消費期限が近い食材を最優先で活用すること）: ${fridgeText}
+- 冷蔵庫食材: ${fridgeText}
 JSON形式:
-{"name":"料理名","scene":"${scene === "all" ? "夕食" : scene}","timeType":"${selectedTime}","genres":["${genres.split("、")[0]}"],"kcal":420,"p":35,"f":12,"c":40,"ingredients":[{"name":"鶏むね肉","qty":"150g","dept":"meat"}],"steps":["手順1","手順2"]}`;
+{"name":"料理名","scene":"${scene === "all" ? "夕食" : scene}","genres":["${genres.split("、")[0]}"],"kcal":420,"p":35,"f":12,"c":40,"ingredients":[{"name":"鶏むね肉","qty":"150g","dept":"meat"}],"steps":["手順1","手順2"]}`;
 
         const raw = await callGeminiWithFallback(prompt);
         const rec = extractAiJson(raw);
         rec.id = "custom_" + Date.now();
-        if (!rec.timeType) rec.timeType = selectedTime;
         state.customRecipes.unshift(rec);
         persistState();
         renderMenuProposals();
@@ -3365,7 +2789,7 @@ JSON形式:
         showToast(`AIシェフエラー: ${e.message}`, "❌");
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ 食品残リスト＆時間に合わせてAIシェフがレシピ提案";
+        btn.textContent = "✨ AIシェフ専用レシピを考案する";
       }
     }
 
@@ -3374,41 +2798,16 @@ JSON形式:
       if (!r) return;
       activeRecipeObj = r;
 
-      const { inStock, missing } = analyzeRecipeStockMatch(r);
-      const tLabel = COOK_TIME_LABELS[r.timeType || "normal"] || "🍳 普通・15〜20分";
-
       document.getElementById("recDetailTitle").textContent = r.name;
       document.getElementById("recDetailNutritionBox").innerHTML = `
         <p class="font-bold text-gold-300">1人前栄養: ${r.kcal}kcal (P:${r.p}g / F:${r.f}g / C:${r.c}g)</p>
-        <p class="text-[11px] text-sky-300 font-bold">調理スタイル: ${tLabel}</p>
       `;
-
-      const summaryEl = document.getElementById("recDetailStockSummaryBadge");
-      const addMissingBtn = document.getElementById("btnModalAddMissingOnly");
-      if (missing.length === 0) {
-        summaryEl.textContent = "🎉 在庫だけで作れます！";
-        summaryEl.className = "text-[10px] font-black text-emerald-300";
-        addMissingBtn.classList.add("hidden");
-      } else {
-        summaryEl.textContent = `在庫 ${inStock.length}品 / 不足 ${missing.length}品`;
-        summaryEl.className = "text-[10px] font-black text-amber-300";
-        addMissingBtn.classList.remove("hidden");
-      }
-
-      document.getElementById("recDetailIngredients").innerHTML = r.ingredients.map(ing => {
-        const hasIt = Boolean(isIngredientInLeftoverStock(ing.name));
-        return `
-          <div class="p-2.5 rounded-xl bg-navy-950 border ${hasIt ? "border-emerald-500/40" : "border-amber-400/50"} flex items-center justify-between">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] px-1.5 py-0.5 rounded ${hasIt ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-200"} font-black">
-                ${hasIt ? "在庫あり" : "足らず"}
-              </span>
-              <span class="text-white font-bold">${ing.name}</span>
-            </div>
-            <span class="text-gold-300 font-bold">${ing.qty}</span>
-          </div>
-        `;
-      }).join("");
+      document.getElementById("recDetailIngredients").innerHTML = r.ingredients.map(ing => `
+        <div class="p-2 rounded-lg bg-navy-950 border border-slate-800 flex justify-between">
+          <span class="text-white font-bold">${ing.name}</span>
+          <span class="text-gold-300">${ing.qty}</span>
+        </div>
+      `).join("");
 
       document.getElementById("recDetailSteps").innerHTML = r.steps.map((st, idx) => `
         <div class="p-3 rounded-2xl bg-navy-950 border border-slate-800">
@@ -3418,11 +2817,6 @@ JSON形式:
       `).join("");
 
       document.getElementById("recipeDetailModal").classList.remove("hidden");
-    }
-
-    function addActiveRecipeMissingToShopping() {
-      if (!activeRecipeObj) return;
-      addMissingIngredientsToShopping(activeRecipeObj.id);
     }
 
     function logActiveRecipeAsEaten() {
@@ -3756,4 +3150,3 @@ JSON形式:
   </script>
 </body>
 </html>
-
