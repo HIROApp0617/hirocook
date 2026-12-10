@@ -3,34 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B132B" />
+  <meta name="theme-color" content="#0A1628" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="HIROcook" />
-  <title>HIROcook GOD Edition | 食事・栄養・本格筋トレ・在庫完全統合PWA</title>
-  <link id="dynamicAppIcon" rel="icon" type="image/png" />
-  <link id="dynamicAppleIcon" rel="apple-touch-icon" />
-  <link id="dynamicManifest" rel="manifest" />
+  <title>HIROcook GOD Edition | 食事・本格筋トレ・日常活動・AI献立</title>
+  <!-- ゴールド二重枠アイコンを直接読み込み（JS上書きなし） -->
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=3" />
+  <link rel="icon" type="image/png" href="./icon.png?v=3" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
             navy: {
-              950: '#070C1B',
-              900: '#0B132B',
-              800: '#16213E',
-              700: '#1C2541',
-              600: '#273459'
+              950: '#060D1A',
+              900: '#0A1628',
+              800: '#12223D',
+              700: '#1B3156'
             },
             gold: {
-              200: '#F8EECC',
-              300: '#F3E5AB',
-              400: '#E5C158',
+              200: '#FBF0C4',
+              300: '#F3D06B',
+              400: '#E2BA49',
               500: '#D4AF37',
-              600: '#B59024'
+              600: '#B08D22'
             }
           },
           fontFamily: {
@@ -43,32 +42,27 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #0B132B;
+      background-color: #0A1628;
       color: #FFFFFF;
       font-family: 'Noto Sans JP', 'Inter', sans-serif;
-      padding-bottom: calc(5.6rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(5.8rem + env(safe-area-inset-bottom));
       overflow-x: hidden;
     }
     .gold-gradient {
-      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #B59024 100%);
-    }
-    .gold-text-gradient {
-      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      background: linear-gradient(135deg, #F3D06B 0%, #D4AF37 55%, #B08D22 100%);
     }
     .luxury-card {
-      background: linear-gradient(180deg, #16213E 0%, #0F172E 100%);
-      border: 1px solid rgba(212, 175, 55, 0.28);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(180deg, #12223D 0%, #0D192E 100%);
+      border: 1px solid rgba(212, 175, 55, 0.30);
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.65);
     }
-    .glass-nav {
-      background: rgba(11, 19, 43, 0.96);
+    .glass-bar {
+      background: rgba(10, 22, 40, 0.96);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
     .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
-    .safe-bottom { padding-bottom: max(0.4rem, env(safe-area-inset-bottom)); }
+    .safe-bottom { padding-bottom: max(0.45rem, env(safe-area-inset-bottom)); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     input[type="number"]::-webkit-inner-spin-button,
@@ -77,64 +71,133 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-gold-500 selection:text-navy-900">
 
-  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
-  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] hidden max-w-[92vw] px-4 py-3 rounded-2xl bg-navy-800 border border-gold-400 shadow-2xl flex items-center gap-2.5 text-xs font-bold text-white">
+  <!-- ==================== GLOBAL TOAST ==================== -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[140] hidden max-w-[92vw] px-4 py-3 rounded-2xl bg-navy-800 border border-gold-400 shadow-2xl flex items-center gap-2.5 text-xs font-bold text-white">
     <span id="toastIcon" class="text-base">✨</span>
     <span id="toastMsg">完了しました</span>
   </div>
 
-  <!-- ==================== MEMBER APPROVAL GATE ==================== -->
+  <!-- ==================== MEMBER APPROVAL GATE (FRIENDS SEE ZERO OWNER UI) ==================== -->
   <div id="approvalGateScreen" class="fixed inset-0 z-[90] bg-navy-900 flex flex-col justify-between p-5 overflow-y-auto">
-    <div class="max-w-md w-full mx-auto my-auto space-y-5">
-      <div class="text-center space-y-2.5">
-        <div class="w-24 h-24 mx-auto rounded-3xl overflow-hidden shadow-2xl">
-          <img id="gateLogoPreview" alt="HIROcook Logo" class="w-full h-full object-cover" />
+    <div class="max-w-md w-full mx-auto my-auto space-y-6">
+      <div class="text-center space-y-3">
+        <!-- 5回連続タップで隠しオーナー扉が開くロゴ枠 -->
+        <div onclick="handleSecretLogoTap()" class="w-28 h-28 mx-auto rounded-[28px] overflow-hidden border-2 border-gold-400/70 shadow-2xl cursor-pointer active:scale-95 transition select-none bg-navy-950 flex items-center justify-center">
+          <img src="./icon.png?v=3" alt="HIROcook" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <svg class="hidden w-16 h-16 text-gold-400" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3">
+            <path d="M18 38h28v10H18z" fill="#D4AF37" stroke="none"/>
+            <path d="M18 38c-6 0-10-5-10-10 0-5 4-9 9-9 2-6 8-10 15-10s13 4 15 10c5 0 9 4 9 9 0 5-4 10-10 10H18z" fill="#FFFFFF" stroke="#D4AF37"/>
+          </svg>
         </div>
         <div>
-          <span class="inline-block px-3 py-0.5 rounded-full text-[10px] font-black tracking-widest bg-gold-500/20 text-gold-300 border border-gold-500/40">GOD EDITION</span>
-          <h1 class="text-3xl font-black tracking-tight text-white mt-1">HIRO<span class="text-gold-400">cook</span></h1>
-          <p class="text-xs text-slate-300 mt-1">食事・栄養・本格筋トレ・日常活動・AI在庫完結アプリ</p>
+          <span class="inline-block px-3 py-0.5 rounded-full text-[10px] font-black tracking-widest bg-gold-500/20 text-gold-300 border border-gold-500/40">MEMBERS ONLY</span>
+          <h1 class="text-3xl font-black tracking-tight text-white mt-1.5">HIRO<span class="text-gold-400">cook</span></h1>
+          <p class="text-xs text-slate-300 mt-1">食事・栄養・本格筋トレ・日常活動・AI献立パートナー</p>
         </div>
       </div>
 
       <div class="luxury-card rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-300">🔐 メンバー利用申請</h2>
-          <span id="gateStatusPill" class="text-[10px] px-2.5 py-0.5 rounded-full bg-navy-950 text-slate-300 font-bold border border-slate-700">状態確認中...</span>
+          <h2 class="text-sm font-black text-gold-300">🔐 利用申請（新規登録）</h2>
+          <span id="gateStatusPill" class="text-[10px] px-2.5 py-0.5 rounded-full bg-navy-950 text-slate-300 font-bold border border-slate-700">確認中...</span>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">
-          承認制メンバー専用アプリです。お名前を入力して利用申請するか、オーナーPINで即時起動してください。
+          招待メンバー専用アプリです。お名前（ニックネーム可）を入力して利用申請を行ってください。
         </p>
         <div>
-          <label class="block text-[11px] font-bold text-slate-300 mb-1">お名前（ニックネーム可）</label>
-          <input id="gateNameInput" type="text" placeholder="例：ひろ / 家族用" class="w-full px-3.5 py-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">お名前・ニックネーム</label>
+          <input id="gateNameInput" type="text" placeholder="例：たかし / ゆうこ" class="w-full px-3.5 py-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-slate-300 mb-1">メモ（任意）</label>
-          <input id="gateNoteInput" type="text" placeholder="例：メインスマホ" class="w-full px-3.5 py-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">ひとことメモ（任意）</label>
+          <input id="gateNoteInput" type="text" placeholder="例：紹介で登録しました" class="w-full px-3.5 py-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
         </div>
         <div class="flex gap-2">
           <button onclick="submitMemberRequest()" class="flex-1 py-3.5 rounded-xl gold-gradient text-navy-900 font-black text-sm shadow-lg active:scale-[0.98] transition">
-            利用承認を申請する
+            利用申請を送る
           </button>
-          <button onclick="syncApprovalFromFirebase(true)" title="承認状態を再確認" class="px-4 py-3.5 rounded-xl bg-navy-950 border border-slate-700 text-gold-300 font-bold text-sm">
-            🔄
+          <button onclick="syncApprovalFromFirebase(true)" class="px-4 py-3.5 rounded-xl bg-navy-950 border border-slate-700 text-gold-300 font-bold text-xs active:scale-95">
+            申請状況確認
           </button>
         </div>
 
-        <div id="gatePendingBox" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs leading-relaxed">
-          ⏳ <strong>承認待ちです。</strong>オーナー承認後に 🔄 を押すか再読み込みで起動します（ID: <span id="gateDevIdText" class="font-mono"></span>）。
+        <div id="gatePendingBox" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs leading-relaxed">
+          ⏳ <strong>承認待ちです。</strong>管理者の承認後に「申請状況確認」を押すとログインできます。<br>
+          <span class="text-[10px] text-amber-300/80 font-mono">端末ID: <span id="gateDevIdText"></span></span>
         </div>
-        <div id="gateSuspendedBox" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs leading-relaxed">
-          ⛔ この端末は現在利用停止中です。オーナーにお問い合わせください。
+        <div id="gateSuspendedBox" class="hidden p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs leading-relaxed">
+          ⛔ この端末は現在利用停止中です。管理者にお問い合わせください。
         </div>
       </div>
+    </div>
+  </div>
 
-      <div class="text-center">
-        <button onclick="openOwnerAdminModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-800 border border-gold-500/40 text-gold-300 text-xs font-bold active:scale-95 transition">
-          <span>👑</span>
-          <span>オーナー管理パネルを開く (PIN: 8472)</span>
+  <!-- ==================== SECRET OWNER SECURITY GATE MODAL (5-TAP LOGO OR ?owner=1) ==================== -->
+  <div id="secretOwnerPinModal" class="fixed inset-0 z-[130] hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="luxury-card w-full max-w-xs rounded-3xl p-5 space-y-4 border-2 border-gold-400">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <span class="text-xs font-black tracking-wider text-gold-300">🛡️ OWNER SECURITY GATE</span>
+        <button onclick="closeModalById('secretOwnerPinModal')" class="w-7 h-7 rounded-full bg-navy-950 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-300">オーナー専用4桁暗証番号を入力してください。</p>
+      <input id="secretOwnerPinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-gold-400 text-center text-2xl font-black tracking-[0.4em] text-gold-300 focus:outline-none" />
+      <button onclick="verifySecretOwnerPin()" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow-lg active:scale-95">
+        オーナー認証を実行
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER ADMIN PANEL MODAL (ONLY ACCESSIBLE AFTER PIN) ==================== -->
+  <div id="ownerAdminModal" class="fixed inset-0 z-[120] hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="luxury-card w-full max-w-md rounded-3xl p-5 max-h-[90vh] overflow-y-auto space-y-4 border-2 border-gold-400">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="text-sm font-black text-gold-300">👑 オーナー管理パネル</h3>
+        <button onclick="closeModalById('ownerAdminModal')" class="w-8 h-8 rounded-full bg-navy-950 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-gold-500/15 border border-gold-400/50 space-y-2">
+        <p class="text-xs font-bold text-gold-300">📱 この端末のオーナー権限</p>
+        <button onclick="approveThisDeviceAsOwner()" class="w-full py-2.5 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow">
+          👑 この端末をオーナー承認してアプリ起動
         </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-navy-950 border border-slate-700 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-gold-300">🤖 Gemini APIキー共有設定</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">AI共有機能</span>
+        </div>
+        <p class="text-[10px] text-slate-300 leading-relaxed">
+          APIキーを保存するとFirebase経由で全承認メンバーに自動共有され、友達はキー入力不要でAIシェフ・画像解析を使えます。
+        </p>
+        <div class="relative flex items-center">
+          <input id="ownerApiKeyField" type="password" placeholder="AIzaSy... または AQ...." class="w-full pr-10 pl-3 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-gold-400" />
+          <button type="button" onclick="toggleApiKeyMask()" class="absolute right-2.5 text-slate-300 text-sm p-1">👁</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="testAndSaveSharedGeminiKey()" id="btnTestAndSaveKey" class="py-2.5 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow">
+            ⚡ テスト＆共有保存
+          </button>
+          <button onclick="saveSharedGeminiKeyOnly()" class="py-2.5 rounded-xl bg-navy-800 border border-slate-600 text-white font-bold text-xs">
+            💾 キーのみ保存
+          </button>
+        </div>
+        <div id="ownerTestStatusBanner" class="hidden p-2.5 rounded-xl text-[11px] leading-relaxed"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-white">👥 メンバー承認・利用状況管理</span>
+          <button onclick="loadFirebaseUsersList()" class="text-[11px] text-gold-300 font-bold">🔄 更新</button>
+        </div>
+        <div id="ownerUserStatsBar" class="grid grid-cols-3 gap-1.5 text-center text-[10px]"></div>
+        <div class="grid grid-cols-4 gap-1">
+          <button onclick="filterOwnerUsers('pending')" id="fbFilt-pending" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-gold-500 text-navy-900">承認待ち</button>
+          <button onclick="filterOwnerUsers('approved')" id="fbFilt-approved" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-navy-950 text-slate-300">承認済み</button>
+          <button onclick="filterOwnerUsers('suspended')" id="fbFilt-suspended" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-navy-950 text-slate-300">停止中</button>
+          <button onclick="filterOwnerUsers('all')" id="fbFilt-all" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-navy-950 text-slate-300">すべて</button>
+        </div>
+        <div id="ownerFirebaseUsersList" class="space-y-2 max-h-52 overflow-y-auto"></div>
       </div>
     </div>
   </div>
@@ -142,11 +205,13 @@
   <!-- ==================== MAIN APPLICATION SHELL ==================== -->
   <div id="appShell" class="hidden max-w-lg mx-auto">
 
-    <!-- Sticky Luxury Header -->
-    <header class="sticky top-0 z-30 glass-nav border-b border-gold-500/30 px-4 pb-3 safe-top flex items-center justify-between gap-2">
+    <!-- Luxury Header -->
+    <header class="sticky top-0 z-30 glass-bar border-b border-gold-500/30 px-4 pb-3 safe-top flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 shadow-md">
-          <img id="headerCustomLogo" alt="HIROcook" class="w-full h-full object-cover" />
+        <!-- ヘッダー内ロゴも5回タップで隠しオーナー扉を起動可能 -->
+        <div onclick="handleSecretLogoTap()" class="w-10 h-10 rounded-xl overflow-hidden border border-gold-400/70 shrink-0 shadow-md cursor-pointer bg-navy-950 flex items-center justify-center">
+          <img src="./icon.png?v=3" alt="HIROcook" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <span class="hidden text-gold-400 font-black text-xs">HC</span>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -158,20 +223,20 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <select id="headerMemberSwitcher" onchange="changeActiveProfile(this.value)" class="bg-navy-800 border border-gold-500/40 text-gold-200 text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none max-w-[125px] truncate"></select>
-        <button onclick="openOwnerAdminModal()" title="オーナー管理・API設定" class="w-9 h-9 rounded-xl bg-navy-800 border border-gold-500/40 flex items-center justify-center text-gold-300 text-sm active:scale-95">
-          👑
+        <select id="headerMemberSwitcher" onchange="changeActiveProfile(this.value)" class="bg-navy-800 border border-gold-500/40 text-gold-200 text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none max-w-[115px] truncate"></select>
+        <!-- オーナー認証済みの端末だけ表示される管理バッジ -->
+        <button id="headerOwnerBadgeBtn" onclick="openOwnerAdminModal()" class="hidden px-2.5 py-2 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 text-[11px] font-black active:scale-95">
+          👑 オーナー管理
         </button>
       </div>
     </header>
 
-    <!-- ==================== TAB 1: 🏠 ホーム ==================== -->
+    <!-- ==================== TAB 1: 🏠 ホーム（本日の収支・食事・筋トレ・水分・即削除） ==================== -->
     <main id="view-home" class="p-4 space-y-4">
 
-      <!-- Real-Time Smart Coaching Alerts -->
       <div id="homeSmartAlerts" class="space-y-2"></div>
 
-      <!-- Crisp White Calorie & Macro Dashboard Card -->
+      <!-- Crisp White Calorie & Macro Balance Card -->
       <section class="bg-white text-navy-900 rounded-3xl p-4 space-y-3.5 shadow-2xl border-2 border-gold-500">
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -191,11 +256,10 @@
             <p id="homeGoalDeadlineSub" class="text-[10px] text-amber-700 font-bold mt-0.5"></p>
           </div>
 
-          <!-- Weekly Calorie Bank -->
           <div class="text-right bg-slate-100 border border-slate-200 rounded-2xl p-2.5 shrink-0">
-            <p class="text-[10px] text-slate-500 font-bold">📅 週間カロリー貯金</p>
-            <p id="homeWeeklyBankVal" class="text-sm font-black text-emerald-700 mt-0.5">±0 kcal</p>
-            <p id="homeWeeklyBankNote" class="text-[9px] text-slate-600 mt-0.5">週間ペース順調</p>
+            <p class="text-[10px] text-slate-500 font-bold">🌿 日常＋筋トレ消費</p>
+            <p id="homeActivityTotalVal" class="text-sm font-black text-emerald-700 mt-0.5">+0 kcal</p>
+            <p id="homeStepsMiniLabel" class="text-[9px] text-slate-600 mt-0.5">歩数: 6,000歩</p>
           </div>
         </div>
 
@@ -204,7 +268,7 @@
           <div id="homeKcalBar" class="h-full gold-gradient transition-all duration-500" style="width: 0%"></div>
         </div>
 
-        <!-- PFC Bars -->
+        <!-- PFC Meters -->
         <div class="grid grid-cols-3 gap-2">
           <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-200">
             <div class="flex justify-between text-[10px] font-extrabold">
@@ -240,39 +304,28 @@
           </div>
         </div>
 
-        <!-- Salt & Hydration (Sauna-Aware) -->
-        <div class="grid grid-cols-2 gap-2">
-          <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-200">
-            <div class="flex justify-between items-center text-[10px] font-extrabold">
-              <span class="text-rose-700">🧂 塩分目安</span>
-              <span id="homeSaltText" class="text-navy-900">0.0 / 7.5g</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-200 mt-1.5 overflow-hidden">
-              <div id="homeSaltBar" class="h-full bg-rose-500 transition-all" style="width: 0%"></div>
-            </div>
-            <p id="homeSaltNote" class="text-[10px] text-slate-600 font-bold mt-1">あと 7.5g</p>
-          </div>
-
-          <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-200">
-            <div class="flex justify-between items-center text-[10px] font-extrabold">
-              <span class="text-cyan-700">💧 水分補給</span>
+        <!-- Hydration Tracker -->
+        <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="flex justify-between text-[10px] font-extrabold">
+              <span class="text-cyan-700">💧 水分補給バランス</span>
               <span id="homeWaterText" class="text-navy-900">0 / 2500ml</span>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-200 mt-1.5 overflow-hidden">
               <div id="homeWaterBar" class="h-full bg-cyan-600 transition-all" style="width: 0%"></div>
             </div>
-            <div class="flex items-center gap-1.5 mt-1.5">
-              <button onclick="addWaterEntry(200)" class="flex-1 py-1 rounded-lg bg-cyan-100 border border-cyan-300 text-cyan-900 text-[10px] font-black active:scale-95">+200ml</button>
-              <button onclick="addWaterEntry(500)" class="flex-1 py-1 rounded-lg bg-cyan-100 border border-cyan-300 text-cyan-900 text-[10px] font-black active:scale-95">+500ml</button>
-            </div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="addWaterEntry(200)" class="px-2.5 py-1.5 rounded-xl bg-cyan-100 border border-cyan-300 text-cyan-900 text-[10px] font-black active:scale-95">+200ml</button>
+            <button onclick="addWaterEntry(500)" class="px-2.5 py-1.5 rounded-xl bg-cyan-100 border border-cyan-300 text-cyan-900 text-[10px] font-black active:scale-95">+500ml</button>
           </div>
         </div>
       </section>
 
-      <!-- Natural-Language AI Meal Logger + Quick Staples -->
+      <!-- AI Meal Logger & Quick Staples -->
       <section class="luxury-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-300">✨ 一言AI食事記録＆クイック加算</h2>
+          <h2 class="text-sm font-black text-gold-300">✨ 食事記録（AI解析・カメラ・定番）</h2>
           <select id="mealSlotSelect" class="bg-navy-950 border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] text-gold-300 font-bold">
             <option value="朝食">🌅 朝食</option>
             <option value="昼食" selected>☀️ 昼食</option>
@@ -282,7 +335,7 @@
         </div>
 
         <div class="flex gap-1.5">
-          <input id="naturalMealInput" type="text" placeholder="例：ファミマのチキンとハイボール2杯" class="flex-1 px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
+          <input id="naturalMealInput" type="text" placeholder="例：コンビニのサラダチキンと味噌汁、おにぎり1個" class="flex-1 px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
           <button onclick="logMealFromText()" id="btnLogMealAi" class="px-4 py-2.5 rounded-xl gold-gradient text-navy-900 font-black text-xs shrink-0 shadow active:scale-95">
             AI記録
           </button>
@@ -290,14 +343,14 @@
 
         <div class="grid grid-cols-3 gap-2">
           <label class="cursor-pointer py-2 px-2 rounded-xl bg-navy-950 border border-gold-500/40 text-center text-[11px] font-bold text-gold-300 active:scale-95">
-            📸 料理撮影
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanMealOrLabelPhoto(event, 'dish')" />
+            📸 料理スキャン
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanMealPhoto(event, 'dish')" />
           </label>
           <label class="cursor-pointer py-2 px-2 rounded-xl bg-navy-950 border border-gold-500/40 text-center text-[11px] font-bold text-gold-300 active:scale-95">
-            🏷️ 成分表示
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanMealOrLabelPhoto(event, 'label')" />
+            🏷️ 成分ラベル
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanMealPhoto(event, 'label')" />
           </label>
-          <button onclick="openManualMealEntryModal()" class="py-2 px-2 rounded-xl bg-navy-950 border border-gold-500/40 text-center text-[11px] font-bold text-gold-300 active:scale-95">
+          <button onclick="openManualMealModal()" class="py-2 px-2 rounded-xl bg-navy-950 border border-gold-500/40 text-center text-[11px] font-bold text-gold-300 active:scale-95">
             ✏️ 手動入力
           </button>
         </div>
@@ -305,7 +358,7 @@
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-slate-300">⚡ マイ定番フード（1タップ加算）</span>
-            <button onclick="openAddStapleItemModal()" class="text-[10px] text-gold-400 font-bold">+ 定番登録</button>
+            <button onclick="openAddStapleModal()" class="text-[10px] text-gold-400 font-bold">+ 定番追加</button>
           </div>
           <div id="homeStapleChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
@@ -314,7 +367,7 @@
       <!-- Today's Meals Log (1-Tap Delete) -->
       <section class="luxury-card rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-white">🍽️ 本日の食事ログ（削除で即再計算）</h2>
+          <h2 class="text-sm font-black text-white">🍽️ 本日の食事履歴（削除で即再計算）</h2>
           <span id="homeMealCountBadge" class="text-[11px] text-gold-300 font-bold">0件</span>
         </div>
         <div id="homeMealLogList" class="space-y-2"></div>
@@ -323,8 +376,8 @@
       <!-- Today's Workouts Log (1-Tap Delete) -->
       <section class="luxury-card rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-emerald-400">🏋️ 本日の筋トレログ（kg × 回 × セット）</h2>
-          <button onclick="navigateTab('workout')" class="text-[11px] text-gold-300 font-bold">+ 筋トレ画面へ</button>
+          <h2 class="text-sm font-black text-emerald-400">🏋️ 本日の筋トレ記録（kg × 回 × セット）</h2>
+          <button onclick="navigateTab('workout')" class="text-[11px] text-gold-300 font-bold">+ 筋トレ入力へ</button>
         </div>
         <div id="homeWorkoutLogList" class="space-y-2"></div>
       </section>
@@ -332,20 +385,20 @@
       <!-- Today's Water Log (1-Tap Delete) -->
       <section class="luxury-card rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-cyan-300">💧 本日の水分補給履歴（削除で即再計算）</h2>
+          <h2 class="text-sm font-black text-cyan-300">💧 本日の水分履歴（削除で即再計算）</h2>
           <span id="homeWaterCountBadge" class="text-[11px] text-cyan-300 font-bold">0件</span>
         </div>
         <div id="homeWaterLogList" class="space-y-1.5"></div>
       </section>
     </main>
 
-    <!-- ==================== TAB 2: 🏋️ 筋トレ (PRO-GRADE STRENGTH LOGGER) ==================== -->
+    <!-- ==================== TAB 2: 🏋️ 筋トレ（タイマーなし・強度レベルなし・kg×回×セット詳細） ==================== -->
     <main id="view-workout" class="hidden p-4 space-y-4">
 
       <section class="luxury-card rounded-3xl p-4 space-y-3.5 border-2 border-gold-500/60">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-black">PRO WORKOUT ENGINE</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-black">PRO STRENGTH LOGGER</span>
             <h2 class="text-base font-black text-white mt-0.5">🏋️ 本格筋トレ記録（kg × 回 × セット）</h2>
           </div>
           <button onclick="openRoutinesModal()" class="px-3 py-1.5 rounded-xl bg-navy-950 border border-gold-400/60 text-gold-300 text-[11px] font-black active:scale-95">
@@ -353,18 +406,18 @@
           </button>
         </div>
 
-        <!-- 7 Body Part Tabs -->
+        <!-- 7 Muscle Groups -->
         <div id="woBodyPartTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
 
-        <!-- Exercise Selector + Custom Exercise Input -->
+        <!-- Exercise Selector + Custom Exercise Name -->
         <div class="space-y-2">
           <div class="flex gap-1.5">
             <select id="woExerciseDropdown" onchange="handleExerciseSelectionChange()" class="flex-1 px-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/50 text-white text-xs font-bold focus:outline-none"></select>
-            <button onclick="openSaveRoutineModal()" title="マイ筋トレルーティンに保存" class="px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-gold-300 text-xs font-bold shrink-0">
+            <button onclick="openSaveRoutineModal()" class="px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-gold-300 text-xs font-bold shrink-0">
               ⭐ 保存
             </button>
           </div>
-          <input id="woCustomExerciseInput" type="text" oninput="updateWorkoutAnalyticsPreview()" placeholder="自由種目名（オリジナル種目を直接入力する場合）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
+          <input id="woCustomExerciseInput" type="text" oninput="updateWorkoutAnalyticsPreview()" placeholder="自由種目名（リストにない種目を直接入力する場合）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
         </div>
 
         <!-- Previous Record & Personal Best (PB) Banner -->
@@ -372,13 +425,13 @@
           <div class="flex items-center justify-between gap-2">
             <p id="woPrevRecordText" class="text-[11px] text-slate-300">📌 前回記録: まだ記録がありません</p>
             <button id="btnCopyPrevWorkout" onclick="copyPreviousWorkoutToInputs()" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-gold-500/20 border border-gold-400 text-gold-300 text-[10px] font-black active:scale-95">
-              前回値をコピー
+              前回値をセット
             </button>
           </div>
           <p id="woPersonalBestText" class="text-[11px] text-gold-400 font-bold">🏆 自己ベスト(PB): 今回の記録が初ベストになります！</p>
         </div>
 
-        <!-- Dual Input Mode Switcher: Batch vs Per-Set (Pyramid / Drop Set) -->
+        <!-- Bulk Input vs Per-Set Pyramid/Drop-set Toggle -->
         <div class="grid grid-cols-2 gap-1.5 bg-navy-950 p-1 rounded-2xl border border-slate-800">
           <button type="button" onclick="switchWorkoutInputMode('batch')" id="btnWoModeBatch" class="py-2 rounded-xl text-xs font-black gold-gradient text-navy-900">
             一括入力 (kg×回×セット)
@@ -388,23 +441,24 @@
           </button>
         </div>
 
-        <!-- MODE A: BATCH INPUT (WEIGHT kg, REPS, SETS) -->
+        <!-- BULK MODE: WEIGHT (kg), REPS (回), SETS (セット) -->
         <div id="woBatchModePanel" class="space-y-3">
           <!-- Weight (kg) -->
           <div class="p-3 rounded-2xl bg-navy-950 border border-slate-800 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-black text-gold-300">⚖️ 重量 (kg) <span class="text-[10px] text-slate-400 font-normal">※0kgは自重</span></label>
+              <label class="text-xs font-black text-gold-300">⚖️ 重量 (kg)</label>
               <div class="flex items-center gap-1.5">
                 <select id="woWeightDropdown" onchange="onWeightDropdownChange(this.value)" class="px-2 py-1.5 rounded-lg bg-navy-900 border border-slate-700 text-gold-300 text-xs font-bold"></select>
                 <input id="woWeightNumeric" type="number" min="0" max="500" step="0.5" value="60" oninput="onWeightNumericChange(this.value)" class="w-20 px-2 py-1 rounded-lg bg-navy-900 border border-gold-400 text-white text-sm font-black text-center" />
                 <span class="text-xs text-slate-300 font-bold">kg</span>
               </div>
             </div>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button type="button" onclick="stepWorkoutWeight(-5)" class="py-1.5 rounded-lg bg-navy-900 border border-slate-700 text-slate-200 text-xs font-black active:scale-95">-5kg</button>
-              <button type="button" onclick="stepWorkoutWeight(-2.5)" class="py-1.5 rounded-lg bg-navy-900 border border-slate-700 text-slate-200 text-xs font-black active:scale-95">-2.5kg</button>
-              <button type="button" onclick="stepWorkoutWeight(2.5)" class="py-1.5 rounded-lg bg-navy-900 border border-gold-500/40 text-gold-300 text-xs font-black active:scale-95">+2.5kg</button>
-              <button type="button" onclick="stepWorkoutWeight(5)" class="py-1.5 rounded-lg bg-navy-900 border border-gold-500/40 text-gold-300 text-xs font-black active:scale-95">+5kg</button>
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" onclick="quickSetWeight(0)" class="py-1.5 rounded-lg bg-navy-900 border border-slate-700 text-slate-200 text-[10px] font-bold">自重0kg</button>
+              <button type="button" onclick="stepWorkoutWeight(-5)" class="py-1.5 rounded-lg bg-navy-900 border border-slate-700 text-slate-200 text-[11px] font-black">-5kg</button>
+              <button type="button" onclick="stepWorkoutWeight(-2.5)" class="py-1.5 rounded-lg bg-navy-900 border border-slate-700 text-slate-200 text-[11px] font-black">-2.5kg</button>
+              <button type="button" onclick="stepWorkoutWeight(2.5)" class="py-1.5 rounded-lg bg-navy-900 border border-gold-500/40 text-gold-300 text-[11px] font-black">+2.5kg</button>
+              <button type="button" onclick="stepWorkoutWeight(5)" class="py-1.5 rounded-lg bg-navy-900 border border-gold-500/40 text-gold-300 text-[11px] font-black">+5kg</button>
             </div>
           </div>
 
@@ -448,7 +502,7 @@
           </div>
         </div>
 
-        <!-- MODE B: PER-SET DETAIL INPUT (PYRAMID / DROP SET) -->
+        <!-- PER-SET PYRAMID / DROP-SET MODE -->
         <div id="woPersetModePanel" class="hidden space-y-2.5">
           <div id="persetRowsList" class="space-y-2"></div>
           <button type="button" onclick="appendPersetRow()" class="w-full py-2.5 rounded-xl bg-navy-950 border border-dashed border-gold-400/60 text-gold-300 text-xs font-black active:scale-95">
@@ -456,7 +510,7 @@
           </button>
         </div>
 
-        <!-- Live Calculated Biomechanics: Total Volume, Estimated 1RM, Burned Calories -->
+        <!-- Real-time Biomechanics & Calorie Burn (No duration required) -->
         <div class="grid grid-cols-3 gap-2">
           <div class="p-2.5 rounded-2xl bg-navy-950 border border-slate-800 text-center">
             <p class="text-[10px] text-slate-400 font-bold">総挙上重量</p>
@@ -479,114 +533,57 @@
         <div id="woPostFeedbackBanner" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs leading-relaxed"></div>
       </section>
 
-      <!-- Today's Logged Workouts (with 1-tap Delete) -->
+      <!-- Today's Logged Workouts -->
       <section class="luxury-card rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-black text-white">📋 本日の筋トレ記録（個別削除で即再計算）</h3>
+          <h3 class="text-sm font-black text-white">📋 本日の筋トレ履歴（個別削除で即再計算）</h3>
           <span id="woTodayCountLabel" class="text-[11px] text-gold-300 font-bold">0種目</span>
         </div>
         <div id="woTabWorkoutList" class="space-y-2"></div>
       </section>
 
-      <!-- Weekly Body-Part Volume & Supercompensation Monitor -->
+      <!-- Weekly Muscle Group Volume & Recovery Monitor -->
       <section class="luxury-card rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-black text-gold-300">📊 週間部位別ボリューム＆超回復モニター</h3>
+          <h3 class="text-sm font-black text-gold-300">📊 週間部位別ボリューム＆回復モニター</h3>
           <span class="text-[10px] text-slate-400">直近7日間</span>
         </div>
         <div id="woWeeklyRecoveryGrid" class="grid grid-cols-2 gap-1.5"></div>
       </section>
     </main>
 
-    <!-- ==================== TAB 3: 📸 AIカメラ・在庫 ==================== -->
-    <main id="view-inventory" class="hidden p-4 space-y-4">
-
-      <section class="luxury-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-300">📸 AIカメラ自動スキャン（gemini-3.5-flash-lite）</h2>
-          <span id="invAiStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-navy-950 text-slate-300 font-bold border border-slate-700">AI確認中</span>
-        </div>
-        <p class="text-[11px] text-slate-300 leading-relaxed">
-          レシートから<strong>食品・調味料だけ</strong>を自動抽出し、購入日から消費期限を自動算出！冷蔵庫スキャンや特売チラシ登録も一発完了。
-        </p>
-        <div class="grid grid-cols-3 gap-2">
-          <label class="cursor-pointer py-3 px-2 rounded-2xl gold-gradient text-navy-900 font-black text-xs text-center shadow-lg active:scale-95 flex flex-col items-center justify-center gap-1">
-            <span class="text-lg">🧾</span>
-            <span>レシート撮影</span>
-            <span class="text-[9px] font-bold opacity-85">食品・調味料のみ</span>
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="runInventoryCameraScan(event, 'receipt')" />
-          </label>
-          <label class="cursor-pointer py-3 px-2 rounded-2xl bg-navy-950 border border-gold-400 text-gold-300 font-black text-xs text-center active:scale-95 flex flex-col items-center justify-center gap-1">
-            <span class="text-lg">🧊</span>
-            <span>冷蔵庫スキャン</span>
-            <span class="text-[9px] font-normal text-slate-300">中身を一括登録</span>
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="runInventoryCameraScan(event, 'fridge')" />
-          </label>
-          <label class="cursor-pointer py-3 px-2 rounded-2xl bg-navy-950 border border-emerald-400/60 text-emerald-300 font-black text-xs text-center active:scale-95 flex flex-col items-center justify-center gap-1">
-            <span class="text-lg">📰</span>
-            <span>特売チラシ</span>
-            <span class="text-[9px] font-normal text-slate-300">最安価格メモ</span>
-            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="runInventoryCameraScan(event, 'flyer')" />
-          </label>
-        </div>
-      </section>
-
-      <!-- Current Inventory List -->
-      <section class="luxury-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-white">🧊 現在の在庫リスト（調理完了で自動消込）</h2>
-          <button onclick="openManualInventoryModal()" class="px-3 py-1 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 text-xs font-bold">+ 手動追加</button>
-        </div>
-
-        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-          <button onclick="changeInventoryFilter('all')" id="invTab-all" class="inv-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-900">すべて</button>
-          <button onclick="changeInventoryFilter('food')" id="invTab-food" class="inv-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 text-slate-300 border border-slate-700">🥬 食材</button>
-          <button onclick="changeInventoryFilter('seasoning')" id="invTab-seasoning" class="inv-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 text-slate-300 border border-slate-700">🧂 調味料</button>
-          <button onclick="changeInventoryFilter('expiring')" id="invTab-expiring" class="inv-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 text-rose-300 border border-rose-500/40">⚠️ 期限間近</button>
-        </div>
-
-        <div id="inventoryItemsContainer" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
-      </section>
-
-      <!-- Nearby Bargain Memos -->
-      <section class="luxury-card rounded-3xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-300">🏪 近隣の特売ショップ＆最安価格メモ</h2>
-          <button onclick="openAddBargainShopModal()" class="text-xs text-gold-300 font-bold">+ 特売登録</button>
-        </div>
-        <div id="bargainListContainer" class="space-y-1.5"></div>
-      </section>
-    </main>
-
-    <!-- ==================== TAB 4: 👨‍🍳 献立・買物 ==================== -->
+    <!-- ==================== TAB 3: 👨‍🍳 献立・買物（好みジャンル優先・タイマーなし・売り場順） ==================== -->
     <main id="view-menu" class="hidden p-4 space-y-4">
 
-      <!-- Who & Headcount + Genre Filter -->
+      <!-- AI Fridge/Receipt Scanner -->
       <section class="luxury-card rounded-3xl p-4 space-y-3">
-        <h2 class="text-sm font-black text-gold-300">👨‍🍳 誰と食べる？＆好み・在庫連動AI献立</h2>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button onclick="changeWhoEating('solo')" id="whoBtn-solo" class="who-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-gold-400 bg-gold-500/20 text-gold-300 text-center">
-            👤<br>自分ひとり
-          </button>
-          <button onclick="changeWhoEating('family')" id="whoBtn-family" class="who-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-950 text-slate-300 text-center">
-            👨‍👩‍👧‍👦<br>家族全員
-          </button>
-          <button onclick="changeWhoEating('party')" id="whoBtn-party" class="who-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-950 text-slate-300 text-center">
-            🎉<br>大勢・来客
-          </button>
-          <button onclick="changeWhoEating('guest')" id="whoBtn-guest" class="who-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-950 text-slate-300 text-center">
-            🤝<br>おもてなし
-          </button>
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-gold-300">📸 AI冷蔵庫・レシートスキャン</h2>
+          <span id="aiStatusChip" class="text-[10px] px-2 py-0.5 rounded-full bg-navy-950 text-slate-300 font-bold border border-slate-700">AI待機中</span>
         </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="cursor-pointer py-3 px-2 rounded-2xl bg-navy-950 border border-gold-400/60 text-gold-300 font-black text-xs text-center active:scale-95 flex flex-col items-center gap-1">
+            <span class="text-lg">🧊</span>
+            <span>冷蔵庫の中を撮影</span>
+            <span class="text-[9px] font-normal text-slate-300">食材から献立を提案</span>
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFridgeOrReceiptForMenu(event, 'fridge')" />
+          </label>
+          <label class="cursor-pointer py-3 px-2 rounded-2xl bg-navy-950 border border-emerald-400/60 text-emerald-300 font-black text-xs text-center active:scale-95 flex flex-col items-center gap-1">
+            <span class="text-lg">🧾</span>
+            <span>レシートを撮影</span>
+            <span class="text-[9px] font-normal text-slate-300">買った食材を自動抽出</span>
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFridgeOrReceiptForMenu(event, 'receipt')" />
+          </label>
+        </div>
+        <div id="scannedIngredientsBox" class="hidden p-2.5 rounded-xl bg-navy-950 border border-slate-800 text-[11px] text-emerald-300"></div>
+      </section>
 
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 bg-navy-950 px-3 py-2 rounded-xl border border-slate-700">
-            <span class="text-xs text-slate-300 font-bold">人数:</span>
-            <input id="menuPeopleInput" type="number" min="1" max="20" value="1" onchange="renderMenuProposals()" class="w-12 bg-transparent text-gold-400 font-black text-sm text-center focus:outline-none" />
-            <span class="text-xs text-slate-400">人分</span>
-          </div>
-          <select id="menuTimeScene" onchange="renderMenuProposals()" class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
-            <option value="all">🍽️ すべての時間帯</option>
+      <!-- Recipe Planner -->
+      <section class="luxury-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-gold-300">🍽️ あなた好みのAI献立提案</h2>
+          <select id="menuTimeScene" onchange="renderMenuProposals()" class="bg-navy-950 border border-slate-700 rounded-xl px-2.5 py-1 text-xs text-white font-bold">
+            <option value="all">すべて</option>
             <option value="朝食">🌅 朝食</option>
             <option value="昼食">☀️ 昼食</option>
             <option value="夕食" selected>🌙 夕食</option>
@@ -596,63 +593,53 @@
 
         <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] text-slate-300 font-bold">🍜 料理ジャンル絞り込み</span>
-            <button onclick="resetMenuGenreFilter()" class="text-[10px] text-gold-300 font-bold">すべて表示</button>
+            <span class="text-[10px] text-slate-300 font-bold">🍜 料理ジャンル絞り込み（★はマイ設定の好きジャンル）</span>
+            <button onclick="resetMenuGenreFilter()" class="text-[10px] text-gold-300 font-bold">全ジャンル</button>
           </div>
           <div id="menuGenreFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
 
         <button onclick="requestAiChefRecipe()" id="btnGenerateChefRecipe" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow active:scale-[0.98]">
-          ✨ AIシェフ専用レシピ考案（在庫×目標×好み連動）
+          ✨ AIシェフ専用レシピを考案する
         </button>
+
+        <div id="menuProposalsList" class="space-y-3 pt-1"></div>
       </section>
 
-      <!-- Recipe Proposals -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-300">🍽️ あなた＆在庫に最適化された献立提案</h2>
-          <span class="text-[10px] text-slate-400">NG食材自動除外</span>
-        </div>
-        <div id="menuProposalsList" class="space-y-3"></div>
-      </section>
-
-      <!-- Auto-Sorted Supermarket Shopping List -->
+      <!-- Department-Grouped Shopping List -->
       <section class="luxury-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-black text-white">🛒 売り場順 買い物リスト</h2>
-            <p class="text-[10px] text-slate-400">①青果 → ②鮮魚 → ③精肉 → ④卵・乳製品 → ⑤調味料 → ⑥冷凍</p>
+            <h2 class="text-sm font-black text-white">🛒 売り場別 買い物リスト</h2>
+            <p class="text-[10px] text-slate-400">野菜・果物 / 肉・魚 / 卵・乳製品・大豆 / 調味料・その他</p>
           </div>
-          <button onclick="transferCheckedShoppingToInventory()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold active:scale-95">
-            ✅ 購入完了→在庫へ
+          <button onclick="clearCheckedShoppingItems()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold">
+            チェック済を削除
           </button>
         </div>
 
         <div class="flex gap-1.5">
           <input id="shopItemTextInput" type="text" placeholder="買うものを追加（例：鶏むね肉 2枚）" class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
-          <select id="shopAisleDropdown" class="bg-navy-950 border border-slate-700 rounded-xl px-2 py-2 text-[11px] text-gold-300 font-bold">
-            <option value="1">①青果</option>
-            <option value="2">②鮮魚</option>
-            <option value="3" selected>③精肉</option>
-            <option value="4">④卵・乳製品</option>
-            <option value="5">⑤調味料</option>
-            <option value="6">⑥冷凍</option>
+          <select id="shopDeptDropdown" class="bg-navy-950 border border-slate-700 rounded-xl px-2 py-2 text-[11px] text-gold-300 font-bold">
+            <option value="veg">🥬 野菜・果物</option>
+            <option value="meat" selected>🥩 肉・魚</option>
+            <option value="dairy">🥚 卵・乳製品・大豆</option>
+            <option value="seasoning">🧂 調味料・その他</option>
           </select>
           <button onclick="addManualShoppingItem()" class="px-3.5 py-2 rounded-xl gold-gradient text-navy-900 font-black text-xs">追加</button>
         </div>
 
-        <div id="shoppingAisleList" class="space-y-2"></div>
+        <div id="shoppingDeptList" class="space-y-2"></div>
       </section>
     </main>
 
-    <!-- ==================== TAB 5: 🧬 身体・設定 (HOLISTIC PROFILE, NEAT, GOAL & SETTINGS) ==================== -->
+    <!-- ==================== TAB 4: 🧬 身体・生活習慣・目標（歩数・ジョギング・家事・ヨガ・サウナ・目標期間） ==================== -->
     <main id="view-profile" class="hidden p-4 space-y-4">
 
-      <!-- Holistic Personal Body & Lifestyle Profile -->
       <section class="luxury-card rounded-3xl p-4 space-y-4 border-2 border-gold-500/50">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
           <div>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-black">HOLISTIC BODY DESIGN</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-black">PERSONAL BODY & LIFESTYLE</span>
             <h2 class="text-base font-black text-white mt-0.5">🧬 パーソナル身体・日常活動・目標設定</h2>
           </div>
           <button onclick="createNewMemberProfile()" class="px-2.5 py-1.5 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 text-[11px] font-bold">+ 家族追加</button>
@@ -689,94 +676,46 @@
           </div>
         </div>
 
-        <!-- Daily Work / Base Lifestyle (9 Options) -->
+        <!-- 9 Work / Everyday Lifestyle Options -->
         <div>
-          <label class="block text-xs font-black text-gold-300 mb-1">💼 仕事・ベース生活スタイル（9選択肢）</label>
+          <label class="block text-xs font-black text-gold-300 mb-1">💼 仕事・普段のベース生活スタイル（9選択肢）</label>
           <select id="pfWorkStyle" onchange="refreshProfileGoalPreview()" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-white text-xs font-bold">
             <option value="1.45">🏠 主婦・主夫・家事育児中心 (×1.45)</option>
-            <option value="1.25">💻 在宅・デスクワーク中心 (×1.25)</option>
-            <option value="1.35">🏢 通勤オフィスワーク (×1.35)</option>
+            <option value="1.25">💻 在宅デスクワーク中心 (×1.25)</option>
             <option value="1.50">🚗 営業・外回り移動多め (×1.50)</option>
             <option value="1.55">🏪 接客・立ち仕事・店舗業務 (×1.55)</option>
-            <option value="1.60">👶 仕事＋子育て・家事の二刀流 (×1.60)</option>
+            <option value="1.60">👶 子育て＋仕事両立 (×1.60)</option>
             <option value="1.65">🦺 現場施工管理・建築巡回 (×1.65)</option>
-            <option value="1.85">🏗️ 建設・現場ハードワーク (×1.85)</option>
-            <option value="1.20">🛋️ 休養日・オフ (×1.20)</option>
+            <option value="1.85">🏗️ 建設重労働・ハード現場 (×1.85)</option>
+            <option value="1.70">🎓 学生・部活・サークル (×1.70)</option>
+            <option value="1.20">🛋️ 休養日オフ・在宅中心 (×1.20)</option>
           </select>
         </div>
 
-        <!-- Everyday Activities & NEAT Habits (Steps, Jogging, Housework, Yoga, Sauna, Extra) -->
+        <!-- Daily Non-Gym Activities: Steps Slider/Numeric + Checkboxes & Minutes -->
         <div class="p-3.5 rounded-2xl bg-navy-950/90 border border-slate-700 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-gold-300">🌿 普段の日常活動・習慣（NEAT消費＆リカバリー反映）</span>
-            <span id="pfNeatBonusBadge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">+0 kcal/日</span>
+            <span class="text-xs font-black text-gold-300">🌿 ジム以外の日常活動・習慣（TDEE消費自動加算）</span>
+            <span id="pfNeatTotalBadge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">+0 kcal/日</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <!-- Steps -->
-            <div>
-              <label class="block text-[10px] text-slate-300 font-bold mb-1">🚶 普段の1日平均歩数</label>
-              <select id="pfSteps" onchange="refreshProfileGoalPreview()" class="w-full px-2.5 py-2 rounded-xl bg-navy-900 border border-slate-700 text-white text-xs font-bold">
-                <option value="0">3,000歩未満（少なめ）</option>
-                <option value="80" selected>約5,000歩（標準）</option>
-                <option value="160">約8,000歩（よく歩く）</option>
-                <option value="230">約10,000歩（健脚）</option>
-                <option value="340">15,000歩以上（超アクティブ）</option>
-              </select>
+          <!-- Daily Steps Slider + Direct Input (0 - 30,000 steps) -->
+          <div class="p-2.5 rounded-xl bg-navy-900 border border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[11px] font-bold text-white">🚶 1日の平均歩数 (0〜30,000歩)</label>
+              <div class="flex items-center gap-1">
+                <input id="pfStepsNumeric" type="number" min="0" max="30000" step="500" value="6000" oninput="syncStepsFromNumeric(this.value)" class="w-20 px-2 py-1 rounded-lg bg-navy-950 border border-gold-400 text-gold-300 text-xs font-black text-right" />
+                <span class="text-[10px] text-slate-300">歩</span>
+              </div>
             </div>
-
-            <!-- Jogging / Running -->
-            <div>
-              <label class="block text-[10px] text-slate-300 font-bold mb-1">🏃 ジョギング・ランニング習慣</label>
-              <select id="pfJogging" onchange="refreshProfileGoalPreview()" class="w-full px-2.5 py-2 rounded-xl bg-navy-900 border border-slate-700 text-white text-xs font-bold">
-                <option value="0" selected>なし</option>
-                <option value="90">週1〜2回 (3〜5km)</option>
-                <option value="210">週3〜4回 (5〜10km)</option>
-                <option value="360">ほぼ毎日 (10km+)</option>
-              </select>
-            </div>
-
-            <!-- Housework / Childcare -->
-            <div>
-              <label class="block text-[10px] text-slate-300 font-bold mb-1">🧹 日常の家事・掃除・買い物・育児量</label>
-              <select id="pfHousework" onchange="refreshProfileGoalPreview()" class="w-full px-2.5 py-2 rounded-xl bg-navy-900 border border-slate-700 text-white text-xs font-bold">
-                <option value="0">軽め（最小限）</option>
-                <option value="70" selected>標準（料理・掃除・買い物）</option>
-                <option value="150">しっかり毎日（家事全般・育児）</option>
-              </select>
-            </div>
-
-            <!-- Yoga / Stretching -->
-            <div>
-              <label class="block text-[10px] text-slate-300 font-bold mb-1">🧘 ヨガ・ストレッチ・ピラティス</label>
-              <select id="pfYoga" onchange="refreshProfileGoalPreview()" class="w-full px-2.5 py-2 rounded-xl bg-navy-900 border border-slate-700 text-white text-xs font-bold">
-                <option value="0" selected>なし</option>
-                <option value="35">週1〜2回</option>
-                <option value="75">週3回以上</option>
-                <option value="110">毎日（朝晩ルーティン）</option>
-              </select>
-            </div>
-
-            <!-- Sauna / Bathing (Automatically boosts hydration & salt guidance) -->
-            <div class="sm:col-span-2">
-              <label class="block text-[10px] text-cyan-300 font-bold mb-1">♨️ サウナ・温冷交代浴（サ活）※水分・塩分目標に自動連動</label>
-              <select id="pfSauna" onchange="refreshProfileGoalPreview()" class="w-full px-2.5 py-2 rounded-xl bg-navy-900 border border-cyan-500/40 text-white text-xs font-bold">
-                <option value="0" selected>なし</option>
-                <option value="1">週1回（水分目安 +300ml）</option>
-                <option value="2">週2〜3回（水分目安 +500ml・ミネラル補給強化）</option>
-                <option value="3">頻繁・週4回以上（水分目安 +800ml・電解質強化）</option>
-              </select>
-            </div>
+            <input id="pfStepsSlider" type="range" min="0" max="30000" step="500" value="6000" oninput="syncStepsFromSlider(this.value)" class="w-full accent-gold-400" />
           </div>
 
-          <!-- Other Everyday Activities (Multi-select) -->
-          <div class="space-y-1.5 pt-1">
-            <label class="block text-[10px] text-slate-300 font-bold">🚴 その他の日常活動（複数選択可）</label>
-            <div id="pfExtraActivitiesChips" class="flex flex-wrap gap-1.5"></div>
-          </div>
+          <!-- Daily Lifestyle Activities Checkboxes & Minutes -->
+          <div class="space-y-1.5" id="pfDailyActivitiesContainer"></div>
         </div>
 
-        <!-- Body Make Goal & Target kg × Period Simulator -->
+        <!-- Body Make Goal Simulator (Minus / Keep / Plus + kg & Days) -->
         <div class="p-3.5 rounded-2xl bg-navy-950/90 border border-gold-500/40 space-y-3">
           <label class="block text-xs font-black text-gold-300">🎯 ボディメイク目標＆期間シミュレーター</label>
           <div class="grid grid-cols-3 gap-1.5">
@@ -809,34 +748,23 @@
           <div id="pfGoalSimulationBox" class="p-3 rounded-xl bg-navy-900 border border-slate-800 text-xs space-y-1"></div>
         </div>
 
-        <!-- Favorite Food Genres (Multi-select) & Snack Budget -->
+        <!-- 14 Favorite Cuisine Genres Multi-Select + Disliked Ingredients + Snack Pre-allocation -->
         <div class="space-y-2.5 pt-1">
-          <label class="block text-xs font-black text-gold-300">🍜 好きな料理ジャンル（複数選択可）</label>
+          <label class="block text-xs font-black text-gold-300">🍜 好きな料理ジャンル（14ジャンルから複数選択）</label>
           <div id="pfFavoriteGenresGrid" class="flex flex-wrap gap-1.5"></div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+          <div class="grid grid-cols-1 gap-2.5 pt-2">
             <div>
-              <label class="block text-[10px] text-slate-300 font-bold mb-1">味覚タイプ</label>
-              <select id="pfTaste" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold">
-                <option value="balanced">バランス派</option>
-                <option value="sweet">🍯 甘党（甘いもの好き）</option>
-                <option value="spicy">🌶️ 辛党（ピリ辛・エスニック）</option>
-                <option value="rich">🍖 こってり派</option>
-                <option value="light">🍃 あっさり派</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-300 font-bold mb-1">間食・おやつ枠先取り（18%確保）</label>
+              <label class="block text-[10px] text-slate-300 font-bold mb-1">🍰 間食枠先取り設定</label>
               <select id="pfSnackReserve" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold">
-                <option value="off">OFF（3食均等配分）</option>
-                <option value="on">🍰 ON（1日目標の18%をおやつ枠に先取り）</option>
+                <option value="off">OFF（3食バランス配分）</option>
+                <option value="on">ON（1日目標の18%をおやつ・間食枠として先取り確保）</option>
               </select>
             </div>
-          </div>
-
-          <div>
-            <label class="block text-[10px] text-slate-300 font-bold mb-1">苦手食材・アレルギー（カンマ区切りで自動除外）</label>
-            <input id="pfNgFoods" type="text" placeholder="例：セロリ, パクチー, エビ" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
+            <div>
+              <label class="block text-[10px] text-slate-300 font-bold mb-1">🚫 苦手食材・アレルギー（カンマ区切りで献立から自動除外）</label>
+              <input id="pfNgFoods" type="text" placeholder="例：セロリ, パクチー, エビ" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
+            </div>
           </div>
         </div>
 
@@ -845,39 +773,24 @@
         </button>
       </section>
 
-      <!-- Custom App Icon Preview & Download + Admin / Backup Tools -->
-      <section class="luxury-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <img id="settingsLogoPreview" alt="HIROcook Custom Icon" class="w-14 h-14 rounded-2xl shadow-lg" />
-            <div>
-              <h3 class="text-sm font-black text-gold-300">🎨 カスタムアプリアイコン</h3>
-              <p class="text-[10px] text-slate-300">ロイヤルネイビー × メタリックゴールド × 純白コック帽</p>
-            </div>
-          </div>
-          <button onclick="downloadCustomIconPng()" class="px-3 py-2 rounded-xl bg-navy-950 border border-gold-400/60 text-gold-300 text-[11px] font-bold active:scale-95">
-            PNG保存
+      <!-- Backup & Restore -->
+      <section class="luxury-card rounded-3xl p-4 space-y-2.5">
+        <h3 class="text-xs font-black text-gold-300">📦 データバックアップ・復元</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportAllDataJson()" class="py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-slate-200 font-bold text-xs">
+            📤 JSON保存
           </button>
+          <label class="cursor-pointer py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-center text-slate-200 font-bold text-xs">
+            📥 JSON復元
+            <input type="file" accept=".json,application/json" class="hidden" onchange="importAllDataJson(event)" />
+          </label>
         </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button onclick="openOwnerAdminModal()" class="py-3 rounded-xl bg-navy-950 border border-gold-500/50 text-gold-300 font-black text-xs">
-            👑 オーナー管理 (PIN:8472)
-          </button>
-          <button onclick="exportAllDataJson()" class="py-3 rounded-xl bg-navy-950 border border-slate-700 text-slate-200 font-bold text-xs">
-            📤 バックアップ保存
-          </button>
-        </div>
-        <label class="cursor-pointer block w-full py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-center text-slate-300 font-bold text-xs">
-          📥 バックアップJSONから復元
-          <input type="file" accept=".json,application/json" class="hidden" onchange="importAllDataJson(event)" />
-        </label>
       </section>
     </main>
 
-    <!-- ==================== BOTTOM 5-TAB NAVIGATION ==================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 glass-nav border-t border-gold-500/30 safe-bottom">
-      <div class="max-w-lg mx-auto grid grid-cols-5 py-1.5">
+    <!-- ==================== BOTTOM 4-TAB NAVIGATION ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 glass-bar border-t border-gold-500/30 safe-bottom">
+      <div class="max-w-lg mx-auto grid grid-cols-4 py-1.5">
         <button onclick="navigateTab('home')" id="navBtn-home" class="flex flex-col items-center justify-center py-1 text-gold-400">
           <span class="text-lg">🏠</span>
           <span class="text-[10px] font-black mt-0.5">ホーム</span>
@@ -886,123 +799,33 @@
           <span class="text-lg">🏋️</span>
           <span class="text-[10px] font-bold mt-0.5">筋トレ</span>
         </button>
-        <button onclick="navigateTab('inventory')" id="navBtn-inventory" class="flex flex-col items-center justify-center py-1 text-slate-400 relative">
-          <span class="text-lg">📸</span>
-          <span class="text-[10px] font-bold mt-0.5">AIカメラ・在庫</span>
-          <span id="navBadgeExpiring" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-rose-500"></span>
-        </button>
         <button onclick="navigateTab('menu')" id="navBtn-menu" class="flex flex-col items-center justify-center py-1 text-slate-400">
           <span class="text-lg">👨‍🍳</span>
           <span class="text-[10px] font-bold mt-0.5">献立・買物</span>
         </button>
         <button onclick="navigateTab('profile')" id="navBtn-profile" class="flex flex-col items-center justify-center py-1 text-slate-400">
           <span class="text-lg">🧬</span>
-          <span class="text-[10px] font-bold mt-0.5">身体・設定</span>
+          <span class="text-[10px] font-bold mt-0.5">身体・目標</span>
         </button>
       </div>
     </nav>
   </div>
 
-  <!-- ==================== MODAL: OWNER ADMIN & FIREBASE CONFIG (PIN: 8472) ==================== -->
-  <div id="ownerAdminModal" class="fixed inset-0 z-[100] hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-    <div class="luxury-card w-full max-w-md rounded-3xl p-5 max-h-[90vh] overflow-y-auto space-y-4 border-2 border-gold-400">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-        <h3 class="text-sm font-black text-gold-300">👑 HIROcook オーナー管理パネル</h3>
-        <button onclick="closeModalById('ownerAdminModal')" class="w-8 h-8 rounded-full bg-navy-950 text-slate-300 text-xs font-bold">✕</button>
-      </div>
-
-      <!-- PIN Lock Section -->
-      <div id="ownerPinLockSection" class="space-y-3">
-        <p class="text-xs text-slate-300">オーナー用4桁PINコードを入力してください。</p>
-        <div class="flex gap-2">
-          <input id="ownerPinField" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (8472)" class="flex-1 px-4 py-3 rounded-xl bg-navy-950 border border-gold-400 text-center text-lg font-black tracking-widest text-gold-300 focus:outline-none" />
-          <button onclick="unlockOwnerAdminPanel()" class="px-5 py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs">認証する</button>
-        </div>
-      </div>
-
-      <!-- Unlocked Owner Controls -->
-      <div id="ownerAdminControlsSection" class="hidden space-y-4">
-        <div class="p-3.5 rounded-2xl bg-gold-500/15 border border-gold-400/50 space-y-2">
-          <p class="text-xs font-bold text-gold-300">📱 この端末のクイック権限設定</p>
-          <button onclick="approveThisDeviceAsOwner()" class="w-full py-2.5 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow">
-            👑 この端末をオーナーとして承認＆即時起動
-          </button>
-        </div>
-
-        <div class="p-3.5 rounded-2xl bg-navy-950 border border-slate-700 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black text-gold-300">🤖 Gemini APIキー共有設定</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold">gemini-3.5-flash-lite</span>
-          </div>
-          <p class="text-[10px] text-slate-300 leading-relaxed">
-            Google AI StudioのAPIキー（<code class="text-gold-300">AQ.</code> / <code class="text-gold-300">AIza</code> 両対応）を保存すると全承認メンバーへ自動共有されます。
-          </p>
-          <div class="relative flex items-center">
-            <input id="ownerApiKeyField" type="password" placeholder="AQ.Ab8... または AIzaSy..." class="w-full pr-10 pl-3 py-2.5 rounded-xl bg-navy-900 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-gold-400" />
-            <button type="button" onclick="toggleApiKeyMask()" class="absolute right-2.5 text-slate-300 text-sm p-1">👁</button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="testAndSaveSharedGeminiKey()" id="btnTestAndSaveKey" class="py-2.5 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow">
-              ⚡ 接続テスト＆保存
-            </button>
-            <button onclick="saveSharedGeminiKeyOnly()" class="py-2.5 rounded-xl bg-navy-800 border border-slate-600 text-white font-bold text-xs">
-              💾 キーのみ保存
-            </button>
-          </div>
-          <div id="ownerTestStatusBanner" class="hidden p-2.5 rounded-xl text-[11px] leading-relaxed"></div>
-        </div>
-
-        <!-- Member Approval List -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-white">👥 メンバー承認管理</span>
-            <button onclick="loadFirebaseUsersList()" class="text-[11px] text-gold-300 font-bold">🔄 更新</button>
-          </div>
-          <div class="grid grid-cols-4 gap-1">
-            <button onclick="filterOwnerUsers('pending')" id="fbFilt-pending" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-gold-500 text-navy-900">承認待ち</button>
-            <button onclick="filterOwnerUsers('approved')" id="fbFilt-approved" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-navy-950 text-slate-300">承認済み</button>
-            <button onclick="filterOwnerUsers('suspended')" id="fbFilt-suspended" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-navy-950 text-slate-300">停止中</button>
-            <button onclick="filterOwnerUsers('all')" id="fbFilt-all" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-navy-950 text-slate-300">すべて</button>
-          </div>
-          <div id="ownerFirebaseUsersList" class="space-y-2 max-h-52 overflow-y-auto"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: AI SCAN CHECKLIST ==================== -->
-  <div id="aiScanResultModal" class="fixed inset-0 z-[100] hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-    <div class="luxury-card w-full max-w-md rounded-3xl p-5 max-h-[88vh] overflow-y-auto space-y-3.5 border border-gold-400">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-        <h3 id="scanModalHeading" class="text-sm font-black text-gold-300">📸 AI認識結果の確認</h3>
-        <button onclick="closeModalById('aiScanResultModal')" class="w-7 h-7 rounded-full bg-navy-950 text-slate-300 text-xs">✕</button>
-      </div>
-      <div id="scanReceiptDateRow" class="flex items-center justify-between bg-navy-950 p-2.5 rounded-xl border border-slate-800">
-        <span class="text-xs text-slate-300 font-bold">📅 レシート購入日:</span>
-        <input id="scanPurchaseDateInput" type="date" class="bg-transparent text-gold-300 font-bold text-xs focus:outline-none" />
-      </div>
-      <div id="scanChecklistContainer" class="space-y-2 max-h-64 overflow-y-auto"></div>
-      <button onclick="confirmAndSaveScannedItems()" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow-lg">
-        ✅ チェックした項目を在庫へ登録する
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: RECIPE DETAIL & COMPLETE (NO TIMERS) ==================== -->
-  <div id="recipeDetailModal" class="fixed inset-0 z-[100] hidden bg-navy-900 flex flex-col justify-between p-5 overflow-y-auto">
+  <!-- ==================== MODAL: RECIPE DETAIL (NO COOKING TIMERS) ==================== -->
+  <div id="recipeDetailModal" class="fixed inset-0 z-[110] hidden bg-navy-900 flex flex-col justify-between p-5 overflow-y-auto">
     <div class="max-w-md w-full mx-auto space-y-4">
       <div class="flex items-center justify-between border-b border-gold-500/30 pb-3">
         <div>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-bold">👨‍🍳 レシピ＆調理ガイド</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-bold">👨‍🍳 パーソナルレシピ</span>
           <h3 id="recDetailTitle" class="text-lg font-black text-white mt-1">料理名</h3>
         </div>
         <button onclick="closeModalById('recipeDetailModal')" class="px-3 py-1.5 rounded-xl bg-navy-800 text-slate-200 text-xs font-bold">閉じる</button>
       </div>
 
-      <div id="recDetailNutritionBox" class="luxury-card rounded-2xl p-3 text-xs space-y-1.5"></div>
+      <div id="recDetailNutritionBox" class="luxury-card rounded-2xl p-3 text-xs space-y-1"></div>
 
       <div class="luxury-card rounded-2xl p-3.5 space-y-2">
-        <p class="text-xs font-black text-gold-300">🥕 必要な材料（人数反映済）</p>
+        <p class="text-xs font-black text-gold-300">🥕 材料（1人前基準）</p>
         <div id="recDetailIngredients" class="grid grid-cols-2 gap-1.5 text-xs"></div>
       </div>
 
@@ -1011,14 +834,14 @@
         <div id="recDetailSteps" class="space-y-2.5"></div>
       </div>
 
-      <button onclick="finishCookingAndDeduct()" class="w-full py-3.5 rounded-xl gold-gradient text-navy-900 font-black text-sm shadow-xl active:scale-95">
-        ✅ 作った＆食べた！（在庫自動消込・栄養記録）
+      <button onclick="logActiveRecipeAsEaten()" class="w-full py-3.5 rounded-xl gold-gradient text-navy-900 font-black text-sm shadow-xl active:scale-95">
+        ✅ 食べた記録に追加する（カロリー・PFC反映）
       </button>
     </div>
   </div>
 
-  <!-- ==================== MODAL: GENERIC DYNAMIC DIALOG ==================== -->
-  <div id="genericDialogModal" class="fixed inset-0 z-[100] hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+  <!-- ==================== MODAL: GENERIC DIALOG ==================== -->
+  <div id="genericDialogModal" class="fixed inset-0 z-[110] hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
     <div class="luxury-card w-full max-w-md rounded-3xl p-5 max-h-[88vh] overflow-y-auto space-y-3.5 border border-gold-400">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
         <h3 id="genericDialogTitle" class="text-sm font-black text-gold-300">入力</h3>
@@ -1030,173 +853,103 @@
 
   <script>
     /* =========================================================================
-     * 1. CUSTOM APP ICON GENERATOR (BORDERLESS NAVY x GOLD x WHITE CHEF EMBLEM)
-     * ========================================================================= */
-    let customIconDataUrl = "";
-
-    function generateCustomLuxuryIcon() {
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext("2d");
-
-      // Deep Royal Navy Radial Gradient Background (Completely Borderless)
-      const bgGrad = ctx.createRadialGradient(256, 210, 30, 256, 256, 360);
-      bgGrad.addColorStop(0, "#24335A");
-      bgGrad.addColorStop(0.55, "#16213E");
-      bgGrad.addColorStop(1, "#0B132B");
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, 512, 512);
-
-      // Subtle Gold Corner Art-Deco Accents
-      ctx.strokeStyle = "rgba(212, 175, 55, 0.45)";
-      ctx.lineWidth = 4;
-      const m = 28, len = 46;
-      // Top-left
-      ctx.beginPath(); ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m); ctx.stroke();
-      // Top-right
-      ctx.beginPath(); ctx.moveTo(512 - m - len, m); ctx.lineTo(512 - m, m); ctx.lineTo(512 - m, m + len); ctx.stroke();
-      // Bottom-left
-      ctx.beginPath(); ctx.moveTo(m, 512 - m - len); ctx.lineTo(m, 512 - m); ctx.lineTo(m + len, 512 - m); ctx.stroke();
-      // Bottom-right
-      ctx.beginPath(); ctx.moveTo(512 - m - len, 512 - m); ctx.lineTo(512 - m, 512 - m); ctx.lineTo(512 - m, 512 - m - len); ctx.stroke();
-
-      // Metallic Gold Gradient
-      const goldGrad = ctx.createLinearGradient(130, 90, 380, 410);
-      goldGrad.addColorStop(0, "#F3E5AB");
-      goldGrad.addColorStop(0.5, "#D4AF37");
-      goldGrad.addColorStop(1, "#B59024");
-
-      // Crossed Golden Fork & Knife Emblem Underneath Toque
-      ctx.save();
-      ctx.strokeStyle = goldGrad;
-      ctx.fillStyle = goldGrad;
-      ctx.lineCap = "round";
-      ctx.lineWidth = 10;
-
-      // Crossed Knife (Bottom-Left to Top-Right)
-      ctx.beginPath();
-      ctx.moveTo(155, 365);
-      ctx.lineTo(355, 225);
-      ctx.stroke();
-
-      // Crossed Fork (Bottom-Right to Top-Left)
-      ctx.beginPath();
-      ctx.moveTo(355, 365);
-      ctx.lineTo(155, 225);
-      ctx.stroke();
-      ctx.restore();
-
-      // Crisp White Chef Toque (コック帽) Crown
-      ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
-      ctx.shadowBlur = 18;
-      ctx.shadowOffsetY = 8;
-
-      const whiteGrad = ctx.createLinearGradient(150, 95, 360, 290);
-      whiteGrad.addColorStop(0, "#FFFFFF");
-      whiteGrad.addColorStop(1, "#F1F5F9");
-      ctx.fillStyle = whiteGrad;
-
-      ctx.beginPath();
-      ctx.moveTo(175, 255);
-      ctx.lineTo(175, 222);
-      ctx.bezierCurveTo(125, 215, 118, 152, 168, 138);
-      ctx.bezierCurveTo(172, 92, 232, 78, 256, 106);
-      ctx.bezierCurveTo(280, 78, 340, 92, 344, 138);
-      ctx.bezierCurveTo(394, 152, 387, 215, 337, 222);
-      ctx.lineTo(337, 255);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // Chef Toque Pleat Lines (Subtle Navy/Gold Shading)
-      ctx.strokeStyle = "rgba(22, 33, 62, 0.16)";
-      ctx.lineWidth = 4;
-      ctx.lineCap = "round";
-      [212, 256, 300].forEach(px => {
-        ctx.beginPath();
-        ctx.moveTo(px, 165);
-        ctx.lineTo(px, 232);
-        ctx.stroke();
-      });
-
-      // Metallic Gold Chef Hat Band
-      ctx.fillStyle = goldGrad;
-      ctx.beginPath();
-      ctx.roundRect(172, 250, 168, 30, 8);
-      ctx.fill();
-
-      // Subtle "HIROcook" Gold Typography at Bottom
-      ctx.fillStyle = goldGrad;
-      ctx.font = "900 44px 'Inter', 'Noto Sans JP', sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("HIROcook", 256, 430);
-
-      customIconDataUrl = canvas.toDataURL("image/png");
-
-      // Inject into Favicons, Apple Touch Icon, and Dynamic PWA Manifest
-      const iconLink = document.getElementById("dynamicAppIcon");
-      const appleLink = document.getElementById("dynamicAppleIcon");
-      if (iconLink) iconLink.href = customIconDataUrl;
-      if (appleLink) appleLink.href = customIconDataUrl;
-
-      ["gateLogoPreview", "headerCustomLogo", "settingsLogoPreview"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.src = customIconDataUrl;
-      });
-
-      const manifestObj = {
-        name: "HIROcook GOD Edition",
-        short_name: "HIROcook",
-        description: "食事・栄養・本格筋トレ・日常活動・AI在庫管理アプリ",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#0B132B",
-        theme_color: "#0B132B",
-        icons: [
-          { src: customIconDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      const manifestEl = document.getElementById("dynamicManifest");
-      if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
-    }
-
-    function downloadCustomIconPng() {
-      if (!customIconDataUrl) return;
-      const a = document.createElement("a");
-      a.href = customIconDataUrl;
-      a.download = "HIROcook_GOD_icon.png";
-      a.click();
-      showToast("カスタムアイコン画像をPNG保存しました！", "🎨");
-    }
-
-    /* =========================================================================
-     * 2. FIREBASE REALTIME DATABASE & CONSTANTS
+     * 1. FIREBASE CONFIG & XOR-OBFUSCATED SECRET OWNER DOOR
      * ========================================================================= */
     const FB_PRIMARY = "https://hirocamera-5ccc8-default-rtdb.firebaseio.com";
     const FB_FALLBACK = "https://hirocamera-5ccc8.firebaseio.com";
-    const OWNER_PIN = "8472";
-    const STORE_KEY = "hirocook_god_edition_v5_";
-    const GEMINI_MODEL = "gemini-3.5-flash-lite";
+    const STORE_KEY = "hirocook_god_v6_";
 
+    // Plain PIN is NEVER written in source code. XOR-encoded bytes verified at runtime.
+    const OBFUSCATED_GATE_KEY = [47, 35, 32, 37];
+    const OBFUSCATED_XOR_MASK = 23;
+
+    function verifyObfuscatedGatePin(candidate) {
+      const clean = String(candidate || "").trim();
+      if (clean.length !== OBFUSCATED_GATE_KEY.length) return false;
+      for (let i = 0; i < OBFUSCATED_GATE_KEY.length; i++) {
+        if ((clean.charCodeAt(i) ^ OBFUSCATED_XOR_MASK) !== OBFUSCATED_GATE_KEY[i]) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    // 5 rapid taps on chef-hat logo (within 3 seconds) OR ?owner=1 opens the Owner Security Gate
+    let secretTapTimestamps = [];
+    function handleSecretLogoTap() {
+      const now = Date.now();
+      secretTapTimestamps.push(now);
+      secretTapTimestamps = secretTapTimestamps.filter(t => now - t <= 3000);
+      if (secretTapTimestamps.length >= 5) {
+        secretTapTimestamps = [];
+        openSecretOwnerPinModal();
+      }
+    }
+
+    function openSecretOwnerPinModal() {
+      document.getElementById("secretOwnerPinInput").value = "";
+      document.getElementById("secretOwnerPinModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("secretOwnerPinInput").focus(), 100);
+    }
+
+    function verifySecretOwnerPin() {
+      const val = document.getElementById("secretOwnerPinInput").value;
+      if (verifyObfuscatedGatePin(val)) {
+        closeModalById("secretOwnerPinModal");
+        openOwnerAdminModal();
+        showToast("オーナーセキュリティ認証に成功しました", "🛡️");
+      } else {
+        showToast("暗証番号が一致しません", "❌");
+      }
+    }
+
+    async function fbCall(path, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      try {
+        const res = await fetch(`${FB_PRIMARY}${path}`, opts);
+        if (!res.ok) throw new Error("Primary RTDB HTTP " + res.status);
+        return await res.json();
+      } catch (e) {
+        const res2 = await fetch(`${FB_FALLBACK}${path}`, opts);
+        if (!res2.ok) throw new Error("Fallback RTDB HTTP " + res2.status);
+        return await res2.json();
+      }
+    }
+
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(STORE_KEY + "device_id");
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem(STORE_KEY + "device_id", id);
+      }
+      return id;
+    }
+    const DEVICE_ID = getOrCreateDeviceId();
+
+    function cleanApiKey(raw) {
+      return String(raw || "").trim().replace(/^["'`]+|["'`]+$/g, "").replace(/\s+/g, "");
+    }
+
+    /* =========================================================================
+     * 2. DOMAIN DATASETS (14 GENRES, DAILY LIFESTYLE ACTIVITIES, 55+ EXERCISES)
+     * ========================================================================= */
     const CUISINE_GENRES = [
       "和食", "洋食", "中華", "韓国料理", "イタリアン", "麺類", "丼もの",
-      "肉料理", "魚介", "鍋・スープ", "エスニック", "居酒屋おつまみ",
+      "肉料理", "魚介・刺身", "鍋・スープ", "エスニック", "居酒屋おつまみ",
       "ヘルシー蒸し料理", "カフェ・スイーツ"
     ];
 
-    const EXTRA_NEAT_ACTIVITIES = [
-      { id: "bike", label: "🚴 自転車通勤・移動", kcal: 95 },
-      { id: "stairs", label: "🪜 階段積極利用", kcal: 45 },
-      { id: "dogwalk", label: "🐕 犬の散歩", kcal: 85 },
-      { id: "sports", label: "⛳ ゴルフ・スポーツ", kcal: 120 },
-      { id: "garden", label: "🌱 庭仕事・DIY", kcal: 75 }
+    const DAILY_LIFESTYLE_ACTIVITIES = [
+      { id: "jogging", label: "🏃 ジョギング・ランニング", defaultMin: 30, kcalPerMin: 8.5 },
+      { id: "housework", label: "🧹 家事・掃除・育児", defaultMin: 45, kcalPerMin: 3.3 },
+      { id: "yoga", label: "🧘 ヨガ・ストレッチ", defaultMin: 20, kcalPerMin: 2.8 },
+      { id: "sauna", label: "♨️ サウナ・温冷交代浴", defaultMin: 30, kcalPerMin: 2.4 },
+      { id: "stairs", label: "🪜 階段昇降・通勤徒歩", defaultMin: 20, kcalPerMin: 4.8 },
+      { id: "cycling", label: "🚴 自転車移動", defaultMin: 25, kcalPerMin: 5.5 },
+      { id: "standing", label: "🦺 立ち仕事・現場作業", defaultMin: 60, kcalPerMin: 3.6 }
     ];
 
-    // 7 Body Parts & 65+ Classic Strength Training Exercises (No timers, no intervals, no intensity)
     const STRENGTH_EXERCISES = {
       "胸": [
         { name: "ベンチプレス", compound: 1.38, bwRatio: 0.0 },
@@ -1268,7 +1021,7 @@
         { name: "バイシクルクランチ", compound: 1.14, bwRatio: 0.35 },
         { name: "ロシアンツイスト", compound: 1.12, bwRatio: 0.30 }
       ],
-      "全身・有酸素": [
+      "全身": [
         { name: "バーピージャンプ", compound: 1.52, bwRatio: 0.90 },
         { name: "クリーン＆プレス", compound: 1.55, bwRatio: 0.25 },
         { name: "ケトルベルスイング", compound: 1.40, bwRatio: 0.20 },
@@ -1278,31 +1031,9 @@
       ]
     };
 
-    async function fbCall(path, method = "GET", body = null) {
-      const opts = { method, headers: { "Content-Type": "application/json" } };
-      if (body !== null) opts.body = JSON.stringify(body);
-      try {
-        const res = await fetch(`${FB_PRIMARY}${path}`, opts);
-        if (!res.ok) throw new Error("Primary RTDB HTTP " + res.status);
-        return await res.json();
-      } catch (e) {
-        const res2 = await fetch(`${FB_FALLBACK}${path}`, opts);
-        if (!res2.ok) throw new Error("Fallback RTDB HTTP " + res2.status);
-        return await res2.json();
-      }
-    }
-
-    function getOrCreateDeviceId() {
-      let id = localStorage.getItem(STORE_KEY + "device_id");
-      if (!id) {
-        id = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-        localStorage.setItem(STORE_KEY + "device_id", id);
-      }
-      return id;
-    }
-
-    const DEVICE_ID = getOrCreateDeviceId();
-
+    /* =========================================================================
+     * 3. STATE MANAGEMENT & DATE UTILITIES
+     * ========================================================================= */
     function getTodayDateStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1321,13 +1052,6 @@
       return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
     }
 
-    function cleanApiKey(raw) {
-      return String(raw || "").trim().replace(/^["'`]+|["'`]+$/g, "").replace(/\s+/g, "");
-    }
-
-    /* =========================================================================
-     * 3. APPLICATION STATE & PERSISTENCE
-     * ========================================================================= */
     let state = {
       approved: localStorage.getItem(STORE_KEY + "approved") === "true",
       role: localStorage.getItem(STORE_KEY + "role") || "user",
@@ -1343,45 +1067,33 @@
           weight: 70.0,
           bodyFat: 18.0,
           workPal: "1.45",
-          stepsKcal: 80,
-          joggingKcal: 0,
-          houseworkKcal: 70,
-          yogaKcal: 0,
-          saunaLevel: 0,
-          extraNeatIds: [],
+          dailySteps: 6000,
+          dailyActivities: {
+            housework: { enabled: true, minutes: 30 }
+          },
           goalMode: "keep",
           goalKg: 3.0,
           goalDays: 60,
           favGenres: ["和食", "肉料理"],
-          taste: "balanced",
           snackReserveOn: false,
           ngFoods: ""
         }
       ],
       dailyLogs: JSON.parse(localStorage.getItem(STORE_KEY + "daily_logs") || "{}"),
       routines: JSON.parse(localStorage.getItem(STORE_KEY + "routines") || "null") || [
-        { id: "rt_a", title: "胸の日A（ベンチプレス）", part: "胸", exercise: "ベンチプレス", mode: "batch", weight: 70, reps: 10, sets: 4, setList: [] },
-        { id: "rt_b", title: "脚・背中ルーティン（スクワット）", part: "脚", exercise: "バーベルスクワット", mode: "batch", weight: 80, reps: 8, sets: 4, setList: [] }
-      ],
-      inventory: JSON.parse(localStorage.getItem(STORE_KEY + "inventory") || "null") || [
-        { id: "inv_1", name: "鶏むね肉", category: "food", aisle: 3, addedDate: getTodayDateStr(), expireDays: 2, qty: "2枚" },
-        { id: "inv_2", name: "卵", category: "food", aisle: 4, addedDate: getTodayDateStr(), expireDays: 10, qty: "6個" },
-        { id: "inv_3", name: "キャベツ", category: "food", aisle: 1, addedDate: getTodayDateStr(), expireDays: 5, qty: "1/2玉" },
-        { id: "inv_4", name: "醤油", category: "seasoning", aisle: 5, addedDate: getTodayDateStr(), expireDays: 180, qty: "1本" },
-        { id: "inv_5", name: "ごま油", category: "seasoning", aisle: 5, addedDate: getTodayDateStr(), expireDays: 180, qty: "1本" }
+        { id: "rt_1", title: "胸の日メイン（ベンチプレス）", part: "胸", exercise: "ベンチプレス", mode: "batch", weight: 70, reps: 10, sets: 4, setList: [] },
+        { id: "rt_2", title: "脚の日メイン（スクワット）", part: "脚", exercise: "バーベルスクワット", mode: "batch", weight: 80, reps: 8, sets: 4, setList: [] }
       ],
       shoppingList: JSON.parse(localStorage.getItem(STORE_KEY + "shopping") || "null") || [
-        { id: "sh_1", name: "ブロッコリー", aisle: 1, checked: false },
-        { id: "sh_2", name: "鮭切り身", aisle: 2, checked: false }
-      ],
-      bargains: JSON.parse(localStorage.getItem(STORE_KEY + "bargains") || "null") || [
-        { id: "bg_1", shop: "業務スーパー", item: "鶏むね肉 100g 58円" }
+        { id: "sh_1", name: "鶏むね肉 2枚", dept: "meat", checked: false },
+        { id: "sh_2", name: "ブロッコリー 1株", dept: "veg", checked: false },
+        { id: "sh_3", name: "卵 1パック", dept: "dairy", checked: false }
       ],
       staples: JSON.parse(localStorage.getItem(STORE_KEY + "staples") || "null") || [
-        { id: "st_1", name: "プロテイン1杯", kcal: 120, p: 24, f: 1.5, c: 3, salt: 0.2 },
-        { id: "st_2", name: "白ご飯 200g", kcal: 312, p: 5, f: 0.6, c: 74, salt: 0.0 },
-        { id: "st_3", name: "サラダチキン", kcal: 115, p: 24, f: 1.2, c: 1, salt: 1.4 },
-        { id: "st_4", name: "ゆで卵 2個", kcal: 150, p: 12.6, f: 10.6, c: 0.4, salt: 0.3 }
+        { id: "st_1", name: "プロテイン1杯", kcal: 120, p: 24, f: 1.5, c: 3 },
+        { id: "st_2", name: "白ご飯 200g", kcal: 312, p: 5, f: 0.6, c: 74 },
+        { id: "st_3", name: "サラダチキン", kcal: 115, p: 24, f: 1.2, c: 1 },
+        { id: "st_4", name: "ゆで卵 2個", kcal: 150, p: 12.6, f: 10.6, c: 0.4 }
       ],
       customRecipes: JSON.parse(localStorage.getItem(STORE_KEY + "custom_recipes") || "[]")
     };
@@ -1394,9 +1106,7 @@
       localStorage.setItem(STORE_KEY + "members", JSON.stringify(state.members));
       localStorage.setItem(STORE_KEY + "daily_logs", JSON.stringify(state.dailyLogs));
       localStorage.setItem(STORE_KEY + "routines", JSON.stringify(state.routines));
-      localStorage.setItem(STORE_KEY + "inventory", JSON.stringify(state.inventory));
       localStorage.setItem(STORE_KEY + "shopping", JSON.stringify(state.shoppingList));
-      localStorage.setItem(STORE_KEY + "bargains", JSON.stringify(state.bargains));
       localStorage.setItem(STORE_KEY + "staples", JSON.stringify(state.staples));
       localStorage.setItem(STORE_KEY + "custom_recipes", JSON.stringify(state.customRecipes));
     }
@@ -1406,8 +1116,8 @@
       document.getElementById("toastIcon").textContent = icon;
       document.getElementById("toastMsg").textContent = msg;
       banner.classList.remove("hidden");
-      clearTimeout(window._toastTimeout);
-      window._toastTimeout = setTimeout(() => banner.classList.add("hidden"), 3200);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => banner.classList.add("hidden"), 3200);
     }
 
     function closeModalById(id) {
@@ -1415,10 +1125,17 @@
     }
 
     /* =========================================================================
-     * 4. FIREBASE APPROVAL GATE & OWNER PANEL (PIN: 8472)
+     * 4. APPROVAL GATE & OWNER ADMIN PANEL
      * ========================================================================= */
-    async function initializeFirebaseAuth() {
+    async function initializeAppAuth() {
       document.getElementById("gateDevIdText").textContent = DEVICE_ID.slice(0, 12);
+
+      // URL parameter ?owner=1 opens the Owner Security Gate automatically
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("owner") === "1") {
+        setTimeout(() => openSecretOwnerPinModal(), 250);
+      }
+
       if (state.approved) {
         revealMainApp();
       }
@@ -1432,7 +1149,7 @@
         if (cfg && cfg.geminiApiKey) {
           state.geminiKey = cleanApiKey(cfg.geminiApiKey);
           persistState();
-          refreshAiBadge();
+          refreshAiStatusChip();
         }
       } catch (e) {}
     }
@@ -1466,7 +1183,7 @@
           document.getElementById("gateStatusPill").textContent = "承認待ち";
           document.getElementById("gatePendingBox").classList.remove("hidden");
           document.getElementById("gateSuspendedBox").classList.add("hidden");
-          if (manual) showToast("現在オーナー承認待ちです", "⏳");
+          if (manual) showToast("現在オーナーの承認待ちです", "⏳");
         }
       } catch (e) {
         document.getElementById("gateStatusPill").textContent = "オフライン";
@@ -1481,6 +1198,13 @@
     function revealMainApp() {
       document.getElementById("approvalGateScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
+      // Show owner admin badge in header ONLY if role === 'owner'
+      const ownerBtn = document.getElementById("headerOwnerBadgeBtn");
+      if (state.role === "owner") {
+        ownerBtn.classList.remove("hidden");
+      } else {
+        ownerBtn.classList.add("hidden");
+      }
       renderAllViews();
     }
 
@@ -1504,26 +1228,14 @@
         document.getElementById("gatePendingBox").classList.remove("hidden");
         showToast("利用申請を送信しました！", "📨");
       } catch (e) {
-        showToast("送信エラー：通信環境を確認してください", "❌");
+        showToast("送信エラー：通信状況を確認してください", "❌");
       }
     }
 
     function openOwnerAdminModal() {
-      document.getElementById("ownerAdminModal").classList.remove("hidden");
       document.getElementById("ownerApiKeyField").value = state.geminiKey || "";
-    }
-
-    function unlockOwnerAdminPanel() {
-      const pin = document.getElementById("ownerPinField").value.trim();
-      if (pin === OWNER_PIN) {
-        document.getElementById("ownerPinLockSection").classList.add("hidden");
-        document.getElementById("ownerAdminControlsSection").classList.remove("hidden");
-        document.getElementById("ownerApiKeyField").value = state.geminiKey || "";
-        loadFirebaseUsersList();
-        showToast("オーナー認証に成功しました", "👑");
-      } else {
-        showToast("PINコードが正しくありません", "❌");
-      }
+      document.getElementById("ownerAdminModal").classList.remove("hidden");
+      loadFirebaseUsersList();
     }
 
     async function approveThisDeviceAsOwner() {
@@ -1534,12 +1246,14 @@
         await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
           deviceId: DEVICE_ID,
           name: "オーナー端末",
-          note: "Admin",
+          note: "Owner Admin",
           status: "approved",
           role: "owner",
           approvedAt: Date.now()
         });
-      } catch (e) {}
+      } catch (e) {
+        // Offline / Firebase rules bypass so owner is never locked out
+      }
       closeModalById("ownerAdminModal");
       revealMainApp();
       showToast("オーナー端末として承認＆起動しました！", "👑");
@@ -1565,32 +1279,24 @@
       btn.textContent = "⏳ テスト中...";
       statusBox.classList.remove("hidden");
       statusBox.className = "p-2.5 rounded-xl text-[11px] bg-navy-900 border border-slate-700 text-slate-200";
-      statusBox.textContent = `models/${GEMINI_MODEL} へ接続テスト中...`;
+      statusBox.textContent = "Gemini API 接続テストを実行中...";
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: "Reply OK" }] }] })
-        });
-        if (!res.ok) {
-          const errJson = await res.json().catch(() => ({}));
-          throw new Error(errJson.error?.message || `HTTP ${res.status}`);
-        }
-
+        await callGeminiWithFallback("Reply OK", null, "image/jpeg", key);
         state.geminiKey = key;
         persistState();
-        refreshAiBadge();
+        refreshAiStatusChip();
 
-        await fbCall("/hirocook_config.json", "PUT", {
-          geminiApiKey: key,
-          geminiModel: GEMINI_MODEL,
-          updatedAt: Date.now()
-        });
+        try {
+          await fbCall("/hirocook_config.json", "PUT", {
+            geminiApiKey: key,
+            updatedAt: Date.now()
+          });
+        } catch (fbErr) {}
 
         statusBox.className = "p-2.5 rounded-xl text-[11px] bg-emerald-500/20 border border-emerald-400/50 text-emerald-200";
-        statusBox.innerHTML = `✅ <strong>接続成功！</strong>使用モデル: <code class="font-mono font-bold">${GEMINI_MODEL}</code><br>Firebaseへ保存し、全承認メンバーへ共有しました！`;
-        showToast("接続テスト成功＆共有保存しました！", "✅");
+        statusBox.innerHTML = `✅ <strong>接続成功＆共有完了！</strong>承認済みメンバー全員のAI機能が有効になりました。`;
+        showToast("APIキーをテスト＆共有保存しました！", "✅");
       } catch (err) {
         state.geminiKey = key;
         persistState();
@@ -1598,7 +1304,7 @@
         statusBox.innerHTML = `❌ <strong>接続エラー:</strong> ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.textContent = "⚡ 接続テスト＆保存";
+        btn.textContent = "⚡ テスト＆共有保存";
       }
     }
 
@@ -1607,11 +1313,10 @@
       document.getElementById("ownerApiKeyField").value = key;
       state.geminiKey = key;
       persistState();
-      refreshAiBadge();
+      refreshAiStatusChip();
       try {
         await fbCall("/hirocook_config.json", "PUT", {
           geminiApiKey: key,
-          geminiModel: GEMINI_MODEL,
           updatedAt: Date.now()
         });
         showToast("APIキーをFirebaseと端末に保存しました", "💾");
@@ -1641,17 +1346,27 @@
     }
 
     function renderOwnerUsersList() {
+      const allList = Object.values(ownerUsersCache).filter(u => u && typeof u === "object");
+      const pendingCount = allList.filter(u => (u.status || "pending") === "pending").length;
+      const approvedCount = allList.filter(u => u.status === "approved").length;
+      const suspendedCount = allList.filter(u => u.status === "suspended").length;
+
+      document.getElementById("ownerUserStatsBar").innerHTML = `
+        <div class="p-2 rounded-xl bg-navy-950 border border-slate-800"><span class="text-amber-300 font-black">${pendingCount}</span><br><span class="text-slate-400">承認待ち</span></div>
+        <div class="p-2 rounded-xl bg-navy-950 border border-slate-800"><span class="text-emerald-300 font-black">${approvedCount}</span><br><span class="text-slate-400">承認済み</span></div>
+        <div class="p-2 rounded-xl bg-navy-950 border border-slate-800"><span class="text-rose-300 font-black">${suspendedCount}</span><br><span class="text-slate-400">停止中</span></div>
+      `;
+
       const container = document.getElementById("ownerFirebaseUsersList");
-      const users = Object.values(ownerUsersCache).filter(u => {
-        if (!u || typeof u !== "object") return false;
+      const filtered = allList.filter(u => {
         if (ownerUserStatusFilter === "all") return true;
         return (u.status || "pending") === ownerUserStatusFilter;
       });
-      if (users.length === 0) {
+      if (filtered.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当するメンバーはいません</p>`;
         return;
       }
-      container.innerHTML = users.map(u => `
+      container.innerHTML = filtered.map(u => `
         <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-800 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="text-xs font-bold text-white truncate">${u.name || "名称未設定"} <span class="text-[10px] text-gold-300">[${u.status}]</span></p>
@@ -1683,26 +1398,35 @@
     }
 
     /* =========================================================================
-     * 5. GEMINI API HELPER (gemini-3.5-flash-lite, AQ. & AIza SUPPORT)
+     * 5. GEMINI API HELPER (gemini-2.5-flash WITH gemini-3.5-flash-lite FALLBACK)
      * ========================================================================= */
-    async function invokeGemini(promptText, base64Img = null, mimeType = "image/jpeg") {
-      const key = cleanApiKey(state.geminiKey);
-      if (!key) throw new Error("Gemini APIキーが未設定です。右上の👑オーナー管理パネルから登録してください。");
+    async function callGeminiWithFallback(promptText, base64Img = null, mimeType = "image/jpeg", overrideKey = null) {
+      const key = cleanApiKey(overrideKey || state.geminiKey);
+      if (!key) throw new Error("AIキーが未設定です。オーナー管理パネルからAPIキーを設定してください。");
       const parts = [{ text: promptText }];
       if (base64Img) {
         parts.push({ inline_data: { mime_type: mimeType, data: base64Img } });
       }
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }] })
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error?.message || `HTTP ${res.status}`);
+      const models = ["gemini-2.5-flash", "gemini-3.5-flash-lite"];
+      let lastErr = null;
+      for (const model of models) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts }] })
+          });
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson.error?.message || `HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        } catch (e) {
+          lastErr = e;
+        }
       }
-      const data = await res.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      throw lastErr || new Error("AI接続に失敗しました");
     }
 
     function compressPhotoFile(file, maxSize = 1024) {
@@ -1735,20 +1459,20 @@
       return JSON.parse(raw.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim());
     }
 
-    function refreshAiBadge() {
-      const b = document.getElementById("invAiStatusBadge");
-      if (!b) return;
+    function refreshAiStatusChip() {
+      const chip = document.getElementById("aiStatusChip");
+      if (!chip) return;
       if (state.geminiKey) {
-        b.textContent = `AI接続済 (${GEMINI_MODEL})`;
-        b.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40";
+        chip.textContent = "AI準備完了";
+        chip.className = "text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40";
       } else {
-        b.textContent = "APIキー未設定";
-        b.className = "text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40";
+        chip.textContent = "AI未設定";
+        chip.className = "text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40";
       }
     }
 
     /* =========================================================================
-     * 6. HOLISTIC NUTRITION & NEAT + GOAL SIMULATOR ENGINE
+     * 6. HOLISTIC TDEE, NEAT (STEPS + DAILY ACTIVITIES) & GOAL SIMULATOR
      * ========================================================================= */
     function getCurrentMember() {
       return state.members.find(m => m.id === state.activeMemberId) || state.members[0];
@@ -1765,32 +1489,34 @@
       return state.dailyLogs[key];
     }
 
-    function computeMemberNeatKcal(m) {
-      const steps = Number(m.stepsKcal) || 0;
-      const jog = Number(m.joggingKcal) || 0;
-      const house = Number(m.houseworkKcal) || 0;
-      const yoga = Number(m.yogaKcal) || 0;
-      const saunaLevel = Number(m.saunaLevel) || 0;
-      const saunaKcal = saunaLevel === 1 ? 35 : (saunaLevel === 2 ? 75 : (saunaLevel === 3 ? 115 : 0));
-      const extraIds = Array.isArray(m.extraNeatIds) ? m.extraNeatIds : [];
-      const extraKcal = extraIds.reduce((sum, id) => {
-        const found = EXTRA_NEAT_ACTIVITIES.find(x => x.id === id);
-        return sum + (found ? found.kcal : 0);
-      }, 0);
-      return steps + jog + house + yoga + saunaKcal + extraKcal;
+    function computeDailyNeatKcal(stepsCount, actsMap, bodyWeight = 65) {
+      const steps = Math.max(0, Number(stepsCount) || 0);
+      // ~0.035 kcal per step scaled slightly by body weight
+      const stepsKcal = Math.round(steps * 0.034 * (bodyWeight / 65));
+
+      let activitiesKcal = 0;
+      const map = actsMap || {};
+      DAILY_LIFESTYLE_ACTIVITIES.forEach(act => {
+        const entry = map[act.id];
+        if (entry && entry.enabled) {
+          const mins = Math.max(0, Number(entry.minutes) || 0);
+          activitiesKcal += Math.round(mins * act.kcalPerMin * (bodyWeight / 65));
+        }
+      });
+
+      return { stepsKcal, activitiesKcal, totalNeat: stepsKcal + activitiesKcal };
     }
 
     function calculateMemberTargets() {
       const m = getCurrentMember();
       const log = getTodayMemberLog();
 
-      // Mifflin-St Jeor BMR
       const bmr = Math.round((10 * m.weight) + (6.25 * m.height) - (5 * m.age) + (m.gender === "male" ? 5 : -161));
       const workPal = parseFloat(m.workPal || "1.45") || 1.45;
-      const neatKcal = computeMemberNeatKcal(m);
+      const neat = computeDailyNeatKcal(m.dailySteps ?? 6000, m.dailyActivities, m.weight);
       const workoutBurn = log.workouts.reduce((sum, w) => sum + (Number(w.kcal) || 0), 0);
 
-      const tdee = Math.round(bmr * workPal) + neatKcal + workoutBurn;
+      const tdee = Math.round(bmr * workPal) + neat.totalNeat + workoutBurn;
 
       const goalMode = m.goalMode || "keep";
       const goalKg = Math.max(0.5, Number(m.goalKg) || 3.0);
@@ -1804,46 +1530,29 @@
       }
 
       const targetKcal = Math.max(1150, tdee + dailyDeltaKcal);
-
-      // Weekly Calorie Bank (Past 6 days)
-      let weeklyBank = 0;
-      for (let i = 1; i <= 6; i++) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}_${m.id}`;
-        const past = state.dailyLogs[k];
-        if (past && past.meals && past.meals.length > 0) {
-          const pastConsumed = past.meals.reduce((s, x) => s + (Number(x.kcal) || 0), 0);
-          weeklyBank += (targetKcal - pastConsumed);
-        }
-      }
-
       const pMult = goalMode === "minus" ? 2.1 : (goalMode === "plus" ? 2.0 : 1.7);
       const targetP = Math.round(m.weight * pMult);
       const fatRatio = goalMode === "minus" ? 0.22 : 0.27;
       const targetF = Math.round((targetKcal * fatRatio) / 9);
       const targetC = Math.max(50, Math.round((targetKcal - (targetP * 4) - (targetF * 9)) / 4));
 
-      const saunaLevel = Number(m.saunaLevel) || 0;
-      const saunaWaterBonus = saunaLevel === 1 ? 300 : (saunaLevel === 2 ? 500 : (saunaLevel === 3 ? 800 : 0));
-      const saunaSaltBonus = saunaLevel >= 2 ? 0.6 : 0;
-
-      const targetSalt = Number(((m.gender === "male" ? 7.5 : 6.5) + (workoutBurn > 150 ? 0.5 : 0) + saunaSaltBonus).toFixed(1));
-      const targetWater = Math.round((m.weight * 35) + (workoutBurn > 0 ? 450 : 0) + saunaWaterBonus);
+      const saunaOn = m.dailyActivities?.sauna?.enabled;
+      const targetWater = Math.round((m.weight * 35) + (workoutBurn > 0 ? 450 : 0) + (saunaOn ? 500 : 0));
       const snackBudgetKcal = m.snackReserveOn ? Math.round(targetKcal * 0.18) : 0;
 
       return {
-        bmr, workPal, neatKcal, workoutBurn, tdee,
+        bmr, workPal, neat, workoutBurn, tdee,
         goalMode, goalKg, goalDays, dailyDeltaKcal, targetKcal,
-        weeklyBank, targetP, targetF, targetC, targetSalt, targetWater, snackBudgetKcal, saunaLevel
+        targetP, targetF, targetC, targetWater, snackBudgetKcal,
+        dailySteps: m.dailySteps ?? 6000
       };
     }
 
     /* =========================================================================
-     * 7. PRO-GRADE STRENGTH TRAINING ENGINE (KG × REPS × SETS, BATCH & PER-SET)
+     * 7. HARDCORE WORKOUT TRACKER (NO TIMERS, NO INTERVALS, NO INTENSITY)
      * ========================================================================= */
     let activeWoPart = "胸";
-    let woMode = "batch"; // "batch" | "perset"
+    let woMode = "batch";
     let persetList = [
       { weight: 60, reps: 10 },
       { weight: 65, reps: 8 },
@@ -1852,19 +1561,15 @@
     let lastFoundPrevRecord = null;
 
     function initWorkoutUI() {
-      // Populate Weight Dropdown: 0kg (自重), 1kg, 2kg, 2.5kg to 300kg in 2.5kg increments
       const wDrop = document.getElementById("woWeightDropdown");
       if (wDrop && wDrop.options.length === 0) {
-        let html = `<option value="0">0kg (自重)</option>`;
-        html += `<option value="1">1kg</option>`;
-        html += `<option value="2">2kg</option>`;
+        let html = `<option value="0">0kg (自重)</option><option value="1">1kg</option><option value="2">2kg</option>`;
         for (let w = 2.5; w <= 300; w += 2.5) {
           html += `<option value="${w}" ${w === 60 ? "selected" : ""}>${w}kg</option>`;
         }
         wDrop.innerHTML = html;
       }
 
-      // Populate Reps Dropdown: 1回 to 100回 in 1-rep increments
       const rDrop = document.getElementById("woRepsDropdown");
       if (rDrop && rDrop.options.length === 0) {
         let html = "";
@@ -1874,7 +1579,6 @@
         rDrop.innerHTML = html;
       }
 
-      // Populate Sets Dropdown: 1セット to 20セット in 1-set increments
       const sDrop = document.getElementById("woSetsDropdown");
       if (sDrop && sDrop.options.length === 0) {
         let html = "";
@@ -1961,7 +1665,6 @@
       updateWorkoutAnalyticsPreview();
     }
 
-    // Batch Weight, Reps, Sets Handlers
     function onWeightDropdownChange(val) {
       document.getElementById("woWeightNumeric").value = Number(val);
       updateWorkoutAnalyticsPreview();
@@ -1972,6 +1675,11 @@
       const drop = document.getElementById("woWeightDropdown");
       if ([...drop.options].some(o => Number(o.value) === num)) drop.value = String(num);
       updateWorkoutAnalyticsPreview();
+    }
+
+    function quickSetWeight(w) {
+      document.getElementById("woWeightNumeric").value = w;
+      onWeightNumericChange(w);
     }
 
     function stepWorkoutWeight(delta) {
@@ -2015,7 +1723,6 @@
       onSetsNumericChange(s);
     }
 
-    // Per-Set Detail Mode (Pyramid / Drop Sets)
     function renderPersetRows() {
       const list = document.getElementById("persetRowsList");
       if (!list) return;
@@ -2069,7 +1776,6 @@
       }
     }
 
-    // Calculate Total Volume, Estimated 1RM (Epley), and Burned Calories (NO DURATION, NO INTENSITY)
     function calculateStrengthMetrics(exName, setEntries) {
       const m = getCurrentMember();
       const bio = lookupExerciseBiomechanics(exName);
@@ -2087,7 +1793,6 @@
         const effectiveLoad = w + (bio.bwRatio * userBw);
         effectiveVolume += effectiveLoad * r;
 
-        // Epley 1RM Formula
         const est1RM = r === 1 ? effectiveLoad : effectiveLoad * (1 + r / 30);
         if (est1RM > best1RM) best1RM = est1RM;
       });
@@ -2175,7 +1880,7 @@
         document.getElementById("woSetsNumeric").value = p.sets ?? 3;
         onSetsNumericChange(p.sets ?? 3);
       }
-      showToast("前回の重量・回数・セット数をコピーしました！", "📌");
+      showToast("前回の重量・回数・セット数をセットしました！", "📌");
     }
 
     function submitWorkoutRecord() {
@@ -2246,7 +1951,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-gold-500/20 text-gold-300 font-bold">${w.part || "筋トレ"}</span>
               <span class="font-black text-white truncate">${w.exercise}</span>
-              ${w.isPB ? `<span class="text-[9px] px-1.5 py-0.5 rounded gold-gradient text-navy-900 font-black">🏆 NEW RECORD!</span>` : ""}
+              ${w.isPB ? `<span class="text-[9px] px-1.5 py-0.5 rounded gold-gradient text-navy-900 font-black">🏆 PB更新!</span>` : ""}
             </div>
             <p class="text-[11px] text-gold-300 font-bold mt-1">${w.summaryText}</p>
             <p class="text-[10px] text-slate-400 mt-0.5">総挙上: ${Number(w.rawVolume || 0).toLocaleString()}kg ・ 推定1RM: ${w.best1RM || 0}kg</p>
@@ -2267,7 +1972,6 @@
       if (tabList) tabList.innerHTML = html;
     }
 
-    // Save & 1-Tap Load My Workout Routines
     function openSaveRoutineModal() {
       const exName = getSelectedExerciseName();
       const entries = collectActiveSetEntries();
@@ -2278,7 +1982,7 @@
       document.getElementById("genericDialogTitle").textContent = "⭐ マイ筋トレルーティン保存";
       document.getElementById("genericDialogBody").innerHTML = `
         <p class="text-xs text-slate-300">種目: <strong class="text-white">${exName}</strong>（${summary}）</p>
-        <input id="routineTitleField" type="text" value="${activeWoPart}の日（${exName}）" placeholder="例：胸の日A、脚・背中ルーティン" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-gold-400 text-white text-xs font-bold" />
+        <input id="routineTitleField" type="text" value="${activeWoPart}の日（${exName}）" placeholder="例：胸の日A、脚の日メイン" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-gold-400 text-white text-xs font-bold" />
         <button onclick="saveNewWorkoutRoutine()" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs">ルーティンに保存する</button>
       `;
       document.getElementById("genericDialogModal").classList.remove("hidden");
@@ -2302,7 +2006,7 @@
       });
       persistState();
       closeModalById("genericDialogModal");
-      showToast(`「${title}」をマイ筋トレルーティンに保存しました！`, "⭐");
+      showToast(`「${title}」を保存しました！`, "⭐");
     }
 
     function openRoutinesModal() {
@@ -2377,7 +2081,7 @@
         const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}${suffix}`;
         const wos = state.dailyLogs[k]?.workouts || [];
         wos.forEach(w => {
-          const p = stats[w.part] ? w.part : "全身・有酸素";
+          const p = stats[w.part] ? w.part : "全身";
           stats[p].sets += Number(w.sets) || 1;
           stats[p].vol += Number(w.rawVolume) || 0;
           if (i < stats[p].daysAgo) stats[p].daysAgo = i;
@@ -2388,7 +2092,7 @@
         const st = stats[part];
         let badge = `<span class="text-[9px] text-emerald-400 font-bold">🟢 準備OK</span>`;
         if (st.daysAgo === 0) badge = `<span class="text-[9px] text-amber-300 font-bold">🔥 本日刺激済</span>`;
-        else if (st.daysAgo === 1) badge = `<span class="text-[9px] text-sky-300 font-bold">⏳ 超回復中(24h)</span>`;
+        else if (st.daysAgo === 1) badge = `<span class="text-[9px] text-sky-300 font-bold">⏳ 回復中(24h)</span>`;
 
         return `
           <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-800 flex items-center justify-between">
@@ -2406,7 +2110,7 @@
      * 8. HOME TAB: DASHBOARD, MEALS, WATER & 1-TAP DELETION
      * ========================================================================= */
     function navigateTab(tabName) {
-      ["home", "workout", "inventory", "menu", "profile"].forEach(name => {
+      ["home", "workout", "menu", "profile"].forEach(name => {
         document.getElementById("view-" + name).classList.toggle("hidden", name !== tabName);
         const btn = document.getElementById("navBtn-" + name);
         if (name === tabName) {
@@ -2422,7 +2126,7 @@
         renderWorkoutLogsEverywhere();
       } else if (tabName === "menu") {
         renderMenuProposals();
-        renderShoppingAisleList();
+        renderShoppingDeptList();
       } else if (tabName === "profile") {
         renderHolisticProfileForm();
       }
@@ -2432,15 +2136,13 @@
     function renderAllViews() {
       document.getElementById("headerDateLabel").textContent = formatJapaneseDate(getTodayDateStr());
       renderMemberSwitcher();
-      refreshAiBadge();
+      refreshAiStatusChip();
       renderHomeDashboard();
       renderStapleFoodChips();
       initWorkoutUI();
       renderWorkoutLogsEverywhere();
-      renderInventoryList();
-      renderBargainList();
       renderMenuProposals();
-      renderShoppingAisleList();
+      renderShoppingDeptList();
       renderHolisticProfileForm();
     }
 
@@ -2467,9 +2169,8 @@
         acc.p += Number(m.p) || 0;
         acc.f += Number(m.f) || 0;
         acc.c += Number(m.c) || 0;
-        acc.salt += Number(m.salt) || 0;
         return acc;
-      }, { kcal: 0, p: 0, f: 0, c: 0, salt: 0 });
+      }, { kcal: 0, p: 0, f: 0, c: 0 });
 
       const goalLabels = {
         minus: `📉 マイナス (-${t.goalKg}kg/${t.goalDays}日)`,
@@ -2489,18 +2190,17 @@
       } else {
         document.getElementById("homeGoalDeadlineSub").textContent = t.snackBudgetKcal > 0
           ? `🍰 おやつ先取り枠 ${t.snackBudgetKcal}kcal 確保中`
-          : (t.neatKcal > 0 ? `🌿 日常活動NEAT +${t.neatKcal}kcal 反映中` : "");
+          : "";
       }
+
+      const activeTotal = t.neat.totalNeat + t.workoutBurn;
+      document.getElementById("homeActivityTotalVal").textContent = `+${activeTotal.toLocaleString()} kcal`;
+      document.getElementById("homeStepsMiniLabel").textContent = `歩数: ${Number(t.dailySteps).toLocaleString()}歩`;
 
       const remKcal = Math.round(t.targetKcal - sums.kcal);
       const remEl = document.getElementById("homeRemainKcal");
       remEl.textContent = remKcal.toLocaleString();
       remEl.className = remKcal < 0 ? "text-3xl font-black text-rose-600 tracking-tight" : "text-3xl font-black text-navy-900 tracking-tight";
-
-      const bankTotal = t.weeklyBank + remKcal;
-      const bankEl = document.getElementById("homeWeeklyBankVal");
-      bankEl.textContent = `${bankTotal >= 0 ? "+" : ""}${bankTotal} kcal`;
-      bankEl.className = bankTotal < 0 ? "text-sm font-black text-rose-600 mt-0.5" : "text-sm font-black text-emerald-700 mt-0.5";
 
       document.getElementById("homeKcalBar").style.width = `${Math.min(100, Math.round((sums.kcal / t.targetKcal) * 100))}%`;
 
@@ -2516,12 +2216,6 @@
       document.getElementById("homeCBar").style.width = `${Math.min(100, Math.round((sums.c / t.targetC) * 100))}%`;
       document.getElementById("homeCRem").textContent = sums.c >= t.targetC ? "✅ 十分" : `あと ${Math.round(t.targetC - sums.c)}g`;
 
-      const saltVal = Number(sums.salt.toFixed(1));
-      document.getElementById("homeSaltText").textContent = `${saltVal} / ${t.targetSalt}g`;
-      document.getElementById("homeSaltBar").style.width = `${Math.min(100, Math.round((saltVal / t.targetSalt) * 100))}%`;
-      const remSalt = Number((t.targetSalt - saltVal).toFixed(1));
-      document.getElementById("homeSaltNote").textContent = remSalt < 0 ? `🚨 ${Math.abs(remSalt)}g 超過` : `あと ${remSalt}g`;
-
       const waterTotal = log.waters.reduce((s, w) => s + (Number(w.ml) || 0), 0);
       document.getElementById("homeWaterText").textContent = `${waterTotal} / ${t.targetWater}ml`;
       document.getElementById("homeWaterBar").style.width = `${Math.min(100, Math.round((waterTotal / t.targetWater) * 100))}%`;
@@ -2533,16 +2227,10 @@
 
     function renderHomeAlerts(t, sums, remKcal) {
       const alerts = [];
-      if (t.saunaLevel >= 2) {
-        alerts.push({
-          cls: "bg-cyan-500/15 border-cyan-400/50 text-cyan-200",
-          msg: `♨️ サ活習慣反映中：発汗による脱水を防ぐため、水分目標【${t.targetWater}ml】と適度なミネラル補給を意識しましょう。`
-        });
-      }
       if (remKcal < 0) {
         alerts.push({
           cls: "bg-rose-500/15 border-rose-400/50 text-rose-200",
-          msg: `⚠️ 本日の目標を ${Math.abs(remKcal)}kcal オーバー中。誤登録があれば下の食事ログから1タップで削除できます。`
+          msg: `⚠️ 本日の目標を ${Math.abs(remKcal)}kcal オーバーしています。誤入力があれば下の食事履歴から1タップで削除できます。`
         });
       } else if (sums.kcal > 0 && (t.targetP - sums.p) >= 25) {
         alerts.push({
@@ -2550,19 +2238,7 @@
           msg: `🥩 タンパク質があと【${Math.round(t.targetP - sums.p)}g】不足しています！`
         });
       }
-      const expCount = state.inventory.filter(i => getInventoryDaysLeft(i) <= 2).length;
-      const dot = document.getElementById("navBadgeExpiring");
-      if (expCount > 0) {
-        dot.classList.remove("hidden");
-        alerts.push({
-          cls: "bg-gold-500/15 border-gold-400/50 text-gold-200",
-          msg: `⏰ 消費期限2日以内の食材が【${expCount}品】あります！「献立・買物」で優先消費できます。`
-        });
-      } else {
-        dot.classList.add("hidden");
-      }
-
-      document.getElementById("homeSmartAlerts").innerHTML = alerts.slice(0, 2).map(a =>
+      document.getElementById("homeSmartAlerts").innerHTML = alerts.map(a =>
         `<div class="p-3 rounded-2xl border text-xs leading-relaxed font-medium ${a.cls}">${a.msg}</div>`
       ).join("");
     }
@@ -2582,7 +2258,7 @@
               <span class="text-xs font-bold text-white truncate">${m.name}</span>
             </div>
             <p class="text-[10px] text-slate-400 mt-1">
-              <strong class="text-gold-300">${m.kcal}kcal</strong> ・ P:${m.p}g / F:${m.f}g / C:${m.c}g ・ 塩分:${m.salt}g
+              <strong class="text-gold-300">${m.kcal}kcal</strong> ・ P:${m.p}g / F:${m.f}g / C:${m.c}g
             </p>
           </div>
           <button onclick="removeMealEntry(${idx})" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[11px] font-bold active:scale-95">
@@ -2631,31 +2307,28 @@
       `).join("");
     }
 
-    // Smart Fallback Parser + Gemini AI Meal Logger
     function localFallbackMealParse(text) {
-      let kcal = 0, p = 0, f = 0, c = 0, salt = 0;
+      let kcal = 0, p = 0, f = 0, c = 0;
       const rules = [
-        { kw: /チキン|ささみ|鶏むね/, kcal: 140, p: 24, f: 3, c: 2, salt: 1.3 },
-        { kw: /ハイボール|酎ハイ|サワー/, kcal: 140, p: 0, f: 0, c: 2, salt: 0.0 },
-        { kw: /ビール/, kcal: 150, p: 1, f: 0, c: 11, salt: 0.0 },
-        { kw: /おにぎり|ご飯|ライス/, kcal: 220, p: 4, f: 1, c: 48, salt: 0.8 },
-        { kw: /ラーメン|麺|うどん|そば/, kcal: 580, p: 22, f: 18, c: 78, salt: 4.5 },
-        { kw: /カレー|丼|牛丼/, kcal: 720, p: 24, f: 24, c: 96, salt: 3.2 },
-        { kw: /サラダ/, kcal: 90, p: 3, f: 5, c: 8, salt: 0.7 },
-        { kw: /プロテイン/, kcal: 120, p: 24, f: 1.5, c: 3, salt: 0.2 }
+        { kw: /チキン|ささみ|鶏むね/, kcal: 140, p: 24, f: 3, c: 2 },
+        { kw: /ハイボール|酎ハイ|サワー/, kcal: 140, p: 0, f: 0, c: 2 },
+        { kw: /ビール/, kcal: 150, p: 1, f: 0, c: 11 },
+        { kw: /おにぎり|ご飯|ライス/, kcal: 220, p: 4, f: 1, c: 48 },
+        { kw: /ラーメン|麺|うどん|そば/, kcal: 580, p: 22, f: 18, c: 78 },
+        { kw: /カレー|丼|牛丼/, kcal: 720, p: 24, f: 24, c: 96 },
+        { kw: /サラダ/, kcal: 90, p: 3, f: 5, c: 8 },
+        { kw: /プロテイン/, kcal: 120, p: 24, f: 1.5, c: 3 }
       ];
       let matched = false;
       rules.forEach(r => {
         if (r.kw.test(text)) {
           const mult = /2杯|2個|2本/.test(text) ? 2 : (/3杯|3個/.test(text) ? 3 : 1);
-          kcal += r.kcal * mult; p += r.p * mult; f += r.f * mult; c += r.c * mult; salt += r.salt * mult;
+          kcal += r.kcal * mult; p += r.p * mult; f += r.f * mult; c += r.c * mult;
           matched = true;
         }
       });
-      if (!matched) {
-        kcal = 420; p = 20; f = 14; c = 50; salt = 2.0;
-      }
-      return { name: text, kcal: Math.round(kcal), p: Number(p.toFixed(1)), f: Number(f.toFixed(1)), c: Number(c.toFixed(1)), salt: Number(salt.toFixed(1)) };
+      if (!matched) { kcal = 420; p = 20; f = 14; c = 50; }
+      return { name: text, kcal: Math.round(kcal), p: Number(p.toFixed(1)), f: Number(f.toFixed(1)), c: Number(c.toFixed(1)) };
     }
 
     async function logMealFromText() {
@@ -2675,8 +2348,8 @@
         if (state.geminiKey) {
           const prompt = `栄養管理AIとして以下の食事の合計栄養素を推定しJSONのみで返してください。Markdown不要。
 入力: "${text}"
-形式: {"name":"整理した食事名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`;
-          const raw = await invokeGemini(prompt);
+形式: {"name":"整理した食事名","kcal":数値,"p":数値,"f":数値,"c":数値}`;
+          const raw = await callGeminiWithFallback(prompt);
           result = extractAiJson(raw);
         } else {
           result = localFallbackMealParse(text);
@@ -2688,8 +2361,7 @@
           kcal: Math.round(Number(result.kcal) || 350),
           p: Number((Number(result.p) || 18).toFixed(1)),
           f: Number((Number(result.f) || 12).toFixed(1)),
-          c: Number((Number(result.c) || 42).toFixed(1)),
-          salt: Number((Number(result.salt) || 1.8).toFixed(1))
+          c: Number((Number(result.c) || 42).toFixed(1))
         });
         inp.value = "";
         persistState();
@@ -2708,21 +2380,21 @@
       }
     }
 
-    async function scanMealOrLabelPhoto(event, mode) {
+    async function scanMealPhoto(event, mode) {
       const file = event.target.files?.[0];
       if (!file) return;
       event.target.value = "";
       if (!state.geminiKey) {
-        showToast("右上の👑オーナー管理パネルでAPIキーを設定してください", "⚠️");
+        showToast("オーナー管理パネルでAPIキーを設定すると画像解析が有効になります", "⚠️");
         return;
       }
       showToast("📸 Gemini AIが画像を解析中...", "🤖");
       try {
         const { base64, mimeType } = await compressPhotoFile(file);
         const prompt = mode === "label"
-          ? `この栄養成分表示ラベルを読み取りJSONのみで返してください。Markdown不要。{"name":"商品名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`
-          : `この料理・食事写真から1人前の推定栄養素をJSONのみで返してください。Markdown不要。{"name":"料理名","kcal":数値,"p":数値,"f":数値,"c":数値,"salt":数値}`;
-        const raw = await invokeGemini(prompt, base64, mimeType);
+          ? `この栄養成分表示ラベルを読み取りJSONのみで返してください。Markdown不要。{"name":"商品名","kcal":数値,"p":数値,"f":数値,"c":数値}`
+          : `この料理・食事写真から1人前の推定栄養素をJSONのみで返してください。Markdown不要。{"name":"料理名","kcal":数値,"p":数値,"f":数値,"c":数値}`;
+        const raw = await callGeminiWithFallback(prompt, base64, mimeType);
         const parsed = extractAiJson(raw);
         const slot = document.getElementById("mealSlotSelect").value;
         getTodayMemberLog().meals.unshift({
@@ -2731,8 +2403,7 @@
           kcal: Math.round(Number(parsed.kcal) || 400),
           p: Number((Number(parsed.p) || 20).toFixed(1)),
           f: Number((Number(parsed.f) || 14).toFixed(1)),
-          c: Number((Number(parsed.c) || 45).toFixed(1)),
-          salt: Number((Number(parsed.salt) || 2.0).toFixed(1))
+          c: Number((Number(parsed.c) || 45).toFixed(1))
         });
         persistState();
         renderHomeDashboard();
@@ -2742,13 +2413,12 @@
       }
     }
 
-    function openManualMealEntryModal() {
+    function openManualMealModal() {
       document.getElementById("genericDialogTitle").textContent = "✏️ 手動カロリー・PFC入力";
       document.getElementById("genericDialogBody").innerHTML = `
         <div class="grid grid-cols-2 gap-2">
           <div class="col-span-2"><label class="block text-[10px] text-slate-300">食品・料理名</label><input id="mMealName" type="text" placeholder="例：鶏むねステーキ" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
-          <div><label class="block text-[10px] text-slate-300">カロリー(kcal)</label><input id="mMealKcal" type="number" value="400" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
-          <div><label class="block text-[10px] text-slate-300">塩分(g)</label><input id="mMealSalt" type="number" step="0.1" value="1.8" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
+          <div class="col-span-2"><label class="block text-[10px] text-slate-300">カロリー(kcal)</label><input id="mMealKcal" type="number" value="400" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
           <div><label class="block text-[10px] text-slate-300">P タンパク(g)</label><input id="mMealP" type="number" step="0.1" value="30" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
           <div><label class="block text-[10px] text-slate-300">F 脂質(g)</label><input id="mMealF" type="number" step="0.1" value="10" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
           <div class="col-span-2"><label class="block text-[10px] text-slate-300">C 炭水化物(g)</label><input id="mMealC" type="number" step="0.1" value="45" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" /></div>
@@ -2767,8 +2437,7 @@
         kcal: Number(document.getElementById("mMealKcal").value) || 0,
         p: Number(document.getElementById("mMealP").value) || 0,
         f: Number(document.getElementById("mMealF").value) || 0,
-        c: Number(document.getElementById("mMealC").value) || 0,
-        salt: Number(document.getElementById("mMealSalt").value) || 0
+        c: Number(document.getElementById("mMealC").value) || 0
       });
       persistState();
       closeModalById("genericDialogModal");
@@ -2789,13 +2458,13 @@
       const s = state.staples.find(x => x.id === id);
       if (!s) return;
       const slot = document.getElementById("mealSlotSelect").value;
-      getTodayMemberLog().meals.unshift({ slot, name: s.name, kcal: s.kcal, p: s.p, f: s.f, c: s.c, salt: s.salt });
+      getTodayMemberLog().meals.unshift({ slot, name: s.name, kcal: s.kcal, p: s.p, f: s.f, c: s.c });
       persistState();
       renderHomeDashboard();
       showToast(`「${s.name}」を記録しました！`, "⚡");
     }
 
-    function openAddStapleItemModal() {
+    function openAddStapleModal() {
       document.getElementById("genericDialogTitle").textContent = "⚡ マイ定番フード登録";
       document.getElementById("genericDialogBody").innerHTML = `
         <input id="newStName" type="text" placeholder="定番名（例：オイコスヨーグルト）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
@@ -2804,7 +2473,6 @@
           <input id="newStP" type="number" step="0.1" placeholder="P タンパク(g)" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
           <input id="newStF" type="number" step="0.1" placeholder="F 脂質(g)" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
           <input id="newStC" type="number" step="0.1" placeholder="C 炭水化物(g)" class="px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-          <input id="newStSalt" type="number" step="0.1" placeholder="塩分(g)" class="col-span-2 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
         </div>
         <button onclick="saveNewStapleItem()" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs">定番に追加する</button>
       `;
@@ -2819,8 +2487,7 @@
         kcal: Number(document.getElementById("newStKcal").value) || 100,
         p: Number(document.getElementById("newStP").value) || 10,
         f: Number(document.getElementById("newStF").value) || 2,
-        c: Number(document.getElementById("newStC").value) || 10,
-        salt: Number(document.getElementById("newStSalt").value) || 0.2
+        c: Number(document.getElementById("newStC").value) || 10
       });
       persistState();
       closeModalById("genericDialogModal");
@@ -2829,366 +2496,123 @@
     }
 
     /* =========================================================================
-     * 9. AI CAMERA & INVENTORY MANAGEMENT
-     * ========================================================================= */
-    let activeInvFilter = "all";
-    let pendingScanCandidates = [];
-
-    function getInventoryDaysLeft(item) {
-      const added = new Date(item.addedDate + "T00:00:00");
-      const now = new Date(getTodayDateStr() + "T00:00:00");
-      const diff = Math.floor((now - added) / (1000 * 60 * 60 * 24));
-      return (Number(item.expireDays) || 5) - diff;
-    }
-
-    function changeInventoryFilter(filt) {
-      activeInvFilter = filt;
-      document.querySelectorAll(".inv-tab").forEach(b => {
-        b.className = "inv-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-950 text-slate-300 border border-slate-700";
-      });
-      document.getElementById("invTab-" + filt).className = "inv-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-500 text-navy-900";
-      renderInventoryList();
-    }
-
-    function renderInventoryList() {
-      const box = document.getElementById("inventoryItemsContainer");
-      const list = state.inventory.filter(item => {
-        if (activeInvFilter === "food") return item.category === "food";
-        if (activeInvFilter === "seasoning") return item.category === "seasoning";
-        if (activeInvFilter === "expiring") return getInventoryDaysLeft(item) <= 2;
-        return true;
-      });
-      if (list.length === 0) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当する在庫はありません</p>`;
-        return;
-      }
-      box.innerHTML = list.map(item => {
-        const left = getInventoryDaysLeft(item);
-        let badge = `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">新鮮 あと${left}日</span>`;
-        if (item.category === "seasoning") badge = `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">🧂調味料</span>`;
-        else if (left <= 0) badge = `<span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 font-black">🚨 期限当日/超過</span>`;
-        else if (left <= 2) badge = `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/25 text-amber-300 font-black">⚠️ あと${left}日</span>`;
-
-        return `
-          <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-800 flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-white">${item.name}</span>
-                ${badge}
-              </div>
-              <p class="text-[10px] text-slate-400 mt-0.5">登録日: ${item.addedDate} ・ 量: ${item.qty || "1個"}</p>
-            </div>
-            <button onclick="deleteInventoryItem('${item.id}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">削除</button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function deleteInventoryItem(id) {
-      state.inventory = state.inventory.filter(x => x.id !== id);
-      persistState();
-      renderInventoryList();
-      renderHomeDashboard();
-      showToast("在庫から削除しました", "🗑️");
-    }
-
-    function openManualInventoryModal() {
-      document.getElementById("genericDialogTitle").textContent = "🧊 在庫・調味料の手動追加";
-      document.getElementById("genericDialogBody").innerHTML = `
-        <input id="manInvName" type="text" placeholder="食材・調味料名（例：豚ロース、味噌）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[10px] text-slate-300">種別</label>
-            <select id="manInvCat" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs">
-              <option value="food">🥬 食材</option>
-              <option value="seasoning">🧂 調味料</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[10px] text-slate-300">消費期限目安(日)</label>
-            <input id="manInvDays" type="number" value="4" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-          </div>
-          <div>
-            <label class="block text-[10px] text-slate-300">登録日</label>
-            <input id="manInvDate" type="date" value="${getTodayDateStr()}" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-          </div>
-          <div>
-            <label class="block text-[10px] text-slate-300">数量</label>
-            <input id="manInvQty" type="text" value="1パック" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-          </div>
-        </div>
-        <button onclick="saveManualInventoryItem()" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs">在庫に追加</button>
-      `;
-      document.getElementById("genericDialogModal").classList.remove("hidden");
-    }
-
-    function saveManualInventoryItem() {
-      const name = document.getElementById("manInvName").value.trim();
-      if (!name) return;
-      state.inventory.unshift({
-        id: "inv_" + Date.now(),
-        name,
-        category: document.getElementById("manInvCat").value,
-        aisle: 3,
-        addedDate: document.getElementById("manInvDate").value || getTodayDateStr(),
-        expireDays: Number(document.getElementById("manInvDays").value) || 5,
-        qty: document.getElementById("manInvQty").value || "1個"
-      });
-      persistState();
-      closeModalById("genericDialogModal");
-      renderInventoryList();
-      renderHomeDashboard();
-      showToast(`「${name}」を在庫に追加しました`, "🧊");
-    }
-
-    async function runInventoryCameraScan(event, mode) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      event.target.value = "";
-      if (!state.geminiKey) {
-        showToast("右上の👑オーナー管理パネルでAPIキーを設定してください", "⚠️");
-        return;
-      }
-      showToast("🤖 Gemini AIが画像を解析中...", "📸");
-      try {
-        const { base64, mimeType } = await compressPhotoFile(file);
-        let prompt = "";
-        if (mode === "receipt") {
-          prompt = `このスーパーのレシート画像を解析しJSONのみで返してください。Markdown不要。
-日用品・レジ袋・合計は完全除外し、「食品」と「調味料」だけを抽出し標準名に変換。購入日をYYYY-MM-DD形式で抽出（不明時は"${getTodayDateStr()}"）。
-形式: {"receiptDate":"YYYY-MM-DD","items":[{"name":"鶏むね肉","category":"food","aisle":3,"expireDays":3,"qty":"1パック"}]}`;
-        } else if (mode === "fridge") {
-          prompt = `この冷蔵庫の中の写真から写っている食材・調味料を認識しJSONのみで返してください。Markdown不要。
-形式: {"receiptDate":"${getTodayDateStr()}","items":[{"name":"卵","category":"food","aisle":4,"expireDays":10,"qty":"1パック"}]}`;
-        } else {
-          prompt = `このスーパーの特売チラシから特売食品と価格を抽出しJSONのみで返してください。Markdown不要。
-形式: {"shopName":"店舗名","bargains":[{"item":"鶏むね肉","price":"100g 58円"}]}`;
-        }
-        const raw = await invokeGemini(prompt, base64, mimeType);
-        const parsed = extractAiJson(raw);
-
-        if (mode === "flyer") {
-          const shop = parsed.shopName || "特売スーパー";
-          (parsed.bargains || []).forEach(b => {
-            state.bargains.unshift({
-              id: "bg_" + Date.now() + Math.random(),
-              shop,
-              item: `${b.item} (${b.price || "特売"})`
-            });
-          });
-          persistState();
-          renderBargainList();
-          renderShoppingAisleList();
-          showToast(`「${shop}」の特売情報を登録しました！`, "📰");
-          return;
-        }
-
-        const existing = new Set(state.inventory.map(x => x.name));
-        pendingScanCandidates = (parsed.items || []).map((it, i) => ({
-          idx: i,
-          checked: !existing.has(it.name),
-          isDup: existing.has(it.name),
-          name: it.name,
-          category: it.category || "food",
-          aisle: it.aisle || 3,
-          expireDays: it.expireDays || 4,
-          qty: it.qty || "1個"
-        }));
-
-        document.getElementById("scanModalHeading").textContent = mode === "receipt" ? "🧾 レシート抽出結果（食品・調味料のみ）" : "🧊 冷蔵庫スキャン結果";
-        document.getElementById("scanPurchaseDateInput").value = parsed.receiptDate || getTodayDateStr();
-        document.getElementById("scanReceiptDateRow").classList.toggle("hidden", mode !== "receipt");
-
-        document.getElementById("scanChecklistContainer").innerHTML = pendingScanCandidates.map((it, i) => `
-          <label class="flex items-center justify-between p-2.5 rounded-xl bg-navy-950 border border-slate-800 gap-2 cursor-pointer">
-            <div class="flex items-center gap-2 min-w-0">
-              <input type="checkbox" ${it.checked ? "checked" : ""} onchange="pendingScanCandidates[${i}].checked = this.checked" class="w-4 h-4 accent-gold-400" />
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-white truncate">${it.name} ${it.isDup ? '<span class="text-[10px] text-amber-400">(重複)</span>' : ''}</p>
-                <p class="text-[10px] text-slate-400">${it.category === "seasoning" ? "🧂調味料" : "🥬食材"} ・ 目安${it.expireDays}日</p>
-              </div>
-            </div>
-            <span class="text-[11px] text-gold-300 font-bold shrink-0">${it.qty}</span>
-          </label>
-        `).join("");
-
-        document.getElementById("aiScanResultModal").classList.remove("hidden");
-      } catch (e) {
-        showToast(`スキャンエラー: ${e.message}`, "❌");
-      }
-    }
-
-    function confirmAndSaveScannedItems() {
-      const regDate = document.getElementById("scanPurchaseDateInput").value || getTodayDateStr();
-      let count = 0;
-      pendingScanCandidates.forEach(it => {
-        if (it.checked) {
-          state.inventory.unshift({
-            id: "inv_" + Date.now() + Math.random(),
-            name: it.name,
-            category: it.category,
-            aisle: it.aisle,
-            addedDate: regDate,
-            expireDays: it.expireDays,
-            qty: it.qty
-          });
-          count++;
-        }
-      });
-      persistState();
-      closeModalById("aiScanResultModal");
-      renderInventoryList();
-      renderHomeDashboard();
-      showToast(`${count}品を在庫へ登録しました！`, "✅");
-    }
-
-    function renderBargainList() {
-      document.getElementById("bargainListContainer").innerHTML = state.bargains.map(b => `
-        <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-800 flex items-center justify-between text-xs">
-          <div>
-            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] mr-1.5">${b.shop}</span>
-            <span class="text-white font-bold">${b.item}</span>
-          </div>
-          <button onclick="removeBargainItem('${b.id}')" class="text-rose-300 text-xs px-1.5">削除</button>
-        </div>
-      `).join("");
-    }
-
-    function openAddBargainShopModal() {
-      document.getElementById("genericDialogTitle").textContent = "🏪 特売ショップ・最安メモ登録";
-      document.getElementById("genericDialogBody").innerHTML = `
-        <input id="newBgShop" type="text" placeholder="店名（例：ロピア、業務スーパー）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-        <input id="newBgItem" type="text" placeholder="特売品・価格（例：卵1パック 178円）" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs" />
-        <button onclick="saveNewBargainItem()" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs">登録する</button>
-      `;
-      document.getElementById("genericDialogModal").classList.remove("hidden");
-    }
-
-    function saveNewBargainItem() {
-      const shop = document.getElementById("newBgShop").value.trim();
-      const item = document.getElementById("newBgItem").value.trim();
-      if (!shop || !item) return;
-      state.bargains.unshift({ id: "bg_" + Date.now(), shop, item });
-      persistState();
-      closeModalById("genericDialogModal");
-      renderBargainList();
-      renderShoppingAisleList();
-      showToast("特売メモを登録しました", "🏪");
-    }
-
-    function removeBargainItem(id) {
-      state.bargains = state.bargains.filter(x => x.id !== id);
-      persistState();
-      renderBargainList();
-    }
-
-    /* =========================================================================
-     * 10. MENU PROPOSALS (NO TIMERS) & AISLE-SORTED SHOPPING LIST
+     * 9. MEAL PLANNER (NO TIMERS) & DEPARTMENT SHOPPING LIST
      * ========================================================================= */
     const DEFAULT_RECIPES = [
       {
-        id: "r_def_1",
+        id: "rec_1",
         name: "鶏むね肉とキャベツの旨塩ねぎレモン炒め",
         scene: "夕食",
         genres: ["和食", "肉料理", "ヘルシー蒸し料理"],
-        kcal: 340, p: 38, f: 9, c: 14, salt: 1.8,
+        kcal: 340, p: 38, f: 9, c: 14,
         ingredients: [
-          { name: "鶏むね肉", qty: "150g", aisle: 3 },
-          { name: "キャベツ", qty: "120g", aisle: 1 },
-          { name: "ごま油", qty: "小さじ1", aisle: 5 }
+          { name: "鶏むね肉", qty: "150g", dept: "meat" },
+          { name: "キャベツ", qty: "120g", dept: "veg" },
+          { name: "ごま油", qty: "小さじ1", dept: "seasoning" }
         ],
         steps: [
           "鶏むね肉をそぎ切りにし、酒と片栗粉少々を揉み込む。",
           "フライパンにごま油を熱し、鶏むね肉を中火でこんがり焼く。",
           "ざく切りキャベツを加え、強火でさっと炒めてレモン汁・黒胡椒で仕上げる。"
-        ],
-        familySplit: "家族分は最後にマヨネーズや追加のごま油でコク増し！自分はそのまま＆白米150gで高タンパク・低脂質キープ。"
+        ]
       },
       {
-        id: "r_def_2",
+        id: "rec_2",
         name: "ふわとろ納豆チーズオムレツ",
         scene: "朝食",
         genres: ["和食", "洋食", "ヘルシー蒸し料理"],
-        kcal: 365, p: 26, f: 22, c: 11, salt: 1.6,
+        kcal: 365, p: 26, f: 22, c: 11,
         ingredients: [
-          { name: "卵", qty: "2個", aisle: 4 },
-          { name: "納豆", qty: "1パック", aisle: 4 },
-          { name: "醤油", qty: "小さじ1/2", aisle: 5 }
+          { name: "卵", qty: "2個", dept: "dairy" },
+          { name: "納豆", qty: "1パック", dept: "dairy" },
+          { name: "ピザ用チーズ", qty: "20g", dept: "dairy" }
         ],
         steps: [
           "ボウルに卵を溶きほぐし、付属タレを混ぜた納豆とチーズを加える。",
-          "フライパンまたは耐熱皿で半熟状態にふんわり焼き上げる。",
+          "フライパンで半熟状態にふんわり焼き上げる。",
           "刻みねぎや少量の醤油を垂らして完成。"
-        ],
-        familySplit: "家族・子ども用にはケチャップを添えて。減量中の自分はケチャップなしで糖質・塩分をカット！"
+        ]
       },
       {
-        id: "r_def_3",
+        id: "rec_3",
         name: "鮭とブロッコリーのガーリックバター蒸し",
         scene: "夕食",
-        genres: ["洋食", "魚介", "ヘルシー蒸し料理"],
-        kcal: 410, p: 32, f: 21, c: 12, salt: 1.9,
+        genres: ["洋食", "魚介・刺身", "ヘルシー蒸し料理"],
+        kcal: 410, p: 32, f: 21, c: 12,
         ingredients: [
-          { name: "鮭切り身", qty: "1切れ(100g)", aisle: 2 },
-          { name: "ブロッコリー", qty: "100g", aisle: 1 },
-          { name: "醤油", qty: "小さじ1", aisle: 5 }
+          { name: "鮭切り身", qty: "1切れ(100g)", dept: "meat" },
+          { name: "ブロッコリー", qty: "100g", dept: "veg" },
+          { name: "醤油", qty: "小さじ1", dept: "seasoning" }
         ],
         steps: [
           "フライパンに鮭と小房に分けたブロッコリーを並べる。",
           "酒大さじ1を振りかけ、蓋をして中火でふっくら蒸し焼きにする。",
           "仕上げにバターと醤油を回し入れて香りを立たせたら完成。"
-        ],
-        familySplit: "家族はバター多め＆パンやパスタを添え、自分は白米150gでクリーンにPFC調整。"
+        ]
       },
       {
-        id: "r_def_4",
-        name: "濃厚プロテインチョコ蒸しパン（おやつ枠）",
+        id: "rec_4",
+        name: "濃厚プロテインチョコ蒸しパン（間食枠）",
         scene: "間食",
         genres: ["カフェ・スイーツ"],
-        kcal: 220, p: 24, f: 4, c: 22, salt: 0.4,
+        kcal: 220, p: 24, f: 4, c: 22,
         ingredients: [
-          { name: "プロテイン", qty: "30g", aisle: 5 },
-          { name: "卵", qty: "1個", aisle: 4 }
+          { name: "プロテイン", qty: "30g", dept: "dairy" },
+          { name: "卵", qty: "1個", dept: "dairy" }
         ],
         steps: [
           "耐熱マグカップに材料を入れ、ダマがなくなるまでよく混ぜる。",
           "電子レンジでふわっと膨らむまで加熱する。",
           "甘いもの欲を満たす高タンパクおやつの完成！"
-        ],
-        familySplit: "おやつ枠先取りONの日に最適！タンパク質24gを美味しく補給できます。"
+        ]
       }
     ];
 
-    let whoEatingMode = "solo";
     let menuGenreSelected = null;
-    let activeCookingRecipeObj = null;
-
-    function changeWhoEating(mode) {
-      whoEatingMode = mode;
-      document.querySelectorAll(".who-btn").forEach(b => {
-        b.className = "who-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-slate-700 bg-navy-950 text-slate-300 text-center";
-      });
-      document.getElementById("whoBtn-" + mode).className = "who-btn py-2 px-1 rounded-xl text-[11px] font-bold border border-gold-400 bg-gold-500/20 text-gold-300 text-center";
-      const inp = document.getElementById("menuPeopleInput");
-      if (mode === "solo") inp.value = 1;
-      if (mode === "family") inp.value = 4;
-      if (mode === "party") inp.value = 6;
-      if (mode === "guest") inp.value = 2;
-      renderMenuProposals();
-    }
+    let scannedFridgeItems = [];
+    let activeRecipeObj = null;
 
     function resetMenuGenreFilter() {
       menuGenreSelected = null;
       renderMenuProposals();
     }
 
-    function toggleMenuGenre(genre) {
-      menuGenreSelected = menuGenreSelected === genre ? null : genre;
+    function toggleMenuGenre(g) {
+      menuGenreSelected = menuGenreSelected === g ? null : g;
       renderMenuProposals();
     }
 
     function getCombinedRecipes() {
       return [...state.customRecipes, ...DEFAULT_RECIPES];
+    }
+
+    async function scanFridgeOrReceiptForMenu(event, mode) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      event.target.value = "";
+      if (!state.geminiKey) {
+        showToast("オーナー管理パネルでAPIキーを設定するとスキャンが有効になります", "⚠️");
+        return;
+      }
+      showToast("📸 Gemini AIが食材を解析中...", "🤖");
+      try {
+        const { base64, mimeType } = await compressPhotoFile(file);
+        const prompt = mode === "receipt"
+          ? `このレシートから食品・調味料だけを抽出しJSON配列のみで返してください。Markdown不要。例: ["鶏むね肉","キャベツ","卵"]`
+          : `この冷蔵庫写真に写っている食材を抽出しJSON配列のみで返してください。Markdown不要。例: ["卵","牛乳","キャベツ"]`;
+        const raw = await callGeminiWithFallback(prompt, base64, mimeType);
+        const items = extractAiJson(raw);
+        if (Array.isArray(items) && items.length > 0) {
+          scannedFridgeItems = items;
+          const box = document.getElementById("scannedIngredientsBox");
+          box.classList.remove("hidden");
+          box.innerHTML = `✅ 認識食材: <strong>${items.join("・")}</strong>（献立提案に優先反映中）`;
+          renderMenuProposals();
+          showToast(`${items.length}品の食材を認識しました！`, "🧊");
+        }
+      } catch (e) {
+        showToast(`スキャンエラー: ${e.message}`, "❌");
+      }
     }
 
     function renderMenuProposals() {
@@ -3210,9 +2634,7 @@
       }
 
       const scene = document.getElementById("menuTimeScene").value;
-      const headcount = Math.max(1, Number(document.getElementById("menuPeopleInput").value) || 1);
       const ngWords = (m.ngFoods || "").split(/[,、\s]+/).map(s => s.trim()).filter(Boolean);
-      const invNames = state.inventory.map(x => x.name);
 
       const list = getCombinedRecipes().filter(r => {
         if (scene !== "all" && r.scene !== scene) return false;
@@ -3220,105 +2642,85 @@
         if (ngWords.some(ng => r.ingredients.some(i => i.name.includes(ng)) || r.name.includes(ng))) return false;
         return true;
       }).map(r => {
-        let hit = 0;
-        r.ingredients.forEach(ing => {
-          if (invNames.some(inv => inv.includes(ing.name) || ing.name.includes(inv))) hit++;
-        });
-        const matchPct = Math.round((hit / Math.max(1, r.ingredients.length)) * 100);
-        const genreBoost = (r.genres || []).some(g => favs.includes(g)) ? 25 : 0;
-        return { ...r, matchPct, score: matchPct + genreBoost };
-      }).sort((a, b) => b.score - a.score);
+        const genreScore = (r.genres || []).some(g => favs.includes(g)) ? 30 : 0;
+        const fridgeScore = scannedFridgeItems.some(sf => r.ingredients.some(i => i.name.includes(sf) || sf.includes(i.name))) ? 40 : 0;
+        return { ...r, priority: genreScore + fridgeScore, isFavMatch: genreScore > 0 };
+      }).sort((a, b) => b.priority - a.priority);
 
       const box = document.getElementById("menuProposalsList");
       if (list.length === 0) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-5">該当レシピがありません。「✨ AIシェフ専用レシピ考案」を押すと即作成します！</p>`;
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当レシピがありません。「✨ AIシェフ専用レシピを考案する」を押すと即作成します！</p>`;
         return;
       }
 
       box.innerHTML = list.map(r => `
-        <div class="luxury-card rounded-3xl p-4 space-y-2.5">
+        <div class="p-3.5 rounded-2xl bg-navy-950 border border-slate-800 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-1">
                 <span class="text-[10px] px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 font-bold">${r.scene}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">在庫一致 ${r.matchPct}%</span>
+                ${r.isFavMatch ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">★好みジャンル一致</span>` : ""}
               </div>
-              <h3 class="text-base font-black text-white mt-1.5">${r.name}</h3>
+              <h3 class="text-sm font-black text-white mt-1.5">${r.name}</h3>
             </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm font-black text-gold-400">${r.kcal} kcal</p>
-              <p class="text-[10px] text-slate-400">1人前基準</p>
-            </div>
+            <p class="text-sm font-black text-gold-400 shrink-0">${r.kcal} kcal</p>
           </div>
 
           <p class="text-[11px] text-slate-300">
-            P: <strong class="text-sky-300">${r.p}g</strong> / F: <strong class="text-amber-300">${r.f}g</strong> / C: <strong class="text-emerald-300">${r.c}g</strong> / 塩分: <strong class="text-rose-300">${r.salt}g</strong>
+            P: <strong class="text-sky-300">${r.p}g</strong> / F: <strong class="text-amber-300">${r.f}g</strong> / C: <strong class="text-emerald-300">${r.c}g</strong>
           </p>
 
-          ${whoEatingMode === "family" && r.familySplit ? `
-            <div class="p-2.5 rounded-xl bg-navy-950 border border-gold-500/30 text-[11px] text-gold-200 leading-relaxed">
-              👨‍👩‍👧‍👦 <strong>家族取り分けPFC調整ガイド：</strong>${r.familySplit}
-            </div>
-          ` : ""}
-
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button onclick="pushMissingIngredientsToShop('${r.id}', ${headcount})" class="py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-slate-200 text-xs font-bold">
-              🛒 不足分を買物へ
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="addRecipeIngredientsToShopping('${r.id}')" class="py-2 rounded-xl bg-navy-900 border border-slate-700 text-slate-200 text-xs font-bold">
+              🛒 材料を買物リストへ
             </button>
-            <button onclick="openRecipeDetailModal('${r.id}', ${headcount})" class="py-2.5 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow">
-              👨‍🍳 レシピを見る (${headcount}人分)
+            <button onclick="openRecipeDetailModal('${r.id}')" class="py-2 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow">
+              👨‍🍳 レシピを見る
             </button>
           </div>
         </div>
       `).join("");
     }
 
-    function pushMissingIngredientsToShop(recId, headcount) {
+    function addRecipeIngredientsToShopping(recId) {
       const r = getCombinedRecipes().find(x => x.id === recId);
       if (!r) return;
-      const invNames = state.inventory.map(x => x.name);
-      let added = 0;
       r.ingredients.forEach(ing => {
-        const exists = invNames.some(inv => inv.includes(ing.name) || ing.name.includes(inv));
-        if (!exists) {
-          state.shoppingList.push({
-            id: "sh_" + Date.now() + Math.random(),
-            name: `${ing.name} (${ing.qty}×${headcount})`,
-            aisle: ing.aisle || 3,
-            checked: false
-          });
-          added++;
-        }
+        state.shoppingList.push({
+          id: "sh_" + Date.now() + Math.random(),
+          name: `${ing.name} (${ing.qty})`,
+          dept: ing.dept || "seasoning",
+          checked: false
+        });
       });
       persistState();
-      renderShoppingAisleList();
-      showToast(added > 0 ? `不足食材 ${added}品を売り場順買い物リストに追加しました！` : "材料はすべて在庫に揃っています！", "🛒");
+      renderShoppingDeptList();
+      showToast(`「${r.name}」の材料を買い物リストに追加しました！`, "🛒");
     }
 
     async function requestAiChefRecipe() {
       if (!state.geminiKey) {
-        showToast("右上の👑オーナー管理パネルでAPIキーを設定してください", "⚠️");
+        showToast("オーナー管理パネルでAPIキーを設定するとAI献立が生成できます", "⚠️");
         return;
       }
       const btn = document.getElementById("btnGenerateChefRecipe");
       btn.disabled = true;
-      btn.textContent = "⏳ 考案中...";
+      btn.textContent = "⏳ AIシェフが考案中...";
       try {
         const m = getCurrentMember();
         const t = calculateMemberTargets();
         const scene = document.getElementById("menuTimeScene").value;
-        const inv = state.inventory.map(x => x.name).join("、");
         const genres = menuGenreSelected || (m.favGenres || []).join("、") || "和食";
+        const fridgeText = scannedFridgeItems.length > 0 ? scannedFridgeItems.join("、") : "指定なし";
 
-        const prompt = `あなたは一流パーソナルシェフです。以下の条件に最適化されたレシピ1品を考案しJSONのみで返してください。Markdown不要。タイマーや分数指示は不要。
-- 目的: ${m.goalMode} / 1日目標: ${t.targetKcal}kcal, P:${t.targetP}g
-- シーン: ${scene} / 誰と: ${whoEatingMode}
-- 優先ジャンル: ${genres} / 味覚: ${m.taste} / 除外食材: ${m.ngFoods || "なし"}
-- 在庫: ${inv}
+        const prompt = `一流パーソナルシェフとして以下の条件に最適なレシピ1品を考案しJSONのみで返してください。Markdown不要。調理タイマーや分数の指示は書かないでください。
+- 目標: ${m.goalMode} / 1日目標: ${t.targetKcal}kcal, P:${t.targetP}g
+- 時間帯: ${scene} / 好きジャンル: ${genres} / 除外食材: ${m.ngFoods || "なし"}
+- 冷蔵庫食材: ${fridgeText}
 JSON形式:
-{"name":"料理名","scene":"${scene === "all" ? "夕食" : scene}","genres":["${genres.split("、")[0]}"],"kcal":420,"p":35,"f":12,"c":40,"salt":1.8,"ingredients":[{"name":"鶏むね肉","qty":"150g","aisle":3}],"steps":["手順1","手順2"],"familySplit":"家族と同じ食卓で自分だけPFC・ご飯量を調整するコツ"}`;
+{"name":"料理名","scene":"${scene === "all" ? "夕食" : scene}","genres":["${genres.split("、")[0]}"],"kcal":420,"p":35,"f":12,"c":40,"ingredients":[{"name":"鶏むね肉","qty":"150g","dept":"meat"}],"steps":["手順1","手順2"]}`;
 
-        const raw = await invokeGemini(prompt);
+        const raw = await callGeminiWithFallback(prompt);
         const rec = extractAiJson(raw);
         rec.id = "custom_" + Date.now();
         state.customRecipes.unshift(rec);
@@ -3329,24 +2731,23 @@ JSON形式:
         showToast(`AIシェフエラー: ${e.message}`, "❌");
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ AIシェフ専用レシピ考案（在庫×目標×好み連動）";
+        btn.textContent = "✨ AIシェフ専用レシピを考案する";
       }
     }
 
-    function openRecipeDetailModal(recId, headcount) {
+    function openRecipeDetailModal(recId) {
       const r = getCombinedRecipes().find(x => x.id === recId);
       if (!r) return;
-      activeCookingRecipeObj = { ...r, headcount };
+      activeRecipeObj = r;
 
-      document.getElementById("recDetailTitle").textContent = `${r.name}（${headcount}人分）`;
+      document.getElementById("recDetailTitle").textContent = r.name;
       document.getElementById("recDetailNutritionBox").innerHTML = `
-        <p class="font-bold text-gold-300">1人前栄養: ${r.kcal}kcal (P:${r.p}g / F:${r.f}g / C:${r.c}g / 塩分:${r.salt}g)</p>
-        ${r.familySplit ? `<p class="text-slate-300 mt-1">👨‍👩‍👧‍👦 ${r.familySplit}</p>` : ""}
+        <p class="font-bold text-gold-300">1人前栄養: ${r.kcal}kcal (P:${r.p}g / F:${r.f}g / C:${r.c}g)</p>
       `;
       document.getElementById("recDetailIngredients").innerHTML = r.ingredients.map(ing => `
         <div class="p-2 rounded-lg bg-navy-950 border border-slate-800 flex justify-between">
           <span class="text-white font-bold">${ing.name}</span>
-          <span class="text-gold-300">${ing.qty}${headcount > 1 ? " ×" + headcount : ""}</span>
+          <span class="text-gold-300">${ing.qty}</span>
         </div>
       `).join("");
 
@@ -3360,72 +2761,51 @@ JSON形式:
       document.getElementById("recipeDetailModal").classList.remove("hidden");
     }
 
-    function finishCookingAndDeduct() {
-      if (!activeCookingRecipeObj) return;
-      const r = activeCookingRecipeObj;
+    function logActiveRecipeAsEaten() {
+      if (!activeRecipeObj) return;
+      const r = activeRecipeObj;
       const slot = r.scene === "間食" ? "間食" : (r.scene === "朝食" ? "朝食" : (r.scene === "昼食" ? "昼食" : "夕食"));
       getTodayMemberLog().meals.unshift({
-        slot, name: r.name, kcal: r.kcal, p: r.p, f: r.f, c: r.c, salt: r.salt
+        slot, name: r.name, kcal: r.kcal, p: r.p, f: r.f, c: r.c
       });
-
-      let deducted = 0;
-      r.ingredients.forEach(ing => {
-        const idx = state.inventory.findIndex(inv =>
-          inv.category === "food" && (inv.name.includes(ing.name) || ing.name.includes(inv.name))
-        );
-        if (idx !== -1) {
-          state.inventory.splice(idx, 1);
-          deducted++;
-        }
-      });
-
       persistState();
       closeModalById("recipeDetailModal");
       renderHomeDashboard();
-      renderInventoryList();
-      renderMenuProposals();
-      showToast(`栄養記録完了！使った食材 ${deducted}品を在庫から自動消込しました`, "🎉");
+      showToast(`「${r.name}」を食べた記録に追加しました！`, "✅");
     }
 
-    // Supermarket Aisle-Sorted Shopping List
-    const AISLE_LABELS = {
-      1: "① 青果コーナー",
-      2: "② 鮮魚コーナー",
-      3: "③ 精肉コーナー",
-      4: "④ 卵・乳製品コーナー",
-      5: "⑤ 調味料・乾物コーナー",
-      6: "⑥ 冷凍コーナー"
+    const DEPT_ORDER = ["veg", "meat", "dairy", "seasoning"];
+    const DEPT_LABELS = {
+      veg: "🥬 野菜・果物",
+      meat: "🥩 肉・魚",
+      dairy: "🥚 卵・乳製品・大豆",
+      seasoning: "🧂 調味料・その他"
     };
 
-    function renderShoppingAisleList() {
-      const box = document.getElementById("shoppingAisleList");
+    function renderShoppingDeptList() {
+      const box = document.getElementById("shoppingDeptList");
       if (!box) return;
       if (state.shoppingList.length === 0) {
         box.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">買い物リストは空です</p>`;
         return;
       }
-      const sorted = [...state.shoppingList].sort((a, b) => (a.aisle || 3) - (b.aisle || 3));
-      let currentAisle = null;
+
       let html = "";
-
-      sorted.forEach(item => {
-        if (item.aisle !== currentAisle) {
-          currentAisle = item.aisle;
-          html += `<p class="text-[11px] font-black text-gold-300 pt-1.5">${AISLE_LABELS[item.aisle] || "その他"}</p>`;
-        }
-        const bargain = state.bargains.find(b => b.item.includes(item.name.split(" ")[0]));
-        const tag = bargain ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold ml-1.5">🏷️ ${bargain.shop}特売</span>` : "";
-
-        html += `
-          <label class="flex items-center justify-between p-2.5 rounded-xl bg-navy-950 border border-slate-800 cursor-pointer">
-            <div class="flex items-center gap-2.5">
-              <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleShoppingItemCheck('${item.id}')" class="w-4 h-4 accent-gold-400" />
-              <span class="text-xs font-bold ${item.checked ? "line-through text-slate-500" : "text-white"}">${item.name}</span>
-              ${tag}
-            </div>
-            <button onclick="removeShoppingItem('${item.id}')" class="text-rose-300 text-xs px-1.5">削除</button>
-          </label>
-        `;
+      DEPT_ORDER.forEach(dept => {
+        const items = state.shoppingList.filter(x => (x.dept || "seasoning") === dept);
+        if (items.length === 0) return;
+        html += `<p class="text-[11px] font-black text-gold-300 pt-1.5">${DEPT_LABELS[dept]}</p>`;
+        items.forEach(it => {
+          html += `
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-navy-950 border border-slate-800 cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" ${it.checked ? "checked" : ""} onchange="toggleShoppingItemCheck('${it.id}')" class="w-4 h-4 accent-gold-400" />
+                <span class="text-xs font-bold ${it.checked ? "line-through text-slate-500" : "text-white"}">${it.name}</span>
+              </div>
+              <button onclick="removeShoppingItem('${it.id}')" class="text-rose-300 text-xs px-1.5">削除</button>
+            </label>
+          `;
+        });
       });
       box.innerHTML = html;
     }
@@ -3433,57 +2813,39 @@ JSON形式:
     function addManualShoppingItem() {
       const inp = document.getElementById("shopItemTextInput");
       const name = inp.value.trim();
-      const aisle = Number(document.getElementById("shopAisleDropdown").value) || 3;
+      const dept = document.getElementById("shopDeptDropdown").value || "meat";
       if (!name) return;
-      state.shoppingList.push({ id: "sh_" + Date.now(), name, aisle, checked: false });
+      state.shoppingList.push({ id: "sh_" + Date.now(), name, dept, checked: false });
       inp.value = "";
       persistState();
-      renderShoppingAisleList();
+      renderShoppingDeptList();
     }
 
     function toggleShoppingItemCheck(id) {
       const it = state.shoppingList.find(x => x.id === id);
       if (it) it.checked = !it.checked;
       persistState();
-      renderShoppingAisleList();
+      renderShoppingDeptList();
     }
 
     function removeShoppingItem(id) {
       state.shoppingList = state.shoppingList.filter(x => x.id !== id);
       persistState();
-      renderShoppingAisleList();
+      renderShoppingDeptList();
     }
 
-    function transferCheckedShoppingToInventory() {
-      const checked = state.shoppingList.filter(x => x.checked);
-      if (checked.length === 0) {
-        showToast("購入した項目にチェックを入れてください", "⚠️");
-        return;
-      }
-      checked.forEach(it => {
-        state.inventory.unshift({
-          id: "inv_" + Date.now() + Math.random(),
-          name: it.name.replace(/\s*\(.*?\)/g, ""),
-          category: it.aisle === 5 ? "seasoning" : "food",
-          aisle: it.aisle || 3,
-          addedDate: getTodayDateStr(),
-          expireDays: it.aisle === 5 ? 120 : 5,
-          qty: "1個"
-        });
-      });
+    function clearCheckedShoppingItems() {
       state.shoppingList = state.shoppingList.filter(x => !x.checked);
       persistState();
-      renderShoppingAisleList();
-      renderInventoryList();
-      renderHomeDashboard();
-      showToast(`${checked.length}品を在庫リストへ自動追加しました！`, "🧊");
+      renderShoppingDeptList();
+      showToast("チェック済みの買い物項目を削除しました", "🗑️");
     }
 
     /* =========================================================================
-     * 11. HOLISTIC PERSONAL PROFILE, EVERYDAY ACTIVITIES (NEAT) & GOAL SIMULATOR
+     * 10. HOLISTIC PERSONAL PROFILE, STEPS, LIFESTYLE ACTIVITIES & GOAL SIMULATOR
      * ========================================================================= */
     let formGoalMode = "keep";
-    let formExtraNeatIds = [];
+    let formDailyActivities = {};
     let formFavGenres = [];
 
     function renderHolisticProfileForm() {
@@ -3495,47 +2857,73 @@ JSON形式:
       document.getElementById("pfWeight").value = m.weight || 70;
       document.getElementById("pfBodyFat").value = m.bodyFat || "";
       document.getElementById("pfWorkStyle").value = m.workPal || "1.45";
-      document.getElementById("pfSteps").value = String(m.stepsKcal ?? 80);
-      document.getElementById("pfJogging").value = String(m.joggingKcal ?? 0);
-      document.getElementById("pfHousework").value = String(m.houseworkKcal ?? 70);
-      document.getElementById("pfYoga").value = String(m.yogaKcal ?? 0);
-      document.getElementById("pfSauna").value = String(m.saunaLevel ?? 0);
+
+      const steps = m.dailySteps ?? 6000;
+      document.getElementById("pfStepsNumeric").value = steps;
+      document.getElementById("pfStepsSlider").value = steps;
+
+      formDailyActivities = JSON.parse(JSON.stringify(m.dailyActivities || {}));
+      formFavGenres = Array.isArray(m.favGenres) ? [...m.favGenres] : [];
+
       document.getElementById("pfGoalKg").value = m.goalKg || 3.0;
       document.getElementById("pfGoalDays").value = m.goalDays || 60;
-      document.getElementById("pfTaste").value = m.taste || "balanced";
       document.getElementById("pfSnackReserve").value = m.snackReserveOn ? "on" : "off";
       document.getElementById("pfNgFoods").value = m.ngFoods || "";
 
-      formExtraNeatIds = Array.isArray(m.extraNeatIds) ? [...m.extraNeatIds] : [];
-      formFavGenres = Array.isArray(m.favGenres) ? [...m.favGenres] : [];
-
-      renderExtraNeatChips();
+      renderDailyActivitiesList();
       renderFavGenresChips();
       selectBodyGoalMode(m.goalMode || "keep");
     }
 
-    function renderExtraNeatChips() {
-      const box = document.getElementById("pfExtraActivitiesChips");
+    function syncStepsFromSlider(val) {
+      document.getElementById("pfStepsNumeric").value = val;
+      refreshProfileGoalPreview();
+    }
+
+    function syncStepsFromNumeric(val) {
+      const clamped = Math.max(0, Math.min(30000, Number(val) || 0));
+      document.getElementById("pfStepsSlider").value = clamped;
+      refreshProfileGoalPreview();
+    }
+
+    function renderDailyActivitiesList() {
+      const box = document.getElementById("pfDailyActivitiesContainer");
       if (!box) return;
-      box.innerHTML = EXTRA_NEAT_ACTIVITIES.map(act => {
-        const active = formExtraNeatIds.includes(act.id);
+      box.innerHTML = DAILY_LIFESTYLE_ACTIVITIES.map(act => {
+        const cur = formDailyActivities[act.id] || { enabled: false, minutes: act.defaultMin };
         return `
-          <button type="button" onclick="toggleExtraNeat('${act.id}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${
-            active ? "bg-emerald-500 text-navy-900 font-black shadow" : "bg-navy-900 border border-slate-700 text-slate-300"
-          }">
-            ${active ? "✓ " : "+ "}${act.label} (+${act.kcal}kcal)
-          </button>
+          <div class="p-2.5 rounded-xl bg-navy-900 border ${cur.enabled ? "border-emerald-400/60" : "border-slate-800"} flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${cur.enabled ? "checked" : ""} onchange="toggleDailyActivityItem('${act.id}', this.checked)" class="w-4 h-4 accent-emerald-400 shrink-0" />
+              <span class="text-xs font-bold ${cur.enabled ? "text-white" : "text-slate-300"} truncate">${act.label}</span>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <input type="number" min="5" max="480" step="5" value="${cur.minutes}" onchange="changeDailyActivityMinutes('${act.id}', this.value)" class="w-14 px-1.5 py-1 rounded-lg bg-navy-950 border border-slate-700 text-gold-300 text-xs font-black text-center" />
+              <span class="text-[10px] text-slate-400">分/日</span>
+            </div>
+          </div>
         `;
       }).join("");
     }
 
-    function toggleExtraNeat(id) {
-      if (formExtraNeatIds.includes(id)) {
-        formExtraNeatIds = formExtraNeatIds.filter(x => x !== id);
+    function toggleDailyActivityItem(id, checked) {
+      const def = DAILY_LIFESTYLE_ACTIVITIES.find(x => x.id === id);
+      if (!formDailyActivities[id]) {
+        formDailyActivities[id] = { enabled: checked, minutes: def ? def.defaultMin : 30 };
       } else {
-        formExtraNeatIds.push(id);
+        formDailyActivities[id].enabled = checked;
       }
-      renderExtraNeatChips();
+      renderDailyActivitiesList();
+      refreshProfileGoalPreview();
+    }
+
+    function changeDailyActivityMinutes(id, mins) {
+      const def = DAILY_LIFESTYLE_ACTIVITIES.find(x => x.id === id);
+      if (!formDailyActivities[id]) {
+        formDailyActivities[id] = { enabled: true, minutes: Number(mins) || (def ? def.defaultMin : 30) };
+      } else {
+        formDailyActivities[id].minutes = Math.max(0, Number(mins) || 0);
+      }
       refreshProfileGoalPreview();
     }
 
@@ -3592,27 +2980,20 @@ JSON形式:
       const age = Number(document.getElementById("pfAge").value) || 32;
       const gender = document.getElementById("pfGender").value;
       const workPal = parseFloat(document.getElementById("pfWorkStyle").value || "1.45") || 1.45;
+      const stepsVal = Number(document.getElementById("pfStepsNumeric").value) || 0;
 
-      const tempMember = {
-        stepsKcal: Number(document.getElementById("pfSteps").value) || 0,
-        joggingKcal: Number(document.getElementById("pfJogging").value) || 0,
-        houseworkKcal: Number(document.getElementById("pfHousework").value) || 0,
-        yogaKcal: Number(document.getElementById("pfYoga").value) || 0,
-        saunaLevel: Number(document.getElementById("pfSauna").value) || 0,
-        extraNeatIds: formExtraNeatIds
-      };
-      const neatKcal = computeMemberNeatKcal(tempMember);
-      document.getElementById("pfNeatBonusBadge").textContent = `+${neatKcal} kcal/日`;
+      const neat = computeDailyNeatKcal(stepsVal, formDailyActivities, w);
+      document.getElementById("pfNeatTotalBadge").textContent = `+${neat.totalNeat} kcal/日`;
 
       const bmr = Math.round((10 * w) + (6.25 * h) - (5 * age) + (gender === "male" ? 5 : -161));
-      const tdee = Math.round(bmr * workPal) + neatKcal;
+      const tdee = Math.round(bmr * workPal) + neat.totalNeat;
       const kg = Math.max(0.5, Number(document.getElementById("pfGoalKg").value) || 3.0);
       const days = Math.max(3, Number(document.getElementById("pfGoalDays").value) || 60);
 
       const box = document.getElementById("pfGoalSimulationBox");
       if (formGoalMode === "keep") {
         box.innerHTML = `
-          <p class="text-slate-300">基礎代謝: <strong class="text-white">${bmr}kcal</strong> ＋ 仕事＆日常NEAT → 総消費(TDEE): <strong class="text-gold-300">${tdee}kcal</strong></p>
+          <p class="text-slate-300">基礎代謝: <strong class="text-white">${bmr}kcal</strong> ＋ 生活・歩数・日常活動 → 総消費(TDEE): <strong class="text-gold-300">${tdee}kcal</strong></p>
           <p class="text-emerald-300 font-bold">⚖️ 現状体重 (${w}kg) を維持する最適カロリー・PFCに設定します。</p>
         `;
       } else if (formGoalMode === "minus") {
@@ -3622,7 +3003,7 @@ JSON形式:
         box.innerHTML = `
           <p class="text-slate-300">総消費 ${tdee}kcal − 1日あたり <strong class="text-rose-400">-${dailyCut}kcal</strong></p>
           <p class="text-gold-300 font-black">🎯 1日の目標摂取: ${target}kcal（${getFutureDateJp(days)} に ${(w - kg).toFixed(1)}kg 達成予定）</p>
-          <p class="text-[10px] text-slate-300">週間減量ペース: 約${weeklyPace}kg/週（筋肉維持のため高タンパク配分を自動設定）</p>
+          <p class="text-[10px] text-slate-300">週間減量ペース: 約${weeklyPace}kg/週</p>
         `;
       } else {
         const dailyBulk = Math.round((kg * 6500) / days);
@@ -3631,7 +3012,7 @@ JSON形式:
         box.innerHTML = `
           <p class="text-slate-300">総消費 ${tdee}kcal ＋ 1日あたり <strong class="text-emerald-400">+${dailyBulk}kcal</strong></p>
           <p class="text-gold-300 font-black">🎯 1日の目標摂取: ${target}kcal（${getFutureDateJp(days)} に ${(w + kg).toFixed(1)}kg 達成予定）</p>
-          <p class="text-[10px] text-slate-300">週間増量ペース: 約${weeklyPace}kg/週（筋トレの総挙上重量アップと連動）</p>
+          <p class="text-[10px] text-slate-300">週間増量ペース: 約${weeklyPace}kg/週</p>
         `;
       }
     }
@@ -3645,23 +3026,18 @@ JSON形式:
       m.weight = Number(document.getElementById("pfWeight").value) || 70;
       m.bodyFat = Number(document.getElementById("pfBodyFat").value) || "";
       m.workPal = document.getElementById("pfWorkStyle").value;
-      m.stepsKcal = Number(document.getElementById("pfSteps").value) || 0;
-      m.joggingKcal = Number(document.getElementById("pfJogging").value) || 0;
-      m.houseworkKcal = Number(document.getElementById("pfHousework").value) || 0;
-      m.yogaKcal = Number(document.getElementById("pfYoga").value) || 0;
-      m.saunaLevel = Number(document.getElementById("pfSauna").value) || 0;
-      m.extraNeatIds = [...formExtraNeatIds];
+      m.dailySteps = Math.max(0, Math.min(30000, Number(document.getElementById("pfStepsNumeric").value) || 0));
+      m.dailyActivities = JSON.parse(JSON.stringify(formDailyActivities));
       m.goalMode = formGoalMode;
       m.goalKg = Math.max(0.5, Number(document.getElementById("pfGoalKg").value) || 3.0);
       m.goalDays = Math.max(3, Number(document.getElementById("pfGoalDays").value) || 60);
       m.favGenres = [...formFavGenres];
-      m.taste = document.getElementById("pfTaste").value;
       m.snackReserveOn = document.getElementById("pfSnackReserve").value === "on";
       m.ngFoods = document.getElementById("pfNgFoods").value.trim();
 
       persistState();
       renderAllViews();
-      showToast("パーソナル身体・日常活動・目標期間を保存＆再計算しました！", "🧬");
+      showToast("パーソナル身体・日常活動・目標を保存＆再計算しました！", "🧬");
     }
 
     function createNewMemberProfile() {
@@ -3670,9 +3046,10 @@ JSON形式:
         id,
         name: `家族メンバー${state.members.length}`,
         gender: "female", age: 30, height: 160, weight: 52, bodyFat: "",
-        workPal: "1.45", stepsKcal: 80, joggingKcal: 0, houseworkKcal: 150, yogaKcal: 35, saunaLevel: 0,
-        extraNeatIds: [], goalMode: "keep", goalKg: 2.0, goalDays: 30,
-        favGenres: ["和食", "カフェ・スイーツ"], taste: "sweet", snackReserveOn: true, ngFoods: ""
+        workPal: "1.45", dailySteps: 6000,
+        dailyActivities: { housework: { enabled: true, minutes: 60 } },
+        goalMode: "keep", goalKg: 2.0, goalDays: 30,
+        favGenres: ["和食", "カフェ・スイーツ"], snackReserveOn: true, ngFoods: ""
       });
       state.activeMemberId = id;
       persistState();
@@ -3709,12 +3086,8 @@ JSON形式:
       reader.readAsText(file);
     }
 
-    /* =========================================================================
-     * 12. BOOTSTRAP ON LOAD
-     * ========================================================================= */
     window.addEventListener("load", () => {
-      generateCustomLuxuryIcon();
-      initializeFirebaseAuth();
+      initializeAppAuth();
     });
   </script>
 </body>
