@@ -556,7 +556,7 @@
     <!-- ==================== TAB 3: 👨‍🍳 献立・買物（食品残リスト・消費期限アラート・時短/じっくり・足らずの材料） ==================== -->
     <main id="view-menu" class="hidden p-4 space-y-4">
 
-      <!-- Leftover Food Stock List (冷蔵庫・レシート撮影 & 手入力 + 登録日基準の消費期限アラート) -->
+      <!-- Leftover Food Stock List (冷蔵庫・レシート撮影 & 手入力 + タップ選択 + 登録日基準の消費期限アラート) -->
       <section class="luxury-card rounded-3xl p-4 space-y-3 border-2 border-gold-500/40">
         <div class="flex items-center justify-between">
           <div>
@@ -592,6 +592,27 @@
             <option value="14">14日以内</option>
           </select>
           <button onclick="addManualFridgeIngredients()" class="px-3.5 py-2 rounded-xl gold-gradient text-navy-900 font-black text-xs shrink-0 active:scale-95">登録</button>
+        </div>
+
+        <!-- Quick Tap-to-Select Ingredient Picker (野菜類・肉・魚・卵乳大豆・麺類・調味料) -->
+        <div class="p-3 rounded-2xl bg-navy-950/90 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black text-gold-300">👆 タップで食材を簡単登録（野菜・肉・魚・麺・調味料）</span>
+            <button type="button" onclick="toggleQuickIngredientPicker()" id="btnToggleQuickPicker" class="text-[10px] text-slate-300 font-bold px-2 py-0.5 rounded bg-navy-900 border border-slate-700">
+              閉じる ▲
+            </button>
+          </div>
+          <div id="quickIngredientPickerBody" class="space-y-2">
+            <div id="quickIngredientCategoryTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div id="quickIngredientChipsGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
+            <div id="quickIngredientQtyBar" class="hidden p-2.5 rounded-xl bg-navy-900 border border-gold-400/60 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span id="quickQtyTargetLabel" class="text-[11px] font-black text-gold-300">数量を選択して登録</span>
+                <button type="button" onclick="cancelQuickQtySelection()" class="text-[10px] text-slate-400">キャンセル</button>
+              </div>
+              <div id="quickQtyButtonsRow" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
         </div>
 
         <!-- Expiry Alert Banner (Based on Registration Date) -->
@@ -722,6 +743,19 @@
           <div>
             <label class="block text-[10px] text-slate-300 font-bold mb-1">体脂肪率 (% 任意)</label>
             <input id="pfBodyFat" type="number" step="0.1" placeholder="例：18.5" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[10px] text-gold-300 font-black mb-1">👨‍👩‍👧‍👦 家族の人数（1人〜8人・調味料ボトル基準＆料理人数に連動）</label>
+            <select id="pfFamilySize" onchange="refreshProfileGoalPreview()" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-gold-500/50 text-gold-200 text-xs font-black">
+              <option value="1">1人暮らし（小型ボトル・1人前基準）</option>
+              <option value="2">2人暮らし（小型〜標準ボトル・2人前基準）</option>
+              <option value="3">3人家族（標準ボトル・3人前基準）</option>
+              <option value="4">4人家族（標準ボトル・4人前基準）</option>
+              <option value="5" selected>5人家族（大容量ボトル・5人前基準）</option>
+              <option value="6">6人家族（大容量ボトル・6人前基準）</option>
+              <option value="7">7人家族（大容量ボトル・7人前基準）</option>
+              <option value="8">8人家族（大容量ボトル・8人前基準）</option>
+            </select>
           </div>
         </div>
 
@@ -874,9 +908,17 @@
       <div id="recDetailNutritionBox" class="luxury-card rounded-2xl p-3 text-xs space-y-1"></div>
 
       <div class="luxury-card rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <p class="text-xs font-black text-gold-300">🥕 材料・在庫照合（1人前基準）</p>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-black text-gold-300">🥕 材料・在庫照合</p>
           <span id="recDetailStockSummaryBadge" class="text-[10px] font-bold"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="setRecipeDetailServingsMode('family')" id="btnRecServeFamily" class="py-1.5 px-2 rounded-xl text-[11px] font-black gold-gradient text-navy-900">
+            👨‍👩‍👧‍👦 家族分で作った
+          </button>
+          <button type="button" onclick="setRecipeDetailServingsMode('single')" id="btnRecServeSingle" class="py-1.5 px-2 rounded-xl text-[11px] font-bold bg-navy-950 border border-slate-700 text-slate-300">
+            👤 1人分だけ作った
+          </button>
         </div>
         <div id="recDetailIngredients" class="grid grid-cols-1 gap-1.5 text-xs"></div>
         <button id="btnModalAddMissingOnly" onclick="addActiveRecipeMissingToShopping()" class="hidden w-full py-2.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-200 font-black text-xs active:scale-95">
@@ -1130,6 +1172,7 @@
         {
           id: "mem_default",
           name: "自分（メイン）",
+          familySize: 5,
           gender: "male",
           age: 32,
           height: 173,
@@ -2296,6 +2339,7 @@
         initWorkoutUI();
         renderWorkoutLogsEverywhere();
       } else if (tabName === "menu") {
+        renderQuickIngredientPicker();
         renderScannedIngredientsBox();
         renderMenuProposals();
         renderShoppingDeptList();
@@ -2313,6 +2357,7 @@
       renderStapleFoodChips();
       initWorkoutUI();
       renderWorkoutLogsEverywhere();
+      renderQuickIngredientPicker();
       renderScannedIngredientsBox();
       renderMenuProposals();
       renderShoppingDeptList();
@@ -2681,6 +2726,99 @@
     /* =========================================================================
      * 9. LEFTOVER FOOD INVENTORY, EXPIRY ALERTS, TIME-BASED RECIPES & MISSING ITEMS
      * ========================================================================= */
+    const QUICK_INGREDIENT_CATALOG = {
+      "🥬 野菜類": [
+        "キャベツ", "玉ねぎ", "にんじん", "じゃがいも", "大根", "ブロッコリー",
+        "レタス", "トマト", "きゅうり", "もやし", "長ねぎ", "ピーマン",
+        "ほうれん草", "小松菜", "白菜", "なす", "しめじ", "えのき",
+        "まいたけ", "エリンギ", "かぼちゃ", "れんこん", "ごぼう", "ニラ",
+        "アスパラガス", "ズッキーニ", "オクラ", "生姜", "にんにく", "大葉"
+      ],
+      "🥩 肉類": [
+        "鶏むね肉", "鶏もも肉", "ささみ", "鶏手羽元", "鶏手羽先", "鶏ひき肉",
+        "豚こま切れ肉", "豚バラ肉", "豚ロース肉", "豚ひき肉",
+        "牛こま切れ肉", "牛バラ肉", "牛ステーキ肉", "合いびき肉",
+        "ベーコン", "ウインナー", "ハム", "サラダチキン"
+      ],
+      "🐟 魚介類": [
+        "鮭切り身", "さば", "ぶり", "たら", "あじ", "さんま", "いわし",
+        "まぐろ刺身", "サーモン刺身", "ツナ缶", "さば缶",
+        "むきえび", "いか", "たこ", "ほたて", "あさり", "しらす", "ちくわ", "かにかま"
+      ],
+      "🥚 卵・乳・大豆": [
+        "卵", "納豆", "木綿豆腐", "絹ごし豆腐", "厚揚げ", "油揚げ",
+        "牛乳", "豆乳", "スライスチーズ", "ピザ用チーズ", "ヨーグルト", "バター", "プロテイン"
+      ],
+      "🍜 麺類・主食": [
+        "白ご飯", "食パン", "うどん", "そば", "中華麺", "焼きそば麺",
+        "パスタ", "そうめん", "春雨", "切り餅", "オートミール"
+      ],
+      "🧂 調味料": [
+        "醤油", "みそ", "料理酒", "みりん", "砂糖", "塩", "こしょう",
+        "サラダ油", "ごま油", "オリーブオイル", "マヨネーズ", "ケチャップ",
+        "ソース", "ポン酢", "めんつゆ", "鶏がらスープの素", "コンソメ",
+        "和風だしの素", "おろし生姜", "おろしにんにく", "豆板醤", "オイスターソース", "カレー粉"
+      ]
+    };
+
+    let activeQuickIngCategory = "🥬 野菜類";
+    let isQuickIngPickerOpen = true;
+
+    function toggleQuickIngredientPicker() {
+      isQuickIngPickerOpen = !isQuickIngPickerOpen;
+      const body = document.getElementById("quickIngredientPickerBody");
+      const btn = document.getElementById("btnToggleQuickPicker");
+      if (body) body.classList.toggle("hidden", !isQuickIngPickerOpen);
+      if (btn) btn.textContent = isQuickIngPickerOpen ? "閉じる ▲" : "開く ▼";
+    }
+
+    function selectQuickIngCategory(catName) {
+      activeQuickIngCategory = catName;
+      renderQuickIngredientPicker();
+    }
+
+    function renderQuickIngredientPicker() {
+      const tabsEl = document.getElementById("quickIngredientCategoryTabs");
+      const gridEl = document.getElementById("quickIngredientChipsGrid");
+      if (!tabsEl || !gridEl) return;
+
+      tabsEl.innerHTML = Object.keys(QUICK_INGREDIENT_CATALOG).map(cat => {
+        const isSel = cat === activeQuickIngCategory;
+        return `
+          <button type="button" onclick="selectQuickIngCategory('${cat}')" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-black transition ${
+            isSel ? "gold-gradient text-navy-900 shadow" : "bg-navy-900 border border-slate-700 text-slate-300"
+          }">
+            ${cat}
+          </button>
+        `;
+      }).join("");
+
+      const stockNames = new Set((state.fridgeInventory || []).map(x => x.name));
+      const items = QUICK_INGREDIENT_CATALOG[activeQuickIngCategory] || [];
+      gridEl.innerHTML = items.map(name => {
+        const inStock = stockNames.has(name);
+        return `
+          <button type="button" onclick="tapQuickLeftoverIngredient('${name}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95 ${
+            inStock
+              ? "bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-black"
+              : "bg-navy-900 border border-slate-700 hover:border-gold-400 text-slate-200"
+          }">
+            ${inStock ? "✓ " : "+ "}${name}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function tapQuickLeftoverIngredient(name) {
+      const shelfSel = document.getElementById("manualFridgeShelfDays");
+      upsertLeftoverFoods([name], shelfSel ? shelfSel.value : "auto");
+      renderQuickIngredientPicker();
+      renderScannedIngredientsBox();
+      renderMenuProposals();
+      renderHomeDashboard();
+      showToast(`「${name}」を食品残リストに追加しました！`, "👆");
+    }
+
     const COOK_TIME_LABELS = {
       quick: "⚡ 時間なし・10分時短",
       normal: "🍳 普通・15〜20分",
@@ -2805,19 +2943,19 @@
 
     function guessDeptFromName(name) {
       const s = String(name || "");
-      if (/肉|鶏|豚|牛|鮭|魚|刺身|鯖|さば|マグロ|えび|エビ|イカ|タコ|ベーコン|ウインナー|ハム/.test(s)) return "meat";
-      if (/キャベツ|レタス|ブロッコリー|玉ねぎ|にんじん|人参|じゃがいも|大根|ねぎ|ネギ|トマト|きゅうり|もやし|きのこ|しめじ|えのき|ピーマン|ほうれん草|小松菜|白菜|りんご|バナナ/.test(s)) return "veg";
-      if (/卵|たまご|牛乳|ミルク|チーズ|ヨーグルト|納豆|豆腐|厚揚げ|豆乳|プロテイン/.test(s)) return "dairy";
+      if (/肉|鶏|ささみ|豚|牛|鮭|魚|刺身|鯖|さば|ぶり|たら|あじ|さんま|いわし|マグロ|まぐろ|サーモン|ツナ|えび|エビ|イカ|いか|タコ|たこ|ほたて|あさり|しらす|ちくわ|かにかま|ベーコン|ウインナー|ハム/.test(s)) return "meat";
+      if (/キャベツ|レタス|ブロッコリー|玉ねぎ|にんじん|人参|じゃがいも|大根|ねぎ|ネギ|トマト|きゅうり|もやし|きのこ|しめじ|えのき|まいたけ|エリンギ|ピーマン|ほうれん草|小松菜|白菜|なす|かぼちゃ|れんこん|ごぼう|ニラ|アスパラ|ズッキーニ|オクラ|生姜|にんにく|大葉|りんご|バナナ/.test(s)) return "veg";
+      if (/卵|たまご|牛乳|ミルク|チーズ|ヨーグルト|納豆|豆腐|厚揚げ|油揚げ|豆乳|プロテイン|バター/.test(s)) return "dairy";
       return "seasoning";
     }
 
     function estimateShelfLifeDays(name, dept) {
       const s = String(name || "");
       if (/刺身|生魚|ひき肉|ミンチ|もやし|豆腐|生クリーム/.test(s)) return 2;
-      if (/鶏|豚|牛|肉|鮭|魚|鯖|さば|レタス|ほうれん草|小松菜|カット野菜|きのこ|しめじ|えのき|牛乳|納豆/.test(s)) return 3;
-      if (/キャベツ|白菜|ブロッコリー|ピーマン|トマト|きゅうり|大根|にんじん|人参|ベーコン|ウインナー|ハム/.test(s)) return 5;
-      if (/卵|たまご|チーズ|ヨーグルト|じゃがいも|玉ねぎ/.test(s)) return 10;
-      if (/冷凍|缶詰|乾物|米|パスタ|麺|醤油|みそ|味噌|油|ソース|ケチャップ|マヨネーズ|塩|砂糖/.test(s)) return 30;
+      if (/鶏|ささみ|豚|牛|肉|鮭|魚|さば|ぶり|たら|あじ|さんま|いわし|えび|いか|たこ|ほたて|あさり|しらす|レタス|ほうれん草|小松菜|カット野菜|きのこ|しめじ|えのき|まいたけ|エリンギ|ニラ|大葉|牛乳|豆乳|納豆|うどん|中華麺|焼きそば麺/.test(s)) return 3;
+      if (/キャベツ|白菜|ブロッコリー|ピーマン|トマト|きゅうり|大根|にんじん|人参|なす|アスパラ|ズッキーニ|オクラ|ベーコン|ウインナー|ハム|ちくわ|かにかま|食パン/.test(s)) return 5;
+      if (/卵|たまご|チーズ|ヨーグルト|じゃがいも|玉ねぎ|かぼちゃ|れんこん|ごぼう/.test(s)) return 10;
+      if (/冷凍|缶詰|缶|乾物|米|白ご飯|パスタ|そば|そうめん|春雨|切り餅|オートミール|醤油|みそ|味噌|油|ソース|ケチャップ|マヨネーズ|塩|砂糖|こしょう|料理酒|みりん|ポン酢|めんつゆ|スープ|コンソメ|だし|豆板醤|カレー粉/.test(s)) return 30;
       const d = dept || guessDeptFromName(s);
       if (d === "meat") return 3;
       if (d === "veg") return 5;
@@ -2912,6 +3050,7 @@
     function removeFridgeIngredientById(id) {
       state.fridgeInventory = state.fridgeInventory.filter(x => x.id !== id);
       persistState();
+      renderQuickIngredientPicker();
       renderScannedIngredientsBox();
       renderMenuProposals();
       renderHomeDashboard();
@@ -2921,6 +3060,7 @@
     function clearAllFridgeIngredients() {
       state.fridgeInventory = [];
       persistState();
+      renderQuickIngredientPicker();
       renderScannedIngredientsBox();
       renderMenuProposals();
       renderHomeDashboard();
@@ -2937,7 +3077,7 @@
         if (alertBanner) alertBanner.classList.add("hidden");
         box.innerHTML = `
           <p class="text-[11px] text-slate-400 text-center py-2">
-            まだ食品残リストに食材がありません。<br>上の写真撮影または手入力で登録すると、消費期限アラート＆余り物レシピが自動起動します！
+            まだ食品残リストに食材がありません。<br>上の写真撮影・手入力・タップ選択で登録すると、消費期限アラート＆余り物レシピが自動起動します！
           </p>
         `;
         return;
@@ -2993,6 +3133,7 @@
       const added = raw.split(/[,、・\s]+/).map(s => s.trim()).filter(Boolean);
       upsertLeftoverFoods(added, shelfSel ? shelfSel.value : "auto");
       inp.value = "";
+      renderQuickIngredientPicker();
       renderScannedIngredientsBox();
       renderMenuProposals();
       renderHomeDashboard();
@@ -3017,6 +3158,7 @@
         const items = extractAiJson(raw);
         if (Array.isArray(items) && items.length > 0) {
           upsertLeftoverFoods(items, "auto");
+          renderQuickIngredientPicker();
           renderScannedIngredientsBox();
           renderMenuProposals();
           renderHomeDashboard();
@@ -3510,6 +3652,8 @@ JSON形式:
       document.getElementById("pfWeight").value = m.weight || 70;
       document.getElementById("pfBodyFat").value = m.bodyFat || "";
       document.getElementById("pfWorkStyle").value = m.workPal || "1.45";
+      const famEl = document.getElementById("pfFamilySize");
+      if (famEl) famEl.value = String(m.familySize || 5);
 
       const steps = m.dailySteps ?? 6000;
       document.getElementById("pfStepsNumeric").value = steps;
@@ -3679,6 +3823,8 @@ JSON形式:
       m.weight = Number(document.getElementById("pfWeight").value) || 70;
       m.bodyFat = Number(document.getElementById("pfBodyFat").value) || "";
       m.workPal = document.getElementById("pfWorkStyle").value;
+      const famEl = document.getElementById("pfFamilySize");
+      m.familySize = famEl ? Math.max(1, Math.min(8, Number(famEl.value) || 5)) : (m.familySize || 5);
       m.dailySteps = Math.max(0, Math.min(30000, Number(document.getElementById("pfStepsNumeric").value) || 0));
       m.dailyActivities = JSON.parse(JSON.stringify(formDailyActivities));
       m.goalMode = formGoalMode;
@@ -3698,6 +3844,7 @@ JSON形式:
       state.members.push({
         id,
         name: `家族メンバー${state.members.length}`,
+        familySize: 5,
         gender: "female", age: 30, height: 160, weight: 52, bodyFat: "",
         workPal: "1.45", dailySteps: 6000,
         dailyActivities: { housework: { enabled: true, minutes: 60 } },
@@ -3738,6 +3885,490 @@ JSON形式:
       };
       reader.readAsText(file);
     }
+
+
+    /* =========================================================================
+     * 11. V3 ADD-ON: FAMILY SIZE, FOOD QUANTITIES, SEASONING GAUGE & AUTO-DEDUCT
+     * ========================================================================= */
+    const SEASONING_NAMES_SET = new Set([
+      "醤油", "みそ", "料理酒", "みりん", "砂糖", "塩", "こしょう",
+      "サラダ油", "ごま油", "オリーブオイル", "マヨネーズ", "ケチャップ",
+      "ソース", "ポン酢", "めんつゆ", "鶏がらスープの素", "コンソメ",
+      "和風だしの素", "おろし生姜", "おろしにんにく", "豆板醤", "オイスターソース", "カレー粉"
+    ]);
+
+    function isSeasoningItem(name) {
+      const s = String(name || "").trim();
+      if (SEASONING_NAMES_SET.has(s)) return true;
+      return /醤油|みそ|味噌|料理酒|みりん|塩|こしょう|胡椒|油|オイル|マヨネーズ|ケチャップ|ソース|ポン酢|めんつゆ|スープの素|コンソメ|だしの素|豆板醤|オイスターソース|カレー粉/.test(s);
+    }
+
+    function getFamilySizeCount() {
+      const m = getCurrentMember();
+      return Math.max(1, Math.min(8, Number(m.familySize) || 5));
+    }
+
+    function getSeasoningMaxAmountByFamily(name, famSize) {
+      const s = String(name || "");
+      const scale = famSize >= 5 ? 1.35 : (famSize <= 2 ? 0.65 : 1.0);
+      if (/醤油|料理酒|みりん|めんつゆ|ポン酢/.test(s)) {
+        const base = famSize >= 5 ? 1000 : (famSize <= 2 ? 500 : 1000);
+        return { max: base, unit: "ml", label: `${base}ml` };
+      }
+      if (/みそ|味噌/.test(s)) {
+        const base = famSize >= 5 ? 1000 : (famSize <= 2 ? 500 : 750);
+        return { max: base, unit: "g", label: `${base}g` };
+      }
+      if (/マヨネーズ|ケチャップ|ソース/.test(s)) {
+        const base = famSize >= 5 ? 500 : (famSize <= 2 ? 300 : 450);
+        return { max: base, unit: "g", label: `${base}g` };
+      }
+      if (/ごま油|オリーブオイル|サラダ油|オイスターソース/.test(s)) {
+        const base = famSize >= 5 ? 600 : (famSize <= 2 ? 300 : 400);
+        return { max: base, unit: "g", label: `${base}g` };
+      }
+      if (/砂糖|塩/.test(s)) {
+        const base = Math.round(500 * scale);
+        return { max: base, unit: "g", label: `${base}g` };
+      }
+      const base = Math.round(250 * scale);
+      return { max: base, unit: "g", label: `${base}g` };
+    }
+
+    function parseQtyToBaseUnit(qtyStr, ingName) {
+      const q = String(qtyStr || "");
+      const isSeas = isSeasoningItem(ingName);
+
+      if (isSeas) {
+        let mlOrG = 0;
+        const tbspMatch = q.match(/大さじ\s*([0-9.]+)/);
+        const tspMatch = q.match(/小さじ\s*([0-9.]+)/);
+        const gMatch = q.match(/([0-9.]+)\s*(g|ml)/i);
+        if (tbspMatch) mlOrG += parseFloat(tbspMatch[1]) * 15;
+        if (tspMatch) mlOrG += parseFloat(tspMatch[1]) * 5;
+        if (gMatch) mlOrG += parseFloat(gMatch[1]);
+        if (mlOrG === 0) mlOrG = 12;
+        return { amount: mlOrG, unit: "seas" };
+      }
+
+      const gramMatch = q.match(/([0-9.]+)\s*g/i);
+      if (gramMatch) return { amount: parseFloat(gramMatch[1]), unit: "g" };
+
+      const halfMatch = q.match(/1\s*\/\s*2|半/);
+      const quarterMatch = q.match(/1\s*\/\s*4/);
+      const countMatch = q.match(/([0-9.]+)\s*(本|個|枚|切れ|パック|玉|丁|株)/);
+
+      if (halfMatch && !countMatch) return { amount: 0.5, unit: "count" };
+      if (quarterMatch && !countMatch) return { amount: 0.25, unit: "count" };
+      if (countMatch) return { amount: parseFloat(countMatch[1]), unit: countMatch[2] };
+      return { amount: 1, unit: "count" };
+    }
+
+    function getQuickQtyOptionsForFood(name, famSize) {
+      const s = String(name || "");
+      if (isSeasoningItem(s)) {
+        const spec = getSeasoningMaxAmountByFamily(s, famSize);
+        return [
+          { label: `新品MAX (${spec.label})`, qty: spec.max, unit: spec.unit, maxAmount: spec.max }
+        ];
+      }
+      if (/にんじん|人参|きゅうり|大根|ごぼう|なす|バナナ|アスパラ/.test(s)) {
+        const def = famSize >= 5 ? 3 : (famSize >= 3 ? 2 : 1);
+        return [
+          { label: "1本", qty: 1, unit: "本", defaultSel: def === 1 },
+          { label: "2本", qty: 2, unit: "本", defaultSel: def === 2 },
+          { label: "3本", qty: 3, unit: "本", defaultSel: def === 3 },
+          { label: "5本", qty: 5, unit: "本" }
+        ];
+      }
+      if (/玉ねぎ|たまねぎ|じゃがいも|トマト|ピーマン|りんご|かぼちゃ|れんこん/.test(s)) {
+        const def = famSize >= 5 ? 4 : (famSize >= 3 ? 3 : 2);
+        return [
+          { label: "1個", qty: 1, unit: "個", defaultSel: def === 1 },
+          { label: "2個", qty: 2, unit: "個", defaultSel: def === 2 },
+          { label: "3個", qty: 3, unit: "個", defaultSel: def === 3 },
+          { label: "5個", qty: 5, unit: "個", defaultSel: def >= 5 }
+        ];
+      }
+      if (/キャベツ|白菜|レタス/.test(s)) {
+        return [
+          { label: "1/4玉", qty: 0.25, unit: "玉" },
+          { label: "1/2玉", qty: 0.5, unit: "玉", defaultSel: famSize < 5 },
+          { label: "1玉", qty: 1, unit: "玉", defaultSel: famSize >= 5 }
+        ];
+      }
+      if (/卵|たまご/.test(s)) {
+        return [
+          { label: "6個", qty: 6, unit: "個" },
+          { label: "10個(1パック)", qty: 10, unit: "個", defaultSel: true },
+          { label: "20個(2パック)", qty: 20, unit: "個" }
+        ];
+      }
+      if (/納豆|豆腐|厚揚げ|油揚げ/.test(s)) {
+        const unit = /豆腐|厚揚げ/.test(s) ? "丁" : "パック";
+        const def = famSize >= 5 ? 2 : 1;
+        return [
+          { label: `1${unit}`, qty: 1, unit, defaultSel: def === 1 },
+          { label: `2${unit}`, qty: 2, unit, defaultSel: def === 2 },
+          { label: `3${unit}`, qty: 3, unit }
+        ];
+      }
+      if (/鮭|さば|ぶり|たら|あじ|さんま|いわし|ベーコン|ウインナー|ハム/.test(s)) {
+        const unit = /鮭|さば|ぶり|たら|あじ|さんま|いわし/.test(s) ? "切れ" : "パック";
+        const def = famSize >= 5 ? 4 : 2;
+        return [
+          { label: `2${unit}`, qty: 2, unit, defaultSel: def === 2 },
+          { label: `4${unit}`, qty: 4, unit, defaultSel: def === 4 },
+          { label: `6${unit}`, qty: 6, unit }
+        ];
+      }
+      if (/肉|ひき肉|ささみ|えび|いか|たこ|ほたて|あさり|しらす/.test(s)) {
+        const def = famSize >= 5 ? 500 : (famSize >= 3 ? 300 : 200);
+        return [
+          { label: "150g", qty: 150, unit: "g", defaultSel: def === 150 },
+          { label: "300g", qty: 300, unit: "g", defaultSel: def === 300 },
+          { label: "500g", qty: 500, unit: "g", defaultSel: def === 500 },
+          { label: "800g", qty: 800, unit: "g" }
+        ];
+      }
+      return [
+        { label: "1個", qty: 1, unit: "個", defaultSel: true },
+        { label: "2個", qty: 2, unit: "個" },
+        { label: "3個", qty: 3, unit: "個" },
+        { label: "300g", qty: 300, unit: "g" }
+      ];
+    }
+
+    let pendingQuickFoodName = null;
+
+    function tapQuickLeftoverIngredient(name) {
+      const famSize = getFamilySizeCount();
+      if (isSeasoningItem(name)) {
+        const spec = getSeasoningMaxAmountByFamily(name, famSize);
+        upsertLeftoverFoodsWithDetail([{
+          name,
+          amount: spec.max,
+          maxAmount: spec.max,
+          unit: spec.unit,
+          isSeasoning: true
+        }]);
+        renderQuickIngredientPicker();
+        renderScannedIngredientsBox();
+        renderMenuProposals();
+        renderHomeDashboard();
+        showToast(`「${name}」を新品MAX(${spec.label})で登録しました！`, "🧂");
+        return;
+      }
+
+      pendingQuickFoodName = name;
+      const bar = document.getElementById("quickIngredientQtyBar");
+      const lbl = document.getElementById("quickQtyTargetLabel");
+      const row = document.getElementById("quickQtyButtonsRow");
+      const opts = getQuickQtyOptionsForFood(name, famSize);
+
+      lbl.textContent = `「${name}」の数量を選択（${famSize}人家族基準）`;
+      row.innerHTML = opts.map(o => `
+        <button type="button" onclick="confirmQuickFoodQuantity('${name}', ${o.qty}, '${o.unit}')" class="px-3 py-1.5 rounded-xl text-xs font-black active:scale-95 ${
+          o.defaultSel ? "gold-gradient text-navy-900 shadow" : "bg-navy-950 border border-gold-400/50 text-gold-200"
+        }">
+          ${o.label}
+        </button>
+      `).join("");
+      bar.classList.remove("hidden");
+    }
+
+    function cancelQuickQtySelection() {
+      pendingQuickFoodName = null;
+      const bar = document.getElementById("quickIngredientQtyBar");
+      if (bar) bar.classList.add("hidden");
+    }
+
+    function confirmQuickFoodQuantity(name, qty, unit) {
+      upsertLeftoverFoodsWithDetail([{
+        name,
+        amount: Number(qty) || 1,
+        maxAmount: Number(qty) || 1,
+        unit: unit || "個",
+        isSeasoning: false
+      }]);
+      cancelQuickQtySelection();
+      renderQuickIngredientPicker();
+      renderScannedIngredientsBox();
+      renderMenuProposals();
+      renderHomeDashboard();
+      showToast(`「${name}（${qty}${unit}）」を食品残リストに登録しました！`, "📦");
+    }
+
+    function upsertLeftoverFoodsWithDetail(entriesList, customShelfDays = "auto") {
+      const today = getTodayDateStr();
+      const famSize = getFamilySizeCount();
+      entriesList.forEach(entry => {
+        const cleanName = String(entry.name || "").trim();
+        if (!cleanName) return;
+        const dept = guessDeptFromName(cleanName);
+        const shelfDays = customShelfDays === "auto"
+          ? estimateShelfLifeDays(cleanName, dept)
+          : Math.max(1, Number(customShelfDays) || 5);
+        const seas = Boolean(entry.isSeasoning || isSeasoningItem(cleanName));
+        const spec = seas ? getSeasoningMaxAmountByFamily(cleanName, famSize) : null;
+
+        const amt = entry.amount !== undefined
+          ? Number(entry.amount)
+          : (seas ? spec.max : (famSize >= 5 ? 3 : 2));
+        const maxAmt = entry.maxAmount !== undefined
+          ? Number(entry.maxAmount)
+          : (seas ? spec.max : amt);
+        const unit = entry.unit || (seas ? spec.unit : (/肉|ひき肉/.test(cleanName) ? "g" : "個"));
+
+        const existing = state.fridgeInventory.find(x => x.name === cleanName);
+        if (existing) {
+          existing.registeredAt = today;
+          existing.shelfLifeDays = shelfDays;
+          existing.isSeasoning = seas;
+          existing.unit = unit;
+          existing.amount = seas ? spec.max : Number(((Number(existing.amount) || 0) + amt).toFixed(2));
+          existing.maxAmount = seas ? spec.max : Math.max(Number(existing.maxAmount) || existing.amount, existing.amount);
+        } else {
+          state.fridgeInventory.unshift({
+            id: "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            name: cleanName,
+            dept,
+            registeredAt: today,
+            shelfLifeDays: shelfDays,
+            isSeasoning: seas,
+            amount: amt,
+            maxAmount: maxAmt,
+            unit
+          });
+        }
+      });
+      persistState();
+    }
+
+    // Override upsertLeftoverFoods so photo/receipt/manual inputs also store amounts & seasoning gauges
+    const _origUpsertLeftoverFoods = upsertLeftoverFoods;
+    upsertLeftoverFoods = function(namesList, customShelfDays = "auto") {
+      const entries = (namesList || []).map(raw => {
+        const mQty = String(raw).match(/^(.+?)\s*([0-9.]+)\s*(本|個|枚|切れ|パック|玉|丁|g|ml)$/i);
+        if (mQty) {
+          return { name: mQty[1].trim(), amount: parseFloat(mQty[2]), unit: mQty[3] };
+        }
+        return { name: String(raw).trim() };
+      });
+      upsertLeftoverFoodsWithDetail(entries, customShelfDays);
+      return entries.length;
+    };
+
+    function getSeasoningRemainingInfo(item) {
+      const famSize = getFamilySizeCount();
+      const spec = getSeasoningMaxAmountByFamily(item.name, famSize);
+      const maxVal = Math.max(1, Number(item.maxAmount) || spec.max);
+      const curVal = Math.max(0, Number(item.amount ?? maxVal));
+      const pct = Math.max(0, Math.min(100, Math.round((curVal / maxVal) * 100)));
+      const lowAlert = pct <= 25;
+      return { curVal, maxVal, unit: item.unit || spec.unit, pct, lowAlert };
+    }
+
+    function adjustLeftoverAmount(id, delta) {
+      const item = state.fridgeInventory.find(x => x.id === id);
+      if (!item) return;
+      const step = item.unit === "g" || item.unit === "ml" ? 50 : 1;
+      const next = Number(((Number(item.amount) || 1) + (delta * step)).toFixed(2));
+      if (next <= 0) {
+        removeFridgeIngredientById(id);
+      } else {
+        item.amount = next;
+        if (next > (Number(item.maxAmount) || 0)) item.maxAmount = next;
+        persistState();
+        renderScannedIngredientsBox();
+        renderMenuProposals();
+        renderHomeDashboard();
+      }
+    }
+
+    // Override renderScannedIngredientsBox to display exact quantities & seasoning remaining gauge/alert
+    const _origRenderScannedBox = renderScannedIngredientsBox;
+    renderScannedIngredientsBox = function() {
+      const box = document.getElementById("scannedIngredientsBox");
+      const alertBanner = document.getElementById("fridgeExpiryAlertBanner");
+      if (!box) return;
+
+      const list = state.fridgeInventory || [];
+      if (list.length === 0) {
+        if (alertBanner) alertBanner.classList.add("hidden");
+        box.innerHTML = `
+          <p class="text-[11px] text-slate-400 text-center py-2">
+            まだ食品残リストに食材がありません。<br>上の写真撮影・手入力・タップ選択で登録すると、消費期限アラート＆余り物レシピが自動起動します！
+          </p>
+        `;
+        return;
+      }
+
+      const enriched = list.map(item => {
+        const seas = Boolean(item.isSeasoning || isSeasoningItem(item.name));
+        const st = getExpiryStatus(item);
+        const sInfo = seas ? getSeasoningRemainingInfo(item) : null;
+        return { item, seas, st, sInfo };
+      }).sort((a, b) => {
+        if (a.sInfo?.lowAlert && !b.sInfo?.lowAlert) return -1;
+        if (!a.sInfo?.lowAlert && b.sInfo?.lowAlert) return 1;
+        return a.st.daysLeft - b.st.daysLeft;
+      });
+
+      const urgentFoods = enriched.filter(x => !x.seas && x.st.daysLeft <= 2);
+      const lowSeasonings = enriched.filter(x => x.seas && x.sInfo && x.sInfo.lowAlert);
+
+      if (alertBanner) {
+        const msgs = [];
+        if (urgentFoods.length > 0) {
+          msgs.push(`⚠️ <strong>消費期限アラート：</strong>${urgentFoods.map(x => `${x.item.name}（${x.st.badgeText}）`).join(" / ")}`);
+        }
+        if (lowSeasonings.length > 0) {
+          msgs.push(`🧂 <strong>調味料そろそろ無くなりそうアラート：</strong>${lowSeasonings.map(x => `${x.item.name}（残量約${x.sInfo.pct}%）`).join(" / ")}`);
+        }
+        if (msgs.length > 0) {
+          alertBanner.classList.remove("hidden");
+          alertBanner.innerHTML = msgs.join("<br>");
+        } else {
+          alertBanner.classList.add("hidden");
+        }
+      }
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-black text-emerald-300">📦 登録中の食品残リスト（${enriched.length}品・${getFamilySizeCount()}人家族基準）</span>
+          <button type="button" onclick="clearAllFridgeIngredients()" class="text-[10px] text-slate-400 underline">すべて削除</button>
+        </div>
+        <div class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+          ${enriched.map(({ item, seas, st, sInfo }) => {
+            if (seas && sInfo) {
+              return `
+                <div class="p-2.5 rounded-xl border ${sInfo.lowAlert ? "border-amber-400/75 bg-amber-950/25" : "border-slate-800 bg-navy-900"} space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-black text-white truncate">🧂 ${item.name} <span class="text-[11px] text-gold-300">残量 約${sInfo.pct}% (${Math.round(sInfo.curVal)}/${sInfo.maxVal}${sInfo.unit})</span></p>
+                      <p class="text-[10px] font-bold ${sInfo.lowAlert ? "text-amber-300" : "text-sky-300"}">
+                        ${sInfo.lowAlert ? "⚠️ そろそろ無くなりそう！買物リスト追加を推奨" : `登録日:${item.registeredAt}（新品100%基準）`}
+                      </p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="upsertLeftoverFoodsWithDetail([{name:'${item.name}',amount:${sInfo.maxVal},maxAmount:${sInfo.maxVal},unit:'${sInfo.unit}',isSeasoning:true}]); renderScannedIngredientsBox(); showToast('${item.name}を新品MAX(100%)に補充しました','🧂');" class="px-2 py-1 rounded bg-gold-500/20 border border-gold-400/50 text-gold-200 text-[10px] font-bold">補充MAX</button>
+                      <button type="button" onclick="removeFridgeIngredientById('${item.id}')" class="px-2 py-1 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">削除</button>
+                    </div>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-navy-950 overflow-hidden">
+                    <div class="h-full ${sInfo.lowAlert ? "bg-amber-400" : "bg-sky-400"}" style="width:${sInfo.pct}%"></div>
+                  </div>
+                </div>
+              `;
+            }
+
+            const amtNum = Number(item.amount ?? 1);
+            const unitStr = item.unit || "個";
+            return `
+              <div class="p-2 rounded-xl border ${st.cardCls} flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-black text-white truncate">${item.name} <span class="text-gold-300">【残 ${amtNum}${unitStr}】</span></p>
+                  <p class="text-[10px] font-bold ${st.badgeCls}">${st.badgeText} <span class="text-slate-400 font-normal">(登録:${item.registeredAt})</span></p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="adjustLeftoverAmount('${item.id}', -1)" class="px-1.5 py-1 rounded bg-navy-950 border border-slate-700 text-slate-200 text-[10px] font-black">-</button>
+                  <button type="button" onclick="adjustLeftoverAmount('${item.id}', 1)" class="px-1.5 py-1 rounded bg-navy-950 border border-slate-700 text-slate-200 text-[10px] font-black">+</button>
+                  <button type="button" onclick="removeFridgeIngredientById('${item.id}')" class="px-2 py-1 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-black">使い切り</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    };
+
+    let activeRecipeDetailServingsMode = "family";
+
+    function setRecipeDetailServingsMode(mode) {
+      activeRecipeDetailServingsMode = mode;
+      const bFam = document.getElementById("btnRecServeFamily");
+      const bSin = document.getElementById("btnRecServeSingle");
+      if (mode === "family") {
+        bFam.className = "py-1.5 px-2 rounded-xl text-[11px] font-black gold-gradient text-navy-900";
+        bSin.className = "py-1.5 px-2 rounded-xl text-[11px] font-bold bg-navy-950 border border-slate-700 text-slate-300";
+      } else {
+        bSin.className = "py-1.5 px-2 rounded-xl text-[11px] font-black gold-gradient text-navy-900";
+        bFam.className = "py-1.5 px-2 rounded-xl text-[11px] font-bold bg-navy-950 border border-slate-700 text-slate-300";
+      }
+      if (activeRecipeObj) openRecipeDetailModal(activeRecipeObj.id);
+    }
+
+    function consumeRecipeIngredientsFromInventory(recipe, servingsMult = 1) {
+      const consumedNames = [];
+      const lowSeasoningAlerts = [];
+
+      (recipe.ingredients || []).forEach(ing => {
+        const matched = isIngredientInLeftoverStock(ing.name);
+        if (!matched) return;
+
+        const parsed = parseQtyToBaseUnit(ing.qty, ing.name);
+        const usedAmt = Number((parsed.amount * servingsMult).toFixed(2));
+        const seas = Boolean(matched.isSeasoning || isSeasoningItem(matched.name));
+
+        if (seas) {
+          const famSize = getFamilySizeCount();
+          const spec = getSeasoningMaxAmountByFamily(matched.name, famSize);
+          const maxVal = Math.max(1, Number(matched.maxAmount) || spec.max);
+          // Account for multi-dish / everyday family usage slightly beyond single recipe measure
+          const effectiveUsed = usedAmt * (famSize >= 5 ? 1.25 : 1.0);
+          const curVal = Math.max(0, Number(((Number(matched.amount ?? maxVal)) - effectiveUsed).toFixed(1)));
+          matched.amount = curVal;
+          const pct = Math.round((curVal / maxVal) * 100);
+          if (pct <= 25) {
+            lowSeasoningAlerts.push(`${matched.name}(残約${pct}%)`);
+          }
+        } else {
+          const curAmt = Number(matched.amount ?? 1);
+          const remainAmt = Number((curAmt - usedAmt).toFixed(2));
+          if (remainAmt <= 0.01) {
+            state.fridgeInventory = state.fridgeInventory.filter(x => x.id !== matched.id);
+            consumedNames.push(`${matched.name}（使い切り）`);
+          } else {
+            matched.amount = remainAmt;
+            consumedNames.push(`${matched.name}（-${usedAmt}${matched.unit || "個"} → 残${remainAmt}${matched.unit || "個"}）`);
+          }
+        }
+      });
+
+      persistState();
+      renderQuickIngredientPicker();
+      renderScannedIngredientsBox();
+      renderMenuProposals();
+      renderHomeDashboard();
+      return { consumedNames, lowSeasoningAlerts };
+    }
+
+    // Override logActiveRecipeAsEaten so cooking/eating automatically deducts used food & updates seasoning gauge
+    logActiveRecipeAsEaten = function() {
+      if (!activeRecipeObj) return;
+      const r = activeRecipeObj;
+      const mult = activeRecipeDetailServingsMode === "family" ? getFamilySizeCount() : 1;
+      const slot = r.scene === "間食" ? "間食" : (r.scene === "朝食" ? "朝食" : (r.scene === "昼食" ? "昼食" : "夕食"));
+
+      getTodayMemberLog().meals.unshift({
+        slot,
+        name: activeRecipeDetailServingsMode === "family" ? `${r.name} (${mult}人前)` : r.name,
+        kcal: r.kcal * mult,
+        p: Number((r.p * mult).toFixed(1)),
+        f: Number((r.f * mult).toFixed(1)),
+        c: Number((r.c * mult).toFixed(1))
+      });
+
+      const { consumedNames, lowSeasoningAlerts } = consumeRecipeIngredientsFromInventory(r, mult);
+      closeModalById("recipeDetailModal");
+      renderHomeDashboard();
+
+      let msg = `「${r.name}」を記録しました！`;
+      if (consumedNames.length > 0) msg += ` ／ 在庫反映: ${consumedNames.join("、")}`;
+      if (lowSeasoningAlerts.length > 0) msg += ` ／ ⚠️ そろそろ無くなりそう: ${lowSeasoningAlerts.join("、")}`;
+      showToast(msg, "✅");
+    };
 
     window.addEventListener("load", () => {
       initializeAppAuth();
