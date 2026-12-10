@@ -555,10 +555,10 @@
     <!-- ==================== TAB 3: 👨‍🍳 献立・買物（好みジャンル優先・タイマーなし・売り場順） ==================== -->
     <main id="view-menu" class="hidden p-4 space-y-4">
 
-      <!-- AI Fridge/Receipt Scanner -->
+      <!-- AI Fridge/Receipt Scanner & Manual Ingredient Input -->
       <section class="luxury-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-300">📸 AI冷蔵庫・レシートスキャン</h2>
+          <h2 class="text-sm font-black text-gold-300">📸 冷蔵庫・レシート食材登録（写真・手入力）</h2>
           <span id="aiStatusChip" class="text-[10px] px-2 py-0.5 rounded-full bg-navy-950 text-slate-300 font-bold border border-slate-700">AI待機中</span>
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -574,6 +574,10 @@
             <span class="text-[9px] font-normal text-slate-300">買った食材を自動抽出</span>
             <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFridgeOrReceiptForMenu(event, 'receipt')" />
           </label>
+        </div>
+        <div class="flex gap-1.5">
+          <input id="manualFridgeInput" type="text" onkeydown="if(event.key==='Enter') addManualFridgeIngredients()" placeholder="✏️ 手入力で食材追加（例：鶏むね肉, キャベツ, 卵）" class="flex-1 px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
+          <button onclick="addManualFridgeIngredients()" class="px-3.5 py-2 rounded-xl gold-gradient text-navy-900 font-black text-xs shrink-0 active:scale-95">追加</button>
         </div>
         <div id="scannedIngredientsBox" class="hidden p-2.5 rounded-xl bg-navy-950 border border-slate-800 text-[11px] text-emerald-300"></div>
       </section>
@@ -2586,6 +2590,62 @@
       return [...state.customRecipes, ...DEFAULT_RECIPES];
     }
 
+    function renderScannedIngredientsBox() {
+      const box = document.getElementById("scannedIngredientsBox");
+      if (!box) return;
+      if (scannedFridgeItems.length === 0) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-bold text-emerald-300">✅ 登録済み食材（献立提案に優先反映中）</span>
+          <button type="button" onclick="clearAllFridgeIngredients()" class="text-[10px] text-slate-400 underline">すべてクリア</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${scannedFridgeItems.map((item, idx) => `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold">
+              ${item}
+              <button type="button" onclick="removeFridgeIngredientAt(${idx})" class="text-rose-300 font-black ml-0.5">×</button>
+            </span>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function addManualFridgeIngredients() {
+      const inp = document.getElementById("manualFridgeInput");
+      const raw = inp.value.trim();
+      if (!raw) {
+        showToast("食材名を入力してください", "⚠️");
+        return;
+      }
+      const added = raw.split(/[,、・\s]+/).map(s => s.trim()).filter(Boolean);
+      added.forEach(item => {
+        if (!scannedFridgeItems.includes(item)) {
+          scannedFridgeItems.push(item);
+        }
+      });
+      inp.value = "";
+      renderScannedIngredientsBox();
+      renderMenuProposals();
+      showToast(`「${added.join("・")}」を食材リストに追加しました！`, "✏️");
+    }
+
+    function removeFridgeIngredientAt(idx) {
+      scannedFridgeItems.splice(idx, 1);
+      renderScannedIngredientsBox();
+      renderMenuProposals();
+    }
+
+    function clearAllFridgeIngredients() {
+      scannedFridgeItems = [];
+      renderScannedIngredientsBox();
+      renderMenuProposals();
+    }
+
     async function scanFridgeOrReceiptForMenu(event, mode) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -2603,10 +2663,8 @@
         const raw = await callGeminiWithFallback(prompt, base64, mimeType);
         const items = extractAiJson(raw);
         if (Array.isArray(items) && items.length > 0) {
-          scannedFridgeItems = items;
-          const box = document.getElementById("scannedIngredientsBox");
-          box.classList.remove("hidden");
-          box.innerHTML = `✅ 認識食材: <strong>${items.join("・")}</strong>（献立提案に優先反映中）`;
+          scannedFridgeItems = [...new Set([...scannedFridgeItems, ...items])];
+          renderScannedIngredientsBox();
           renderMenuProposals();
           showToast(`${items.length}品の食材を認識しました！`, "🧊");
         }
