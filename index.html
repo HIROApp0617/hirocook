@@ -1003,12 +1003,14 @@
     async function fbCall(path, method = "GET", body = null) {
       const opts = { method, cache: "no-store", headers: { "Content-Type": "application/json" } };
       if (body !== null) opts.body = JSON.stringify(body);
+      const sep = path.includes("?") ? "&" : "?";
+      const bust = `${sep}_t=${Date.now()}`;
       try {
-        const res = await fetch(`${FB_PRIMARY}${path}`, opts);
+        const res = await fetch(`${FB_PRIMARY}${path}${bust}`, opts);
         if (!res.ok) throw new Error("Primary RTDB HTTP " + res.status);
         return await res.json();
       } catch (e) {
-        const res2 = await fetch(`${FB_FALLBACK}${path}`, opts);
+        const res2 = await fetch(`${FB_FALLBACK}${path}${bust}`, opts);
         if (!res2.ok) throw new Error("Fallback RTDB HTTP " + res2.status);
         return await res2.json();
       }
