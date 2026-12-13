@@ -952,8 +952,10 @@
     /* =========================================================================
      * 1. FIREBASE CONFIG & XOR-OBFUSCATED SECRET OWNER DOOR
      * ========================================================================= */
-    const FB_PRIMARY = "https://hirocamera-5ccc8-default-rtdb.firebaseio.com";
-    const FB_FALLBACK = "https://hirocamera-5ccc8.firebaseio.com";
+    const FB_COOK_PRIMARY = "https://hirocook-db-default-rtdb.firebaseio.com";
+    const FB_COOK_FALLBACK = "https://hirocook-db.firebaseio.com";
+    const FB_SHARED_PRIMARY = "https://hirocamera-5ccc8-default-rtdb.firebaseio.com";
+    const FB_SHARED_FALLBACK = "https://hirocamera-5ccc8.firebaseio.com";
     const STORE_KEY = "hirocook_god_v6_";
 
     // Plain PIN is NEVER written in source code. XOR-encoded bytes verified at runtime.
@@ -1000,19 +1002,35 @@
       }
     }
 
+    async function fetchFromDbPair(primaryUrl, fallbackUrl, path, opts, bust) {
+      try {
+        const res = await fetch(`${primaryUrl}${path}${bust}`, opts);
+        if (!res.ok) throw new Error("Primary RTDB HTTP " + res.status);
+        return await res.json();
+      } catch (e) {
+        const res2 = await fetch(`${fallbackUrl}${path}${bust}`, opts);
+        if (!res2.ok) throw new Error("Fallback RTDB HTTP " + res2.status);
+        return await res2.json();
+      }
+    }
+
     async function fbCall(path, method = "GET", body = null) {
       const opts = { method, cache: "no-store", headers: { "Content-Type": "application/json" } };
       if (body !== null) opts.body = JSON.stringify(body);
       const sep = path.includes("?") ? "&" : "?";
       const bust = `${sep}_t=${Date.now()}`;
+      const isSharedCfg = path.startsWith("/hirocook_config");
       try {
-        const res = await fetch(`${FB_PRIMARY}${path}${bust}`, opts);
-        if (!res.ok) throw new Error("Primary RTDB HTTP " + res.status);
-        return await res.json();
+        if (isSharedCfg) {
+          try {
+            return await fetchFromDbPair(FB_COOK_PRIMARY, FB_COOK_FALLBACK, path, opts, bust);
+          } catch (cookErr) {
+            return await fetchFromDbPair(FB_SHARED_PRIMARY, FB_SHARED_FALLBACK, path, opts, bust);
+          }
+        }
+        return await fetchFromDbPair(FB_COOK_PRIMARY, FB_COOK_FALLBACK, path, opts, bust);
       } catch (e) {
-        const res2 = await fetch(`${FB_FALLBACK}${path}${bust}`, opts);
-        if (!res2.ok) throw new Error("Fallback RTDB HTTP " + res2.status);
-        return await res2.json();
+        return await fetchFromDbPair(FB_SHARED_PRIMARY, FB_SHARED_FALLBACK, path, opts, bust);
       }
     }
 
