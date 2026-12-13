@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0A1628" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="HIROcook" />
   <title>HIROcook GOD Edition | 食事・本格筋トレ・日常活動・AI献立</title>
   <!-- ゴールド二重枠アイコンを直接読み込み（JS上書きなし） -->
@@ -61,7 +61,7 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
-    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .safe-top { padding-top: max(2.25rem, calc(env(safe-area-inset-top) + 0.75rem)); }
     .safe-bottom { padding-bottom: max(0.45rem, env(safe-area-inset-bottom)); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1053,8 +1053,8 @@
      * ========================================================================= */
     const CUISINE_GENRES = [
       "和食", "洋食", "中華", "韓国料理", "イタリアン", "麺類", "丼もの",
-      "肉料理", "魚介・刺身", "鍋・スープ", "エスニック", "居酒屋おつまみ",
-      "ヘルシー蒸し料理", "カフェ・スイーツ"
+      "ワンプレート", "肉料理", "魚介・刺身", "鍋・スープ", "エスニック",
+      "居酒屋おつまみ", "ヘルシー蒸し料理", "カフェ・スイーツ", "その他"
     ];
 
     const DAILY_LIFESTYLE_ACTIVITIES = [
@@ -1391,7 +1391,9 @@
     }
 
     function showApprovalGate() {
-      document.getElementById("approvalGateScreen").classList.remove("hidden");
+      const gScreen = document.getElementById("approvalGateScreen");
+      gScreen.style.paddingTop = "max(2.75rem, calc(env(safe-area-inset-top) + 1.25rem))";
+      gScreen.classList.remove("hidden");
       document.getElementById("appShell").classList.add("hidden");
     }
 
@@ -1456,7 +1458,9 @@
 
     function openOwnerAdminModal() {
       document.getElementById("ownerApiKeyField").value = state.geminiKey || "";
-      document.getElementById("ownerAdminModal").classList.remove("hidden");
+      const mEl = document.getElementById("ownerAdminModal");
+      mEl.style.paddingTop = "max(2.75rem, calc(env(safe-area-inset-top) + 1.25rem))";
+      mEl.classList.remove("hidden");
       loadFirebaseUsersList();
     }
 
@@ -2954,10 +2958,86 @@
           "落とし蓋をして弱火でじっくり味が染み込むまで煮込む。",
           "大根が透き通り照りが出たら器に盛り付けて完成。"
         ]
+      },
+      {
+        id: "rec_7",
+        name: "グリルチキン＆彩り野菜ワンプレート",
+        scene: "夕食",
+        timeType: "normal",
+        genres: ["洋食", "ワンプレート", "肉料理"],
+        kcal: 495, p: 41, f: 18, c: 42,
+        ingredients: [
+          { name: "鶏もも肉", qty: "150g", dept: "meat" },
+          { name: "ブロッコリー", qty: "80g", dept: "veg" },
+          { name: "トマト", qty: "1/2個", dept: "veg" },
+          { name: "オリーブオイル", qty: "小さじ1", dept: "seasoning" }
+        ],
+        steps: [
+          "鶏もも肉に塩胡椒を振り、オリーブオイルを熱したフライパンで皮目からこんがり焼く。",
+          "空いたスペースまたは別皿でブロッコリー・トマト・主食を彩りよくワンプレートに盛り付ける。",
+          "肉汁ソースを回しかけて完成。"
+        ]
+      },
+      {
+        id: "rec_8",
+        name: "とろとろ半熟卵の親子丼",
+        scene: "昼食",
+        timeType: "quick",
+        genres: ["和食", "丼もの", "肉料理"],
+        kcal: 560, p: 34, f: 15, c: 70,
+        ingredients: [
+          { name: "鶏もも肉", qty: "120g", dept: "meat" },
+          { name: "玉ねぎ", qty: "1/2個", dept: "veg" },
+          { name: "卵", qty: "2個", dept: "dairy" },
+          { name: "めんつゆ", qty: "大さじ2", dept: "seasoning" }
+        ],
+        steps: [
+          "小さなフライパンまたは鍋にスライスした玉ねぎと一口大の鶏もも肉、めんつゆ・水を入れて煮る。",
+          "火が通ったら溶き卵を2回に分けて回し入れ、蓋をして半熟にとじる。",
+          "丼ご飯の上に滑らせるように盛り付けて完成。"
+        ]
+      },
+      {
+        id: "rec_9",
+        name: "たっぷり野菜と豚こまの中華あんかけ丼",
+        scene: "夕食",
+        timeType: "normal",
+        genres: ["中華", "丼もの", "肉料理"],
+        kcal: 580, p: 28, f: 19, c: 72,
+        ingredients: [
+          { name: "豚こま切れ肉", qty: "120g", dept: "meat" },
+          { name: "白菜", qty: "120g", dept: "veg" },
+          { name: "にんじん", qty: "1/3本", dept: "veg" },
+          { name: "鶏がらスープの素", qty: "小さじ1.5", dept: "seasoning" }
+        ],
+        steps: [
+          "豚こま切れ肉と食べやすく切った白菜・にんじんをフライパンで炒める。",
+          "水・鶏がらスープの素・醤油・酒で煮込み、水溶き片栗粉でとろみをつける。",
+          "温かいご飯にかけて完成。"
+        ]
+      },
+      {
+        id: "rec_10",
+        name: "サーモンとアボカドのカフェ風ワンプレート",
+        scene: "昼食",
+        timeType: "quick",
+        genres: ["洋食", "ワンプレート", "魚介・刺身", "カフェ・スイーツ"],
+        kcal: 510, p: 29, f: 24, c: 44,
+        ingredients: [
+          { name: "サーモン刺身", qty: "100g", dept: "meat" },
+          { name: "レタス", qty: "2枚", dept: "veg" },
+          { name: "卵", qty: "1個", dept: "dairy" },
+          { name: "醤油", qty: "小さじ1", dept: "seasoning" }
+        ],
+        steps: [
+          "ゆで卵または目玉焼きを用意し、レタス・サーモン刺身・ご飯またはパンをワンプレートに配置する。",
+          "サーモンにわさび醤油やオリーブオイルを少し添えて風味を整える。",
+          "彩りよく盛り付けて完成。"
+        ]
       }
     ];
 
-    let menuGenreSelected = null;
+    let menuGenresSelected = [];
     let menuCookTimeFilter = "all";
     let activeRecipeObj = null;
 
@@ -3249,12 +3329,16 @@
     }
 
     function resetMenuGenreFilter() {
-      menuGenreSelected = null;
+      menuGenresSelected = [];
       renderMenuProposals();
     }
 
     function toggleMenuGenre(g) {
-      menuGenreSelected = menuGenreSelected === g ? null : g;
+      if (menuGenresSelected.includes(g)) {
+        menuGenresSelected = menuGenresSelected.filter(x => x !== g);
+      } else {
+        menuGenresSelected.push(g);
+      }
       renderMenuProposals();
     }
 
@@ -3270,13 +3354,13 @@
       if (bar) {
         bar.innerHTML = CUISINE_GENRES.map(g => {
           const isFav = favs.includes(g);
-          const isSel = menuGenreSelected === g;
+          const isSel = menuGenresSelected.includes(g);
           const cls = isSel
-            ? "shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-black bg-gold-500 text-navy-900"
+            ? "shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-black bg-gold-500 text-navy-900 shadow"
             : (isFav
               ? "shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-gold-500/20 border border-gold-400 text-gold-300"
               : "shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-navy-950 border border-slate-700 text-slate-300");
-          return `<button onclick="toggleMenuGenre('${g}')" class="${cls}">${isFav ? "★" : ""}${g}</button>`;
+          return `<button onclick="toggleMenuGenre('${g}')" class="${cls}">${isSel ? "✓ " : ""}${isFav ? "★" : ""}${g}</button>`;
         }).join("");
       }
 
@@ -3286,7 +3370,7 @@
       const list = getCombinedRecipes().filter(r => {
         if (scene !== "all" && r.scene !== scene) return false;
         if (menuCookTimeFilter !== "all" && (r.timeType || "normal") !== menuCookTimeFilter) return false;
-        if (menuGenreSelected && !(r.genres || []).includes(menuGenreSelected)) return false;
+        if (menuGenresSelected.length > 0 && !menuGenresSelected.some(sel => (r.genres || []).includes(sel))) return false;
         if (ngWords.some(ng => r.ingredients.some(i => i.name.includes(ng)) || r.name.includes(ng))) return false;
         return true;
       }).map(r => {
@@ -3477,12 +3561,12 @@ JSON形式:
       }
       const btn = document.getElementById("btnGenerateChefRecipe");
       btn.disabled = true;
-      btn.textContent = "⏳ 食品残リスト＆時間からAI考案中...";
+      btn.textContent = "⏳ 食品残リスト＆時間からAI考案中（4品）...";
       try {
         const m = getCurrentMember();
         const t = calculateMemberTargets();
         const scene = document.getElementById("menuTimeScene").value;
-        const genres = menuGenreSelected || (m.favGenres || []).join("、") || "和食";
+        const genres = (menuGenresSelected.length > 0 ? menuGenresSelected.join("、") : (m.favGenres || []).join("、")) || "和食、洋食";
         const selectedTime = menuCookTimeFilter === "all" ? "normal" : menuCookTimeFilter;
         const timeInstruction = selectedTime === "quick"
           ? "時間がないので10分以内でサッと作れる超時短料理（レンチン・ワンパン・和え物など）にしてください。"
@@ -3496,22 +3580,29 @@ JSON形式:
         });
         const fridgeText = invWithStatus.length > 0 ? invWithStatus.join("、") : "指定なし";
 
-        const prompt = `食品ロス削減に強い一流パーソナルシェフとして、以下の条件に最適なレシピ1品を考案しJSONのみで返してください。Markdown不要。
+        const prompt = `食品ロス削減に強い一流パーソナルシェフとして、以下の条件に合うバリエーション豊かなレシピ4品をJSON配列のみで返してください。Markdown不要。
 - 調理時間の条件: ${timeInstruction}
 - 目標: ${m.goalMode} / 1日目標: ${t.targetKcal}kcal, P:${t.targetP}g
-- 時間帯: ${scene} / 好きジャンル: ${genres} / 除外食材: ${m.ngFoods || "なし"}
+- 時間帯: ${scene} / 選択・好みジャンル（複数選択可）: ${genres} / 除外食材: ${m.ngFoods || "なし"}
 - 食品残リスト（消費期限が近い食材を最優先で活用すること）: ${fridgeText}
-JSON形式:
-{"name":"料理名","scene":"${scene === "all" ? "夕食" : scene}","timeType":"${selectedTime}","genres":["${genres.split("、")[0]}"],"kcal":420,"p":35,"f":12,"c":40,"ingredients":[{"name":"鶏むね肉","qty":"150g","dept":"meat"}],"steps":["手順1","手順2"]}`;
+JSON配列形式（4件）:
+[{"name":"料理名1","scene":"${scene === "all" ? "夕食" : scene}","timeType":"${selectedTime}","genres":["和食"],"kcal":420,"p":35,"f":12,"c":40,"ingredients":[{"name":"鶏むね肉","qty":"150g","dept":"meat"}],"steps":["手順1","手順2"]}]`;
 
         const raw = await callGeminiWithFallback(prompt);
-        const rec = extractAiJson(raw);
-        rec.id = "custom_" + Date.now();
-        if (!rec.timeType) rec.timeType = selectedTime;
-        state.customRecipes.unshift(rec);
+        const parsed = extractAiJson(raw);
+        const list = Array.isArray(parsed) ? parsed.slice(0, 5) : [parsed];
+        list.forEach((rec, idx) => {
+          if (!rec || !rec.name) return;
+          rec.id = "custom_" + Date.now() + "_" + idx;
+          if (!rec.timeType) rec.timeType = selectedTime;
+          if (!Array.isArray(rec.genres) || rec.genres.length === 0) {
+            rec.genres = menuGenresSelected.length > 0 ? [...menuGenresSelected] : ["和食"];
+          }
+          state.customRecipes.unshift(rec);
+        });
         persistState();
         renderMenuProposals();
-        showToast(`AIシェフ考案「${rec.name}」を追加しました！`, "✨");
+        showToast(`AIシェフ考案レシピ ${list.length}品を追加しました！`, "✨");
       } catch (e) {
         showToast(`AIシェフエラー: ${e.message}`, "❌");
       } finally {
@@ -3568,7 +3659,9 @@ JSON形式:
         </div>
       `).join("");
 
-      document.getElementById("recipeDetailModal").classList.remove("hidden");
+      const rModal = document.getElementById("recipeDetailModal");
+      rModal.style.paddingTop = "max(2.75rem, calc(env(safe-area-inset-top) + 1.25rem))";
+      rModal.classList.remove("hidden");
     }
 
     function addActiveRecipeMissingToShopping() {
