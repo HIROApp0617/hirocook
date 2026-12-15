@@ -8,9 +8,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="HIROcook" />
   <title>HIROcook GOD Edition | 食事・本格筋トレ・日常活動・AI献立</title>
-  <!-- ゴールド二重枠アイコンを直接読み込み（JS上書きなし） -->
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=3" />
-  <link rel="icon" type="image/png" href="./icon.png?v=3" />
+  <!-- PWAマニフェスト＆ゴールド二重枠アイコンを直接読み込み（JS上書きなし） -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=4" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <script>
@@ -144,7 +145,7 @@
       <div class="text-center space-y-3">
         <!-- 5回連続タップで隠しオーナー扉が開くロゴ枠 -->
         <div onclick="handleSecretLogoTap()" class="w-28 h-28 mx-auto rounded-[28px] overflow-hidden border-2 border-gold-400/70 shadow-2xl cursor-pointer active:scale-95 transition select-none bg-navy-950 flex items-center justify-center">
-          <img src="./icon.png?v=3" alt="HIROcook" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <img src="./icon.png?v=4" alt="HIROcook" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
           <svg class="hidden w-16 h-16 text-gold-400" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3">
             <path d="M18 38h28v10H18z" fill="#D4AF37" stroke="none"/>
             <path d="M18 38c-6 0-10-5-10-10 0-5 4-9 9-9 2-6 8-10 15-10s13 4 15 10c5 0 9 4 9 9 0 5-4 10-10 10H18z" fill="#FFFFFF" stroke="#D4AF37"/>
@@ -473,7 +474,7 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <!-- ヘッダー内ロゴも5回タップで隠しオーナー扉を起動可能 -->
         <div onclick="handleSecretLogoTap()" class="w-10 h-10 rounded-xl overflow-hidden border border-gold-400/70 shrink-0 shadow-md cursor-pointer bg-navy-950 flex items-center justify-center">
-          <img src="./icon.png?v=3" alt="HIROcook" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <img src="./icon.png?v=4" alt="HIROcook" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
           <span class="hidden text-gold-400 font-black text-xs">HC</span>
         </div>
         <div class="min-w-0">

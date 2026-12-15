@@ -1,8 +1,10 @@
-const CACHE_NAME = "hirocook-god-v8";
+const CACHE_NAME = "hirocook-god-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./icon.png?v=3"
+  "./manifest.json",
+  "./icon.png",
+  "./icon.png?v=4"
 ];
 
 self.addEventListener("install", (event) => {

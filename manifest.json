@@ -1,16 +1,26 @@
 {
-  "name": "HIROcook",
+  "name": "HIROcook GOD Edition",
   "short_name": "HIROcook",
+  "description": "食事・栄養・本格筋トレ・日常活動・AI献立パートナー",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b192c",
-  "theme_color": "#0b192c",
+  "orientation": "portrait",
+  "background_color": "#0A1628",
+  "theme_color": "#0A1628",
+  "lang": "ja",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "./icon.png?v=4",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png?v=4",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
