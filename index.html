@@ -67,6 +67,67 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+    #homeSmartAlerts:empty { display: none; }
+
+    /* PC / タブレット向けレスポンシブ調整（768px以上） */
+    @media (min-width: 768px) {
+      #appShell {
+        max-width: 960px !important;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      #appShell > header.safe-top {
+        padding-top: 1rem;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+        border-radius: 0 0 1.25rem 1.25rem;
+      }
+      nav > div {
+        max-width: 960px !important;
+      }
+      #view-home:not(.hidden),
+      #view-workout:not(.hidden),
+      #view-menu:not(.hidden) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+        align-items: start;
+        padding: 1.25rem;
+      }
+      #view-profile:not(.hidden) {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+        padding: 1.25rem;
+      }
+      #view-home:not(.hidden) > * + *,
+      #view-workout:not(.hidden) > * + *,
+      #view-menu:not(.hidden) > * + *,
+      #view-profile:not(.hidden) > * + * {
+        margin-top: 0 !important;
+      }
+      #homeSmartAlerts {
+        grid-column: 1 / -1;
+      }
+      #view-workout > section:first-child {
+        grid-row: span 2;
+      }
+      #view-menu > section:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+      }
+      #ownerAdminModal > div,
+      #accountSettingsModal > div,
+      #ownerResetPwModal > div,
+      #recipeDetailModal > div,
+      #genericDialogModal > div {
+        max-width: 560px !important;
+      }
+      #approvalGateScreen > div {
+        max-width: 480px !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-gold-500 selection:text-navy-900">
@@ -79,7 +140,7 @@
 
   <!-- ==================== MEMBER APPROVAL GATE (FRIENDS SEE ZERO OWNER UI) ==================== -->
   <div id="approvalGateScreen" class="fixed inset-0 z-[90] bg-navy-900 flex flex-col justify-between p-5 overflow-y-auto">
-    <div class="max-w-md w-full mx-auto my-auto space-y-6">
+    <div class="max-w-md w-full mx-auto my-auto space-y-5">
       <div class="text-center space-y-3">
         <!-- 5回連続タップで隠しオーナー扉が開くロゴ枠 -->
         <div onclick="handleSecretLogoTap()" class="w-28 h-28 mx-auto rounded-[28px] overflow-hidden border-2 border-gold-400/70 shadow-2xl cursor-pointer active:scale-95 transition select-none bg-navy-950 flex items-center justify-center">
@@ -98,36 +159,101 @@
 
       <div class="luxury-card rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-gold-300">🔐 利用申請（新規登録）</h2>
+          <h2 id="gateCardHeading" class="text-sm font-black text-gold-300">🔑 メンバーログイン</h2>
           <span id="gateStatusPill" class="text-[10px] px-2.5 py-0.5 rounded-full bg-navy-950 text-slate-300 font-bold border border-slate-700">確認中...</span>
         </div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          招待メンバー専用アプリです。お名前（ニックネーム可）を入力して利用申請を行ってください。<br>
-          <span class="text-[10px] text-gold-300">※ホーム画面に追加後にこの画面が出た場合は、申請したお名前を入れて「申請状況確認」を押してください。</span>
-        </p>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-300 mb-1">お名前・ニックネーム</label>
-          <input id="gateNameInput" type="text" placeholder="例：たかし / ゆうこ" class="w-full px-3.5 py-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-300 mb-1">ひとことメモ（任意）</label>
-          <input id="gateNoteInput" type="text" placeholder="例：紹介で登録しました" class="w-full px-3.5 py-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
-        </div>
-        <div class="flex gap-2">
-          <button onclick="submitMemberRequest()" class="flex-1 py-3.5 rounded-xl gold-gradient text-navy-900 font-black text-sm shadow-lg active:scale-[0.98] transition">
-            利用申請を送る
+
+        <!-- 2タブ切替（ID・PWログイン / 新規申請・初回登録） -->
+        <div class="grid grid-cols-2 gap-1.5 bg-navy-950 p-1 rounded-2xl border border-slate-800">
+          <button type="button" id="gateTabBtn-login" onclick="switchGateTab('login')" class="py-2.5 px-2 rounded-xl text-xs font-black gold-gradient text-navy-900 shadow transition">
+            🔑 ID・PWログイン
           </button>
-          <button onclick="syncApprovalFromFirebase(true)" class="px-4 py-3.5 rounded-xl bg-navy-950 border border-slate-700 text-gold-300 font-bold text-xs active:scale-95">
-            申請状況確認
+          <button type="button" id="gateTabBtn-signup" onclick="switchGateTab('signup')" class="py-2.5 px-2 rounded-xl text-xs font-bold text-slate-300 transition">
+            📝 新規申請・初回登録
           </button>
         </div>
 
+        <!-- タブ①：ID・PWログイン -->
+        <div id="gatePanel-login" class="space-y-3.5">
+          <p class="text-xs text-slate-300 leading-relaxed">
+            PC・別端末・機種変更時に、登録済みのログインIDとパスワードで元のアカウントとデータをそのまま引き継げます。
+          </p>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">ログインID（大文字・小文字区別なし）</label>
+            <input id="gateLoginIdInput" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter') submitIdPwLogin()" placeholder="例：nakai / yoshikawa01" class="w-full px-3.5 py-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">パスワード</label>
+            <div class="relative flex items-center">
+              <input id="gateLoginPwInput" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitIdPwLogin()" placeholder="パスワードを入力" class="w-full pr-10 pl-3.5 py-3 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
+              <button type="button" onclick="togglePwFieldVisibility('gateLoginPwInput')" class="absolute right-2.5 text-slate-300 text-sm p-1">👁</button>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btnIdPwLogin" onclick="submitIdPwLogin()" class="flex-1 py-3.5 rounded-xl gold-gradient text-navy-900 font-black text-sm shadow-lg active:scale-[0.98] transition">
+              🔑 ログインする
+            </button>
+            <button type="button" onclick="syncApprovalFromFirebase(true)" class="px-3.5 py-3.5 rounded-xl bg-navy-950 border border-slate-700 text-gold-300 font-bold text-xs active:scale-95">
+              状況確認
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed">
+            ※ID・パスワードを忘れた場合や未設定の方は、オーナー（管理者）に仮パスワード発行をご依頼いただくか、「📝 新規申請・初回登録」タブから初回登録してください。
+          </p>
+        </div>
+
+        <!-- タブ②：新規申請・初回登録 -->
+        <div id="gatePanel-signup" class="hidden space-y-3">
+          <p class="text-xs text-slate-300 leading-relaxed">
+            招待メンバー専用アプリです。お名前と希望のログインID・パスワードを入力して申請してください。<br>
+            <span class="text-[10px] text-gold-300">※すでに承認・招待済みでパスワード未設定の方は、同じお名前でID・PWを登録すると既存アカウントに紐付けてそのまま引き継げます。</span>
+          </p>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">お名前・ニックネーム（必須）</label>
+            <input id="gateNameInput" type="text" placeholder="例：たかし / ゆうこ" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">所属・ひとことメモ（任意）</label>
+            <input id="gateNoteInput" type="text" placeholder="例：〇〇会社 / 紹介で登録しました" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gold-300 mb-1">希望ログインID（スペース不可・重複不可）</label>
+            <input id="gateSignupLoginId" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="例：takashi01（半角英数字など）" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-white text-sm focus:outline-none focus:border-gold-400" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-gold-300 mb-1">パスワード（4文字以上）</label>
+              <div class="relative flex items-center">
+                <input id="gateSignupPw" type="password" autocomplete="new-password" placeholder="4文字以上" class="w-full pr-9 pl-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-white text-sm focus:outline-none focus:border-gold-400" />
+                <button type="button" onclick="togglePwFieldVisibility('gateSignupPw')" class="absolute right-2 text-slate-300 text-xs p-1">👁</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gold-300 mb-1">確認用パスワード</label>
+              <div class="relative flex items-center">
+                <input id="gateSignupPwConfirm" type="password" autocomplete="new-password" placeholder="もう一度入力" class="w-full pr-9 pl-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-white text-sm focus:outline-none focus:border-gold-400" />
+                <button type="button" onclick="togglePwFieldVisibility('gateSignupPwConfirm')" class="absolute right-2 text-slate-300 text-xs p-1">👁</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="btnSubmitSignup" onclick="submitMemberRequest()" class="flex-1 py-3.5 rounded-xl gold-gradient text-navy-900 font-black text-sm shadow-lg active:scale-[0.98] transition">
+              利用申請・登録する
+            </button>
+            <button type="button" onclick="syncApprovalFromFirebase(true)" class="px-3.5 py-3.5 rounded-xl bg-navy-950 border border-slate-700 text-gold-300 font-bold text-xs active:scale-95">
+              申請状況確認
+            </button>
+          </div>
+        </div>
+
+        <div id="gateErrorBox" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-400/50 text-rose-200 text-xs leading-relaxed font-bold"></div>
+
         <div id="gatePendingBox" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs leading-relaxed">
           ⏳ <strong>承認待ちです。</strong>管理者の承認後に自動ログイン（または「申請状況確認」でログイン）できます。<br>
-          <span class="text-[10px] text-amber-300/80 font-mono">端末ID: <span id="gateDevIdText"></span></span>
+          <span class="text-[10px] text-amber-300/80 font-mono">アカウントID(uid): <span id="gateDevIdText"></span></span>
         </div>
         <div id="gateSuspendedBox" class="hidden p-3.5 rounded-2xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs leading-relaxed">
-          ⛔ この端末は現在利用停止中です。管理者にお問い合わせください。
+          ⛔ このアカウントは現在利用停止中です。管理者にお問い合わせください。
         </div>
       </div>
     </div>
@@ -157,7 +283,10 @@
       </div>
 
       <div class="p-3.5 rounded-2xl bg-gold-500/15 border border-gold-400/50 space-y-2">
-        <p class="text-xs font-bold text-gold-300">📱 この端末のオーナー権限</p>
+        <p class="text-xs font-bold text-gold-300">📱 この端末のオーナー権限（PC・別端末引継ぎ対応）</p>
+        <p id="ownerInheritHint" class="text-[10px] text-gold-200/90 leading-relaxed">
+          Firebase上に既存の管理者アカウントがある場合は、同じユーザーID（uid）とデータを自動引き継ぎして起動します。
+        </p>
         <button onclick="approveThisDeviceAsOwner()" class="w-full py-2.5 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow">
           👑 この端末をオーナー承認してアプリ起動
         </button>
@@ -198,7 +327,140 @@
           <button onclick="filterOwnerUsers('suspended')" id="fbFilt-suspended" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-navy-950 text-slate-300">停止中</button>
           <button onclick="filterOwnerUsers('all')" id="fbFilt-all" class="fb-filt py-1.5 rounded-lg text-[10px] font-bold bg-navy-950 text-slate-300">すべて</button>
         </div>
-        <div id="ownerFirebaseUsersList" class="space-y-2 max-h-52 overflow-y-auto"></div>
+        <div id="ownerFirebaseUsersList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MEMBER ACCOUNT SETTINGS MODAL (ALL APPROVED MEMBERS) ==================== -->
+  <div id="accountSettingsModal" class="fixed inset-0 z-[125] hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="luxury-card w-full max-w-md rounded-3xl p-5 max-h-[90vh] overflow-y-auto space-y-4 border-2 border-gold-400">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="text-sm font-black text-gold-300">👤 アカウント設定（ID・パスワード・引継ぎ）</h3>
+        <button type="button" onclick="closeModalById('accountSettingsModal')" class="w-8 h-8 rounded-full bg-navy-950 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+
+      <div id="accAlertBanner" class="hidden p-3 rounded-2xl text-xs leading-relaxed font-bold"></div>
+
+      <div class="p-3 rounded-2xl bg-navy-950 border border-slate-800 space-y-1 text-[11px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-400 font-bold">ユーザーID (uid)</span>
+          <span id="accUidText" class="font-mono text-gold-300 font-bold truncate max-w-[200px]">-</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-400 font-bold">アカウント権限 / PW状態</span>
+          <div class="flex items-center gap-1.5">
+            <span id="accRoleBadge" class="px-2 py-0.5 rounded bg-gold-500/20 text-gold-300 text-[10px] font-black">メンバー</span>
+            <span id="accPwStateBadge" class="px-2 py-0.5 rounded bg-slate-700 text-slate-200 text-[10px] font-black">PW未設定</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">表示名（お名前・ニックネーム）</label>
+          <input id="accDisplayNameInput" type="text" placeholder="表示名を入力" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-gold-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">所属・ひとことメモ（任意）</label>
+          <input id="accNoteInput" type="text" placeholder="例：営業部 / 家族用" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-gold-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gold-300 mb-1">ログインID（スペース不可・大文字小文字区別なし）</label>
+          <input id="accLoginIdInput" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="例：nakai01" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-white text-xs font-mono focus:outline-none focus:border-gold-400" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-gold-300 mb-1">新しいパスワード（4文字以上）</label>
+            <div class="relative flex items-center">
+              <input id="accNewPwInput" type="password" autocomplete="new-password" placeholder="変更時のみ入力" class="w-full pr-9 pl-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-white text-xs focus:outline-none focus:border-gold-400" />
+              <button type="button" onclick="togglePwFieldVisibility('accNewPwInput')" class="absolute right-2 text-slate-300 text-xs p-1">👁</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-gold-300 mb-1">確認用パスワード</label>
+            <div class="relative flex items-center">
+              <input id="accConfirmPwInput" type="password" autocomplete="new-password" placeholder="もう一度入力" class="w-full pr-9 pl-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-white text-xs focus:outline-none focus:border-gold-400" />
+              <button type="button" onclick="togglePwFieldVisibility('accConfirmPwInput')" class="absolute right-2 text-slate-300 text-xs p-1">👁</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="accStatusMsg" class="hidden p-2.5 rounded-xl text-[11px] leading-relaxed font-bold"></div>
+
+        <button type="button" id="btnSaveAccountSettings" onclick="saveAccountSettings()" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow-lg active:scale-[0.98]">
+          💾 アカウント情報を保存する
+        </button>
+      </div>
+
+      <!-- PC・別端末アクセス案内 -->
+      <div class="p-3.5 rounded-2xl bg-navy-950 border border-slate-700 space-y-2">
+        <p class="text-xs font-black text-gold-300">💻 PC・別端末から同じアカウントで開く</p>
+        <p class="text-[10px] text-slate-300 leading-relaxed">
+          下のボタンでアプリURLをコピーし、PCブラウザ（Chrome / Edge / Safari）や新しいスマホで開いて「🔑 ID・PWログイン」からログインしてください。
+        </p>
+        <p id="accAppUrlPreview" class="px-2.5 py-1.5 rounded-lg bg-navy-900 border border-slate-800 text-[10px] font-mono text-slate-300 break-all"></p>
+        <button type="button" onclick="copyAppUrlWithGuide()" class="w-full py-2.5 rounded-xl bg-navy-800 border border-gold-400/50 text-gold-200 font-black text-xs active:scale-95">
+          📋 アプリURLをコピー（PCで開く案内付き）
+        </button>
+      </div>
+
+      <!-- ログアウト / アカウント切替 -->
+      <div class="p-3.5 rounded-2xl bg-rose-950/25 border border-rose-500/40 space-y-2">
+        <p class="text-xs font-black text-rose-300">🚪 ログアウト（別アカウントへ切替）</p>
+        <p class="text-[10px] text-slate-300 leading-relaxed">
+          別アカウントへ切り替える際は、前ユーザーのデータが混ざらないよう端末内のローカル保存（localStorage / IndexedDB）をクリアします。クラウド保存済みのデータは消えません。
+        </p>
+        <button type="button" onclick="confirmLogoutAndClearDevice()" class="w-full py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/60 text-rose-200 font-black text-xs active:scale-95">
+          🚪 ログアウトして端末データをクリア
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OWNER 1-TAP TEMP PASSWORD RESET MODAL ==================== -->
+  <div id="ownerResetPwModal" class="fixed inset-0 z-[135] hidden bg-black/90 backdrop-blur-md flex items-end sm:items-center justify-center p-3">
+    <div class="luxury-card w-full max-w-md rounded-3xl p-5 max-h-[90vh] overflow-y-auto space-y-4 border-2 border-gold-400">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="text-sm font-black text-gold-300">🔑 ログインID確認＆仮パスワード発行</h3>
+        <button type="button" onclick="closeModalById('ownerResetPwModal')" class="w-8 h-8 rounded-full bg-navy-950 text-slate-300 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-navy-950 border border-slate-800 space-y-1 text-xs">
+        <p class="font-black text-white">対象メンバー: <span id="resetPwTargetName" class="text-gold-300">-</span></p>
+        <p class="text-[10px] text-slate-400 font-mono">uid: <span id="resetPwTargetUid">-</span></p>
+        <p id="resetPwCurrentStatus" class="text-[10px] text-slate-300"></p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-gold-300 mb-1">ログインID（未設定の場合はここで付与可能・スペース不可）</label>
+          <input id="resetPwLoginIdInput" type="text" autocapitalize="none" spellcheck="false" placeholder="例：kawachiyama" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-gold-500/40 text-white text-xs font-mono focus:outline-none focus:border-gold-400" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gold-300 mb-1">仮パスワード（自動生成・手動編集可／4文字以上）</label>
+          <div class="flex gap-1.5">
+            <input id="resetPwTempInput" type="text" autocapitalize="none" spellcheck="false" class="flex-1 px-3 py-2.5 rounded-xl bg-navy-950 border border-gold-400 text-gold-200 text-sm font-mono font-black tracking-wider focus:outline-none" />
+            <button type="button" onclick="regenerateTempPassword()" class="px-3 py-2.5 rounded-xl bg-navy-800 border border-slate-600 text-white text-xs font-bold shrink-0 active:scale-95">
+              🎲 再生成
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">※紛らわしい文字（0/O/1/l/I）を除いた英数字6桁を自動生成します。本人の既存データは一切消えません。</p>
+        </div>
+
+        <div id="resetPwErrorBox" class="hidden p-2.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-[11px] font-bold"></div>
+
+        <button type="button" id="btnConfirmResetPw" onclick="confirmOwnerResetPassword()" class="w-full py-3 rounded-xl gold-gradient text-navy-900 font-black text-xs shadow-lg active:scale-[0.98]">
+          ✅ 仮パスワードを確定・上書き保存
+        </button>
+      </div>
+
+      <div id="resetPwResultBox" class="hidden p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 space-y-2.5">
+        <p class="text-xs font-black text-emerald-300">✅ 仮パスワードを発行しました！そのままLINEで送れます</p>
+        <textarea id="resetPwLinePreview" readonly rows="8" class="w-full p-2.5 rounded-xl bg-navy-950 border border-slate-700 text-slate-200 text-[11px] font-mono leading-relaxed focus:outline-none"></textarea>
+        <button type="button" onclick="copyResetPwLineText()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-navy-950 font-black text-xs shadow active:scale-95">
+          📋 LINE送信用テキストをコピー
+        </button>
       </div>
     </div>
   </div>
@@ -224,7 +486,12 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <select id="headerMemberSwitcher" onchange="changeActiveProfile(this.value)" class="bg-navy-800 border border-gold-500/40 text-gold-200 text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none max-w-[115px] truncate"></select>
+        <select id="headerMemberSwitcher" onchange="changeActiveProfile(this.value)" class="bg-navy-800 border border-gold-500/40 text-gold-200 text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none max-w-[110px] truncate"></select>
+        <!-- 全承認メンバー共通アカウント設定ボタン（未設定・仮PW時は!バッジ表示） -->
+        <button id="headerAccountBtn" onclick="openAccountSettingsModal(false)" title="アカウント設定" class="relative px-2.5 py-2 rounded-xl bg-navy-800 border border-gold-500/40 text-gold-200 text-xs font-black active:scale-95">
+          👤
+          <span id="headerAccountAlertBadge" class="hidden absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center border border-navy-900 shadow">!</span>
+        </button>
         <!-- オーナー認証済みの端末だけ表示される管理バッジ -->
         <button id="headerOwnerBadgeBtn" onclick="openOwnerAdminModal()" class="hidden px-2.5 py-2 rounded-xl bg-gold-500/20 border border-gold-400 text-gold-300 text-[11px] font-black active:scale-95">
           👑 オーナー管理
@@ -1042,7 +1309,200 @@
       }
       return id;
     }
-    const DEVICE_ID = getOrCreateDeviceId();
+    let DEVICE_ID = getOrCreateDeviceId();
+    const PW_HASH_PREFIX = "HIROcook_GOD_AUTH_v1::";
+    let currentUserRecord = JSON.parse(localStorage.getItem(STORE_KEY + "user_meta") || "null");
+
+    function setActiveUid(newUid) {
+      const clean = String(newUid || "").trim();
+      if (!clean) return;
+      DEVICE_ID = clean;
+      localStorage.setItem(STORE_KEY + "device_id", clean);
+      const devEl = document.getElementById("gateDevIdText");
+      if (devEl) devEl.textContent = DEVICE_ID.slice(0, 12);
+    }
+
+    function isAdminRole(role) {
+      const r = String(role || "").toLowerCase();
+      return r === "owner" || r === "admin";
+    }
+
+    function normalizeLoginId(raw) {
+      return String(raw || "").trim().toLowerCase();
+    }
+
+    function validateLoginIdFormat(raw) {
+      const trimmed = String(raw || "").trim();
+      if (!trimmed) return { ok: false, msg: "ログインIDを入力してください" };
+      if (/\s/.test(trimmed)) return { ok: false, msg: "ログインIDにスペースは使用できません" };
+      if (trimmed.length < 2) return { ok: false, msg: "ログインIDは2文字以上で入力してください" };
+      return { ok: true, clean: trimmed, lower: trimmed.toLowerCase() };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeJsAttr(str) {
+      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function togglePwFieldVisibility(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function getCleanAppUrl() {
+      try {
+        const u = new URL(window.location.href);
+        u.search = "";
+        u.hash = "";
+        return u.toString();
+      } catch (e) {
+        return window.location.origin + window.location.pathname;
+      }
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e2) {
+        return false;
+      }
+    }
+
+    // Pure-JS SHA-256 fallback (produces identical hex digest to Web Crypto SHA-256)
+    function sha256FallbackHex(str) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const utf8 = unescape(encodeURIComponent(str));
+      const words = [];
+      for (let i = 0; i < utf8.length; i++) {
+        words[i >> 2] |= utf8.charCodeAt(i) << (24 - (i % 4) * 8);
+      }
+      const bitLen = utf8.length * 8;
+      words[bitLen >> 5] |= 0x80 << (24 - bitLen % 32);
+      words[((bitLen + 64 >> 9) << 4) + 15] = bitLen;
+
+      const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+      let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      const W = new Array(64);
+
+      for (let i = 0; i < words.length; i += 16) {
+        let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (let t = 0; t < 64; t++) {
+          if (t < 16) {
+            W[t] = words[i + t] | 0;
+          } else {
+            const s0 = rightRotate(W[t - 15], 7) ^ rightRotate(W[t - 15], 18) ^ (W[t - 15] >>> 3);
+            const s1 = rightRotate(W[t - 2], 17) ^ rightRotate(W[t - 2], 19) ^ (W[t - 2] >>> 10);
+            W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+          }
+          const S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+          const ch = (e & f) ^ ((~e) & g);
+          const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+          const S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + temp1) | 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+      }
+      return H.map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+
+    async function hashPassword(plainPassword) {
+      const payload = PW_HASH_PREFIX + String(plainPassword || "");
+      try {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (e) {}
+      return sha256FallbackHex(payload);
+    }
+
+    function generateRandomTempPassword(length = 6) {
+      // 紛らわしい文字（0, O, o, 1, l, I）を除外した英数字
+      const letters = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz";
+      const digits = "23456789";
+      const all = letters + digits;
+      const chars = [];
+      const randByte = () => {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0];
+        }
+        return Math.floor(Math.random() * 0xffffffff);
+      };
+      chars.push(letters[randByte() % letters.length]);
+      chars.push(digits[randByte() % digits.length]);
+      for (let i = 2; i < length; i++) {
+        chars.push(all[randByte() % all.length]);
+      }
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = randByte() % (i + 1);
+        const tmp = chars[i]; chars[i] = chars[j]; chars[j] = tmp;
+      }
+      return chars.join("");
+    }
+
+    async function clearLocalDeviceData() {
+      try {
+        localStorage.clear();
+      } catch (e) {}
+      try {
+        sessionStorage.clear();
+      } catch (e) {}
+      try {
+        if (window.indexedDB) {
+          if (typeof window.indexedDB.databases === "function") {
+            const dbs = await window.indexedDB.databases();
+            await Promise.all((dbs || []).map(db => {
+              if (!db || !db.name) return Promise.resolve();
+              return new Promise(res => {
+                const req = window.indexedDB.deleteDatabase(db.name);
+                req.onsuccess = req.onerror = req.onblocked = () => res();
+              });
+            }));
+          }
+        }
+      } catch (e) {}
+    }
 
     function cleanApiKey(raw) {
       return String(raw || "").trim().replace(/^["'`]+|["'`]+$/g, "").replace(/\s+/g, "");
@@ -1231,7 +1691,105 @@
       fridgeInventory: JSON.parse(localStorage.getItem(STORE_KEY + "fridge_inventory") || "[]")
     };
 
-    function persistState() {
+    function getDefaultAppDataPayload(displayName = "自分（メイン）") {
+      return {
+        activeMemberId: "mem_default",
+        members: [
+          {
+            id: "mem_default",
+            name: displayName || "自分（メイン）",
+            familySize: 5,
+            gender: "male",
+            age: 32,
+            height: 173,
+            weight: 70.0,
+            bodyFat: 18.0,
+            workPal: "1.45",
+            dailySteps: 6000,
+            dailyActivities: { housework: { enabled: true, minutes: 30 } },
+            goalMode: "keep",
+            goalKg: 3.0,
+            goalDays: 60,
+            favGenres: ["和食", "肉料理"],
+            snackReserveOn: false,
+            ngFoods: ""
+          }
+        ],
+        dailyLogs: {},
+        routines: [
+          { id: "rt_1", title: "胸の日メイン（ベンチプレス）", part: "胸", exercise: "ベンチプレス", mode: "batch", weight: 70, reps: 10, sets: 4, setList: [] },
+          { id: "rt_2", title: "脚の日メイン（スクワット）", part: "脚", exercise: "バーベルスクワット", mode: "batch", weight: 80, reps: 8, sets: 4, setList: [] }
+        ],
+        shoppingList: [
+          { id: "sh_1", name: "鶏むね肉 2枚", dept: "meat", checked: false },
+          { id: "sh_2", name: "ブロッコリー 1株", dept: "veg", checked: false },
+          { id: "sh_3", name: "卵 1パック", dept: "dairy", checked: false }
+        ],
+        staples: [
+          { id: "st_1", name: "プロテイン1杯", kcal: 120, p: 24, f: 1.5, c: 3 },
+          { id: "st_2", name: "白ご飯 200g", kcal: 312, p: 5, f: 0.6, c: 74 },
+          { id: "st_3", name: "サラダチキン", kcal: 115, p: 24, f: 1.2, c: 1 },
+          { id: "st_4", name: "ゆで卵 2個", kcal: 150, p: 12.6, f: 10.6, c: 0.4 }
+        ],
+        customRecipes: [],
+        fridgeInventory: []
+      };
+    }
+
+    function applyAppDataToState(appData, fallbackName) {
+      const def = getDefaultAppDataPayload(fallbackName);
+      const src = appData && typeof appData === "object" ? appData : def;
+      state.activeMemberId = src.activeMemberId || (Array.isArray(src.members) && src.members[0]?.id) || def.activeMemberId;
+      state.members = Array.isArray(src.members) && src.members.length > 0 ? src.members : def.members;
+      state.dailyLogs = src.dailyLogs && typeof src.dailyLogs === "object" ? src.dailyLogs : {};
+      state.routines = Array.isArray(src.routines) ? src.routines : def.routines;
+      state.shoppingList = Array.isArray(src.shoppingList) ? src.shoppingList : def.shoppingList;
+      state.staples = Array.isArray(src.staples) ? src.staples : def.staples;
+      state.customRecipes = Array.isArray(src.customRecipes) ? src.customRecipes : [];
+      state.fridgeInventory = Array.isArray(src.fridgeInventory) ? src.fridgeInventory : [];
+    }
+
+    function saveCurrentUserMeta(rec) {
+      if (!rec || typeof rec !== "object") return;
+      currentUserRecord = {
+        uid: rec.uid || rec.deviceId || DEVICE_ID,
+        deviceId: rec.deviceId || rec.uid || DEVICE_ID,
+        name: rec.name || "",
+        note: rec.note || "",
+        loginId: rec.loginId || "",
+        loginIdLower: rec.loginIdLower || normalizeLoginId(rec.loginId || ""),
+        hasPw: Boolean(rec.pwHash || rec.hasPw),
+        mustChangePw: Boolean(rec.mustChangePw),
+        role: rec.role || state.role || "user",
+        status: rec.status || "approved"
+      };
+      localStorage.setItem(STORE_KEY + "user_meta", JSON.stringify(currentUserRecord));
+      updateHeaderAccountBadge();
+    }
+
+    let cloudSyncTimer = null;
+    function scheduleCloudAppDataSync() {
+      if (!state.approved || !DEVICE_ID) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(async () => {
+        try {
+          await fbCall(`/hirocook_users/${DEVICE_ID}/appData.json`, "PATCH", {
+            activeMemberId: state.activeMemberId,
+            members: state.members,
+            dailyLogs: state.dailyLogs,
+            routines: state.routines,
+            shoppingList: state.shoppingList,
+            staples: state.staples,
+            customRecipes: state.customRecipes,
+            fridgeInventory: state.fridgeInventory,
+            syncedAt: Date.now()
+          });
+        } catch (e) {}
+      }, 1200);
+    }
+
+    function persistState(syncCloud = true) {
+      localStorage.setItem(STORE_KEY + "device_id", DEVICE_ID);
       localStorage.setItem(STORE_KEY + "approved", state.approved ? "true" : "false");
       localStorage.setItem(STORE_KEY + "role", state.role);
       localStorage.setItem(STORE_KEY + "gemini_key", state.geminiKey);
@@ -1243,6 +1801,10 @@
       localStorage.setItem(STORE_KEY + "staples", JSON.stringify(state.staples));
       localStorage.setItem(STORE_KEY + "custom_recipes", JSON.stringify(state.customRecipes));
       localStorage.setItem(STORE_KEY + "fridge_inventory", JSON.stringify(state.fridgeInventory));
+      if (currentUserRecord) {
+        localStorage.setItem(STORE_KEY + "user_meta", JSON.stringify(currentUserRecord));
+      }
+      if (syncCloud) scheduleCloudAppDataSync();
     }
 
     function showToast(msg, icon = "✨") {
@@ -1259,9 +1821,47 @@
     }
 
     /* =========================================================================
-     * 4. APPROVAL GATE & OWNER ADMIN PANEL
+     * 4. APPROVAL GATE, ID/PW AUTH, ACCOUNT SETTINGS & OWNER ADMIN PANEL
      * ========================================================================= */
     let approvalPollTimer = null;
+    let activeGateTab = "login";
+    let hasShownForcedPwChangeModal = false;
+
+    function switchGateTab(tab) {
+      activeGateTab = tab === "signup" ? "signup" : "login";
+      const bLogin = document.getElementById("gateTabBtn-login");
+      const bSignup = document.getElementById("gateTabBtn-signup");
+      const pLogin = document.getElementById("gatePanel-login");
+      const pSignup = document.getElementById("gatePanel-signup");
+      const heading = document.getElementById("gateCardHeading");
+      hideGateError();
+
+      if (activeGateTab === "login") {
+        bLogin.className = "py-2.5 px-2 rounded-xl text-xs font-black gold-gradient text-navy-900 shadow transition";
+        bSignup.className = "py-2.5 px-2 rounded-xl text-xs font-bold text-slate-300 transition";
+        pLogin.classList.remove("hidden");
+        pSignup.classList.add("hidden");
+        if (heading) heading.textContent = "🔑 メンバーログイン";
+      } else {
+        bSignup.className = "py-2.5 px-2 rounded-xl text-xs font-black gold-gradient text-navy-900 shadow transition";
+        bLogin.className = "py-2.5 px-2 rounded-xl text-xs font-bold text-slate-300 transition";
+        pSignup.classList.remove("hidden");
+        pLogin.classList.add("hidden");
+        if (heading) heading.textContent = "📝 新規申請・初回登録";
+      }
+    }
+
+    function showGateError(msg) {
+      const box = document.getElementById("gateErrorBox");
+      if (!box) return;
+      box.textContent = "⚠️ " + msg;
+      box.classList.remove("hidden");
+    }
+
+    function hideGateError() {
+      const box = document.getElementById("gateErrorBox");
+      if (box) box.classList.add("hidden");
+    }
 
     function startApprovalPolling() {
       stopApprovalPolling();
@@ -1281,16 +1881,78 @@
       }
     }
 
+    async function fetchAllFirebaseUsersMap() {
+      try {
+        const allUsers = await fbCall("/hirocook_users.json");
+        if (!allUsers || typeof allUsers !== "object") return {};
+        return allUsers;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function mapUsersObjectToList(allUsersObj) {
+      if (!allUsersObj || typeof allUsersObj !== "object") return [];
+      return Object.entries(allUsersObj)
+        .filter(([, u]) => u && typeof u === "object")
+        .map(([key, u]) => ({ ...u, uid: key, deviceId: u.deviceId || key }));
+    }
+
     async function findApprovedMemberByName(inputName) {
       const target = String(inputName || "").trim();
       if (!target) return null;
-      try {
-        const allUsers = await fbCall("/hirocook_users.json");
-        if (!allUsers || typeof allUsers !== "object") return null;
-        const list = Object.values(allUsers).filter(u => u && typeof u === "object");
-        return list.find(u => String(u.name || "").trim() === target && u.status === "approved") || null;
-      } catch (e) {
-        return null;
+      const allUsers = await fetchAllFirebaseUsersMap();
+      if (!allUsers) return null;
+      const list = mapUsersObjectToList(allUsers);
+      return list.find(u => String(u.name || "").trim() === target && u.status === "approved") || null;
+    }
+
+    function findExistingAdminRecord(usersList) {
+      const admins = (usersList || []).filter(u => isAdminRole(u.role));
+      if (admins.length === 0) return null;
+      // 承認済みかつログインID設定済みの管理者を優先して引き継ぐ
+      return admins.find(u => u.status === "approved" && u.loginId)
+        || admins.find(u => u.status === "approved")
+        || admins[0];
+    }
+
+    function updateHeaderAccountBadge() {
+      const badge = document.getElementById("headerAccountAlertBadge");
+      if (!badge) return;
+      const meta = currentUserRecord || {};
+      const needsAttention = !meta.loginId || !meta.hasPw || Boolean(meta.mustChangePw);
+      badge.classList.toggle("hidden", !needsAttention);
+    }
+
+    async function completeAccountLogin(targetUid, userRec, options = {}) {
+      const prevUid = DEVICE_ID;
+      const isSwitchingAccount = Boolean(prevUid && targetUid && prevUid !== targetUid);
+
+      if (isSwitchingAccount) {
+        await clearLocalDeviceData();
+      }
+
+      setActiveUid(targetUid);
+      state.approved = true;
+      state.role = userRec.role || "user";
+
+      if (userRec.appData && typeof userRec.appData === "object") {
+        applyAppDataToState(userRec.appData, userRec.name || "自分（メイン）");
+      } else if (isSwitchingAccount) {
+        applyAppDataToState(null, userRec.name || "自分（メイン）");
+      }
+
+      saveCurrentUserMeta({ ...userRec, uid: targetUid, deviceId: targetUid });
+      persistState(!userRec.appData);
+      stopApprovalPolling();
+      await fetchSharedConfigFromFirebase();
+      revealMainApp();
+
+      if (userRec.mustChangePw && !options.skipForcedPwModal && !hasShownForcedPwChangeModal) {
+        hasShownForcedPwChangeModal = true;
+        setTimeout(() => {
+          openAccountSettingsModal(true);
+        }, 350);
       }
     }
 
@@ -1298,7 +1960,8 @@
       document.getElementById("gateDevIdText").textContent = DEVICE_ID.slice(0, 12);
       const savedPendingName = localStorage.getItem(STORE_KEY + "pending_name");
       if (savedPendingName) {
-        document.getElementById("gateNameInput").value = savedPendingName;
+        const nameEl = document.getElementById("gateNameInput");
+        if (nameEl) nameEl.value = savedPendingName;
       }
 
       // URL parameter ?owner=1 opens the Owner Security Gate automatically
@@ -1310,6 +1973,7 @@
       if (state.approved) {
         revealMainApp();
       } else {
+        switchGateTab("login");
         startApprovalPolling();
       }
       await fetchSharedConfigFromFirebase();
@@ -1321,7 +1985,7 @@
         const cfg = await fbCall("/hirocook_config.json");
         if (cfg && cfg.geminiApiKey) {
           state.geminiKey = cleanApiKey(cfg.geminiApiKey);
-          persistState();
+          persistState(false);
           refreshAiStatusChip();
         }
       } catch (e) {}
@@ -1334,42 +1998,25 @@
           const typedName = (document.getElementById("gateNameInput")?.value || localStorage.getItem(STORE_KEY + "pending_name") || "").trim();
           if (typedName) {
             const matchedApproved = await findApprovedMemberByName(typedName);
-            if (matchedApproved) {
-              await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
-                deviceId: DEVICE_ID,
-                name: matchedApproved.name,
-                note: matchedApproved.note || "ホーム画面PWA連携",
-                status: "approved",
-                role: matchedApproved.role || "user",
-                approvedAt: Date.now()
-              });
-              state.approved = true;
-              state.role = matchedApproved.role || "user";
-              persistState();
-              stopApprovalPolling();
-              await fetchSharedConfigFromFirebase();
-              revealMainApp();
+            // パスワード未設定の既存承認アカウントのみ名前照合で自動引き継ぎ（PW設定済みはID・PWログインを案内）
+            if (matchedApproved && !matchedApproved.pwHash) {
+              await completeAccountLogin(matchedApproved.uid, matchedApproved);
               showToast(`${matchedApproved.name}さんの承認済みアカウントでログインしました！`, "✅");
               return;
             }
           }
 
-          document.getElementById("gateStatusPill").textContent = "未申請";
+          document.getElementById("gateStatusPill").textContent = "未ログイン";
           if (!state.approved) showApprovalGate();
-          if (manual) showToast("まだ承認が見つかりません。申請したお名前を入れて確認してください", "ℹ️");
+          if (manual) showToast("該当する承認済み端末が見つかりません。ID・PWログインまたは新規申請を行ってください", "ℹ️");
           return;
         }
         if (userRec.status === "approved") {
-          state.approved = true;
-          state.role = userRec.role || "user";
-          persistState();
-          stopApprovalPolling();
-          await fetchSharedConfigFromFirebase();
-          revealMainApp();
+          await completeAccountLogin(DEVICE_ID, { ...userRec, uid: DEVICE_ID, deviceId: DEVICE_ID });
           if (manual) showToast("承認が確認されました！", "✅");
         } else if (userRec.status === "suspended") {
           state.approved = false;
-          persistState();
+          persistState(false);
           stopApprovalPolling();
           showApprovalGate();
           document.getElementById("gateStatusPill").textContent = "停止中";
@@ -1377,7 +2024,7 @@
           document.getElementById("gatePendingBox").classList.add("hidden");
         } else {
           state.approved = false;
-          persistState();
+          persistState(false);
           showApprovalGate();
           startApprovalPolling();
           document.getElementById("gateStatusPill").textContent = "承認待ち";
@@ -1400,89 +2047,482 @@
     function revealMainApp() {
       document.getElementById("approvalGateScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
-      // Show owner admin badge in header ONLY if role === 'owner'
+      // Show owner admin badge in header ONLY if role === 'owner' or 'admin'
       const ownerBtn = document.getElementById("headerOwnerBadgeBtn");
-      if (state.role === "owner") {
+      if (isAdminRole(state.role)) {
         ownerBtn.classList.remove("hidden");
       } else {
         ownerBtn.classList.add("hidden");
       }
+      updateHeaderAccountBadge();
       renderAllViews();
     }
 
-    async function submitMemberRequest() {
-      const name = document.getElementById("gateNameInput").value.trim();
-      const note = document.getElementById("gateNoteInput").value.trim();
-      if (!name) {
-        showToast("お名前を入力してください", "⚠️");
+    // タブ①：ログインID（大文字小文字区別なし）＋パスワード（SHA-256照合）で元のuidを復元
+    async function submitIdPwLogin() {
+      hideGateError();
+      const rawId = document.getElementById("gateLoginIdInput").value;
+      const rawPw = document.getElementById("gateLoginPwInput").value;
+      const idCheck = validateLoginIdFormat(rawId);
+      if (!idCheck.ok) {
+        showGateError(idCheck.msg);
         return;
       }
-      localStorage.setItem(STORE_KEY + "pending_name", name);
+      if (!rawPw || rawPw.length < 4) {
+        showGateError("パスワード（4文字以上）を入力してください");
+        return;
+      }
+
+      const btn = document.getElementById("btnIdPwLogin");
+      btn.disabled = true;
+      btn.textContent = "⏳ 照合中...";
+
       try {
-        const alreadyApproved = await findApprovedMemberByName(name);
-        if (alreadyApproved) {
-          await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
-            deviceId: DEVICE_ID,
-            name: alreadyApproved.name,
-            note: note || alreadyApproved.note || "ホーム画面PWA連携",
-            status: "approved",
-            role: alreadyApproved.role || "user",
-            approvedAt: Date.now()
-          });
-          state.approved = true;
-          state.role = alreadyApproved.role || "user";
-          persistState();
-          stopApprovalPolling();
-          await fetchSharedConfigFromFirebase();
-          revealMainApp();
-          showToast(`${alreadyApproved.name}さんは承認済みのため即ログインしました！`, "✅");
+        const allUsersObj = await fetchAllFirebaseUsersMap();
+        if (allUsersObj === null) {
+          showGateError("サーバー通信エラー：ネットワーク接続を確認してください");
+          return;
+        }
+        const usersList = mapUsersObjectToList(allUsersObj);
+        const matched = usersList.find(u => normalizeLoginId(u.loginId || u.loginIdLower) === idCheck.lower);
+        if (!matched) {
+          showGateError("ログインIDまたはパスワードが正しくありません");
+          return;
+        }
+        if (!matched.pwHash) {
+          showGateError("このアカウントはパスワード未設定です。「📝 新規申請・初回登録」またはオーナー管理から設定してください");
           return;
         }
 
-        await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
+        const candidateHash = await hashPassword(rawPw);
+        if (candidateHash !== matched.pwHash) {
+          showGateError("ログインIDまたはパスワードが正しくありません");
+          return;
+        }
+
+        // ステータス判定：承認済みのみ許可、pending/suspendedは案内画面へ
+        if (matched.status === "suspended") {
+          setActiveUid(matched.uid);
+          document.getElementById("gateStatusPill").textContent = "停止中";
+          document.getElementById("gateSuspendedBox").classList.remove("hidden");
+          document.getElementById("gatePendingBox").classList.add("hidden");
+          showGateError("このアカウントは現在利用停止中です。管理者にお問い合わせください。");
+          return;
+        }
+        if (matched.status !== "approved") {
+          setActiveUid(matched.uid);
+          document.getElementById("gateStatusPill").textContent = "承認待ち";
+          document.getElementById("gatePendingBox").classList.remove("hidden");
+          document.getElementById("gateSuspendedBox").classList.add("hidden");
+          startApprovalPolling();
+          showToast("このアカウントは現在オーナーの承認待ちです", "⏳");
+          return;
+        }
+
+        // 承認済み -> 元のuidを復元してログイン（別アカウントならローカルデータをクリアしてから復元）
+        document.getElementById("gateLoginPwInput").value = "";
+        hasShownForcedPwChangeModal = false;
+        await completeAccountLogin(matched.uid, matched);
+        showToast(`${matched.name || matched.loginId} さんとしてログインしました！`, "✅");
+      } catch (e) {
+        showGateError("ログイン処理エラー：" + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔑 ログインする";
+      }
+    }
+
+    // タブ②：新規申請・初回登録（希望ログインID＋パスワード付き／既存PW未設定アカウント自動紐付け）
+    async function submitMemberRequest() {
+      hideGateError();
+      const name = document.getElementById("gateNameInput").value.trim();
+      const note = document.getElementById("gateNoteInput").value.trim();
+      const rawLoginId = document.getElementById("gateSignupLoginId").value;
+      const pw = document.getElementById("gateSignupPw").value;
+      const pwConfirm = document.getElementById("gateSignupPwConfirm").value;
+
+      if (!name) {
+        showGateError("お名前・ニックネームを入力してください");
+        return;
+      }
+      const idCheck = validateLoginIdFormat(rawLoginId);
+      if (!idCheck.ok) {
+        showGateError(idCheck.msg);
+        return;
+      }
+      if (!pw || pw.length < 4) {
+        showGateError("パスワードは4文字以上で入力してください");
+        return;
+      }
+      if (pw !== pwConfirm) {
+        showGateError("確認用パスワードが一致しません");
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitSignup");
+      btn.disabled = true;
+      btn.textContent = "⏳ 登録中...";
+      localStorage.setItem(STORE_KEY + "pending_name", name);
+
+      try {
+        const allUsersObj = await fetchAllFirebaseUsersMap();
+        if (allUsersObj === null) {
+          showGateError("送信エラー：通信状況を確認してください");
+          return;
+        }
+        const usersList = mapUsersObjectToList(allUsersObj);
+        const pwHash = await hashPassword(pw);
+
+        // すでに招待済み・登録済みでパスワード未設定のアカウントと一致するか確認
+        const passwordlessMatch = usersList.find(u =>
+          !u.pwHash && (
+            String(u.name || "").trim() === name ||
+            (u.loginId && normalizeLoginId(u.loginId) === idCheck.lower)
+          )
+        );
+
+        // 希望ログインIDの重複チェック（引き継ぎ対象本人は除く）
+        const duplicateUser = usersList.find(u =>
+          normalizeLoginId(u.loginId || u.loginIdLower) === idCheck.lower &&
+          (!passwordlessMatch || u.uid !== passwordlessMatch.uid)
+        );
+        if (duplicateUser) {
+          showGateError("そのログインIDはすでに使われています。別のログインIDを入力してください");
+          return;
+        }
+
+        if (passwordlessMatch) {
+          const targetUid = passwordlessMatch.uid;
+          const patchPayload = {
+            loginId: idCheck.clean,
+            loginIdLower: idCheck.lower,
+            pwHash,
+            mustChangePw: false,
+            note: note || passwordlessMatch.note || "",
+            updatedAt: Date.now()
+          };
+          await fbCall(`/hirocook_users/${targetUid}.json`, "PATCH", patchPayload);
+          const mergedRec = { ...passwordlessMatch, ...patchPayload, uid: targetUid, deviceId: targetUid };
+
+          if (mergedRec.status === "approved") {
+            await completeAccountLogin(targetUid, mergedRec);
+            showToast(`${mergedRec.name}さんの既存アカウントにID・PWを紐付けてログインしました！`, "✅");
+            return;
+          } else if (mergedRec.status === "suspended") {
+            setActiveUid(targetUid);
+            document.getElementById("gateStatusPill").textContent = "停止中";
+            document.getElementById("gateSuspendedBox").classList.remove("hidden");
+            document.getElementById("gatePendingBox").classList.add("hidden");
+            showGateError("このアカウントは現在利用停止中です。管理者にお問い合わせください。");
+            return;
+          } else {
+            setActiveUid(targetUid);
+            document.getElementById("gateStatusPill").textContent = "承認待ち";
+            document.getElementById("gatePendingBox").classList.remove("hidden");
+            document.getElementById("gateSuspendedBox").classList.add("hidden");
+            startApprovalPolling();
+            showToast("既存申請にID・PWを紐付けました。オーナーの承認をお待ちください", "📨");
+            return;
+          }
+        }
+
+        // 完全新規申請
+        await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PATCH", {
           deviceId: DEVICE_ID,
+          uid: DEVICE_ID,
           name,
           note,
+          loginId: idCheck.clean,
+          loginIdLower: idCheck.lower,
+          pwHash,
+          mustChangePw: false,
           status: "pending",
           role: "user",
           requestedAt: Date.now()
         });
         document.getElementById("gateStatusPill").textContent = "承認待ち";
         document.getElementById("gatePendingBox").classList.remove("hidden");
+        document.getElementById("gateSuspendedBox").classList.add("hidden");
         startApprovalPolling();
-        showToast("利用申請を送信しました！", "📨");
+        showToast("ログインID・パスワード付きで利用申請を送信しました！", "📨");
       } catch (e) {
-        showToast("送信エラー：通信状況を確認してください", "❌");
+        showGateError("送信エラー：通信状況を確認してください");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "利用申請・登録する";
       }
     }
 
-    function openOwnerAdminModal() {
+    /* =========================================================================
+     * 4B. ALL-MEMBER ACCOUNT SETTINGS MODAL (ID/PW EDIT, URL COPY, LOGOUT)
+     * ========================================================================= */
+    async function openAccountSettingsModal(forceBanner = false) {
+      const mEl = document.getElementById("accountSettingsModal");
+      mEl.style.paddingTop = "max(2.75rem, calc(env(safe-area-inset-top) + 1.25rem))";
+      document.getElementById("accStatusMsg").classList.add("hidden");
+      document.getElementById("accNewPwInput").value = "";
+      document.getElementById("accConfirmPwInput").value = "";
+      document.getElementById("accAppUrlPreview").textContent = getCleanAppUrl();
+      mEl.classList.remove("hidden");
+
+      try {
+        const latest = await fbCall(`/hirocook_users/${DEVICE_ID}.json`);
+        if (latest && typeof latest === "object") {
+          saveCurrentUserMeta({ ...latest, uid: DEVICE_ID, deviceId: DEVICE_ID });
+        }
+      } catch (e) {}
+
+      const meta = currentUserRecord || { uid: DEVICE_ID, name: getCurrentMember()?.name || "", note: "", loginId: "", hasPw: false, mustChangePw: false, role: state.role };
+      document.getElementById("accUidText").textContent = DEVICE_ID;
+      document.getElementById("accDisplayNameInput").value = meta.name || "";
+      document.getElementById("accNoteInput").value = meta.note || "";
+      document.getElementById("accLoginIdInput").value = meta.loginId || "";
+
+      const roleBadge = document.getElementById("accRoleBadge");
+      if (isAdminRole(meta.role || state.role)) {
+        roleBadge.textContent = "👑 オーナー・管理者";
+        roleBadge.className = "px-2 py-0.5 rounded bg-gold-500/25 text-gold-300 text-[10px] font-black";
+      } else {
+        roleBadge.textContent = "👤 承認メンバー";
+        roleBadge.className = "px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-black";
+      }
+
+      const pwBadge = document.getElementById("accPwStateBadge");
+      if (meta.hasPw && !meta.mustChangePw) {
+        pwBadge.textContent = "🟢 PW済";
+        pwBadge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black";
+      } else if (meta.hasPw && meta.mustChangePw) {
+        pwBadge.textContent = "🟠 仮PW中";
+        pwBadge.className = "px-2 py-0.5 rounded bg-amber-500/25 text-amber-200 text-[10px] font-black";
+      } else {
+        pwBadge.textContent = "⚪ PW未設定";
+        pwBadge.className = "px-2 py-0.5 rounded bg-slate-700 text-slate-200 text-[10px] font-bold";
+      }
+
+      const alertBanner = document.getElementById("accAlertBanner");
+      if (meta.mustChangePw || forceBanner) {
+        alertBanner.className = "p-3 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-200 text-xs leading-relaxed font-bold";
+        alertBanner.innerHTML = "🔑 仮パスワードでログインしています。<br>安全のため、下の「新しいパスワード」からご自身のパスワードへ変更して保存してください。";
+        alertBanner.classList.remove("hidden");
+      } else if (!meta.loginId || !meta.hasPw) {
+        alertBanner.className = "p-3 rounded-2xl bg-sky-500/15 border border-sky-400/50 text-sky-200 text-xs leading-relaxed font-bold";
+        alertBanner.innerHTML = "💡 ログインID・パスワードが未設定です。<br>今すぐ登録しておくと、PCや機種変更後の別端末でも同じデータ・権限をそのまま引き継げます。";
+        alertBanner.classList.remove("hidden");
+      } else {
+        alertBanner.classList.add("hidden");
+      }
+    }
+
+    async function saveAccountSettings() {
+      const msgEl = document.getElementById("accStatusMsg");
+      const showAccMsg = (text, isErr) => {
+        msgEl.textContent = text;
+        msgEl.className = isErr
+          ? "p-2.5 rounded-xl text-[11px] leading-relaxed font-bold bg-rose-500/20 border border-rose-400/50 text-rose-200"
+          : "p-2.5 rounded-xl text-[11px] leading-relaxed font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200";
+        msgEl.classList.remove("hidden");
+      };
+
+      const displayName = document.getElementById("accDisplayNameInput").value.trim();
+      const note = document.getElementById("accNoteInput").value.trim();
+      const rawLoginId = document.getElementById("accLoginIdInput").value;
+      const newPw = document.getElementById("accNewPwInput").value;
+      const confirmPw = document.getElementById("accConfirmPwInput").value;
+
+      if (!displayName) {
+        showAccMsg("⚠️ 表示名を入力してください", true);
+        return;
+      }
+      const idCheck = validateLoginIdFormat(rawLoginId);
+      if (!idCheck.ok) {
+        showAccMsg("⚠️ " + idCheck.msg, true);
+        return;
+      }
+
+      const meta = currentUserRecord || {};
+      const mustSetPw = !meta.hasPw || Boolean(meta.mustChangePw);
+      if (mustSetPw && !newPw) {
+        showAccMsg("⚠️ パスワードが未設定または仮パスワード中です。新しいパスワード（4文字以上）を入力してください", true);
+        return;
+      }
+      if (newPw) {
+        if (newPw.length < 4) {
+          showAccMsg("⚠️ パスワードは4文字以上で入力してください", true);
+          return;
+        }
+        if (newPw !== confirmPw) {
+          showAccMsg("⚠️ 確認用パスワードが一致しません", true);
+          return;
+        }
+      }
+
+      const btn = document.getElementById("btnSaveAccountSettings");
+      btn.disabled = true;
+      btn.textContent = "⏳ 保存中...";
+
+      try {
+        const allUsersObj = await fetchAllFirebaseUsersMap();
+        if (allUsersObj === null) {
+          showAccMsg("❌ 通信エラー：保存できませんでした", true);
+          return;
+        }
+        const usersList = mapUsersObjectToList(allUsersObj);
+        const dup = usersList.find(u => u.uid !== DEVICE_ID && normalizeLoginId(u.loginId || u.loginIdLower) === idCheck.lower);
+        if (dup) {
+          showAccMsg("⚠️ そのログインIDは他のメンバーが使用中です。別のIDを入力してください", true);
+          return;
+        }
+
+        const patchPayload = {
+          deviceId: DEVICE_ID,
+          uid: DEVICE_ID,
+          name: displayName,
+          note,
+          loginId: idCheck.clean,
+          loginIdLower: idCheck.lower,
+          updatedAt: Date.now()
+        };
+        if (newPw) {
+          patchPayload.pwHash = await hashPassword(newPw);
+          patchPayload.mustChangePw = false;
+        }
+
+        await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PATCH", patchPayload);
+
+        saveCurrentUserMeta({
+          ...meta,
+          ...patchPayload,
+          hasPw: Boolean(patchPayload.pwHash || meta.hasPw),
+          mustChangePw: newPw ? false : Boolean(meta.mustChangePw)
+        });
+
+        document.getElementById("accNewPwInput").value = "";
+        document.getElementById("accConfirmPwInput").value = "";
+        document.getElementById("accAlertBanner").classList.add("hidden");
+        const pwBadge = document.getElementById("accPwStateBadge");
+        pwBadge.textContent = "🟢 PW済";
+        pwBadge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black";
+
+        showAccMsg("✅ アカウント情報を保存しました！PC・別端末でも同じID・PWでログインできます。", false);
+        showToast("アカウント設定を保存しました！", "✅");
+      } catch (e) {
+        showAccMsg("❌ 保存エラー：" + e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 アカウント情報を保存する";
+      }
+    }
+
+    async function copyAppUrlWithGuide() {
+      const url = getCleanAppUrl();
+      const loginIdText = currentUserRecord?.loginId ? `\nログインID：${currentUserRecord.loginId}` : "";
+      const text = `【HIROcook GOD Edition】PC・別端末アクセス用URL\n${url}${loginIdText}\n\n※PCブラウザや別端末で上記URLを開き、「🔑 ID・PWログイン」からログインしてください。`;
+      const ok = await copyTextToClipboard(text);
+      if (ok) {
+        showToast("アプリURL（PC案内付き）をコピーしました！", "📋");
+      } else {
+        showToast("コピーに失敗しました。表示中のURLを手動コピーしてください", "⚠️");
+      }
+    }
+
+    async function confirmLogoutAndClearDevice() {
+      const ok = window.confirm("ログアウトして端末内のローカル保存データ（localStorage / IndexedDB）をクリアしますか？\n※クラウド保存済みのアカウント・データは消えません。");
+      if (!ok) return;
+
+      stopApprovalPolling();
+      clearTimeout(cloudSyncTimer);
+      await clearLocalDeviceData();
+
+      // 状態を完全に初期化して新しい未ログイン端末としてログイン画面へ戻す
+      currentUserRecord = null;
+      hasShownForcedPwChangeModal = false;
+      const freshUid = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      setActiveUid(freshUid);
+      state.approved = false;
+      state.role = "user";
+      state.geminiKey = "";
+      applyAppDataToState(null, "自分（メイン）");
+      persistState(false);
+
+      closeModalById("accountSettingsModal");
+      closeModalById("ownerAdminModal");
+      document.getElementById("gateLoginIdInput").value = "";
+      document.getElementById("gateLoginPwInput").value = "";
+      document.getElementById("gatePendingBox").classList.add("hidden");
+      document.getElementById("gateSuspendedBox").classList.add("hidden");
+      document.getElementById("gateStatusPill").textContent = "ログアウト済";
+      switchGateTab("login");
+      showApprovalGate();
+      showToast("ログアウトし、端末内データをクリアしました", "🚪");
+    }
+
+    /* =========================================================================
+     * 4C. OWNER ADMIN PANEL & 1-TAP TEMP PASSWORD ISSUER
+     * ========================================================================= */
+    async function openOwnerAdminModal() {
       document.getElementById("ownerApiKeyField").value = state.geminiKey || "";
       const mEl = document.getElementById("ownerAdminModal");
       mEl.style.paddingTop = "max(2.75rem, calc(env(safe-area-inset-top) + 1.25rem))";
       mEl.classList.remove("hidden");
-      loadFirebaseUsersList();
+      await loadFirebaseUsersList();
+      const existingAdmin = findExistingAdminRecord(mapUsersObjectToList(ownerUsersCache));
+      const hintEl = document.getElementById("ownerInheritHint");
+      if (hintEl) {
+        if (existingAdmin) {
+          hintEl.textContent = `既存の管理者アカウント（${existingAdmin.name || "オーナー"} / ID: ${existingAdmin.loginId || "未設定"} / uid: ${existingAdmin.uid.slice(0, 10)}）を検出しました。起動時に同じuidを引き継ぎます。`;
+        } else {
+          hintEl.textContent = "Firebase上に既存の管理者アカウントがある場合は、同じユーザーID（uid）とデータを自動引き継ぎして起動します。";
+        }
+      }
     }
 
     async function approveThisDeviceAsOwner() {
-      state.approved = true;
-      state.role = "owner";
-      persistState();
+      let targetUid = DEVICE_ID;
+      let existingOwner = null;
       try {
-        await fbCall(`/hirocook_users/${DEVICE_ID}.json`, "PUT", {
-          deviceId: DEVICE_ID,
-          name: "オーナー端末",
-          note: "Owner Admin",
-          status: "approved",
-          role: "owner",
-          approvedAt: Date.now()
-        });
+        const allUsersObj = await fetchAllFirebaseUsersMap();
+        if (allUsersObj) {
+          existingOwner = findExistingAdminRecord(mapUsersObjectToList(allUsersObj));
+          if (existingOwner) {
+            targetUid = existingOwner.uid;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        if (existingOwner) {
+          await fbCall(`/hirocook_users/${targetUid}.json`, "PATCH", {
+            status: "approved",
+            role: existingOwner.role || "owner",
+            updatedAt: Date.now()
+          });
+        } else {
+          await fbCall(`/hirocook_users/${targetUid}.json`, "PATCH", {
+            deviceId: targetUid,
+            uid: targetUid,
+            name: "オーナー端末",
+            note: "Owner Admin",
+            status: "approved",
+            role: "owner",
+            approvedAt: Date.now()
+          });
+        }
       } catch (e) {
         // Offline / Firebase rules bypass so owner is never locked out
       }
+
+      const finalRec = existingOwner
+        ? { ...existingOwner, status: "approved", role: existingOwner.role || "owner", uid: targetUid, deviceId: targetUid }
+        : { deviceId: targetUid, uid: targetUid, name: "オーナー端末", note: "Owner Admin", status: "approved", role: "owner" };
+
       closeModalById("ownerAdminModal");
-      revealMainApp();
-      showToast("オーナー端末として承認＆起動しました！", "👑");
+      await completeAccountLogin(targetUid, finalRec, { skipForcedPwModal: false });
+      showToast(
+        existingOwner
+          ? `既存オーナー（${finalRec.name || "オーナー"}）を引き継いで起動しました！`
+          : "オーナー端末として承認＆起動しました！",
+        "👑"
+      );
     }
 
     function toggleApiKeyMask() {
@@ -1510,7 +2550,7 @@
       try {
         await callGeminiWithFallback("Reply OK", null, "image/jpeg", key);
         state.geminiKey = key;
-        persistState();
+        persistState(false);
         refreshAiStatusChip();
 
         try {
@@ -1525,7 +2565,7 @@
         showToast("APIキーをテスト＆共有保存しました！", "✅");
       } catch (err) {
         state.geminiKey = key;
-        persistState();
+        persistState(false);
         statusBox.className = "p-2.5 rounded-xl text-[11px] bg-rose-500/20 border border-rose-400/50 text-rose-200";
         statusBox.innerHTML = `❌ <strong>接続エラー:</strong> ${err.message}`;
       } finally {
@@ -1538,7 +2578,7 @@
       const key = cleanApiKey(document.getElementById("ownerApiKeyField").value);
       document.getElementById("ownerApiKeyField").value = key;
       state.geminiKey = key;
-      persistState();
+      persistState(false);
       refreshAiStatusChip();
       try {
         await fbCall("/hirocook_config.json", "PUT", {
@@ -1553,6 +2593,7 @@
 
     let ownerUsersCache = {};
     let ownerUserStatusFilter = "pending";
+    let resetPwTargetUid = null;
 
     function filterOwnerUsers(st) {
       ownerUserStatusFilter = st;
@@ -1572,9 +2613,7 @@
     }
 
     function renderOwnerUsersList() {
-      const allList = Object.entries(ownerUsersCache)
-        .filter(([, u]) => u && typeof u === "object")
-        .map(([key, u]) => ({ ...u, deviceId: u.deviceId || key }));
+      const allList = mapUsersObjectToList(ownerUsersCache);
       const pendingCount = allList.filter(u => (u.status || "pending") === "pending").length;
       const approvedCount = allList.filter(u => u.status === "approved").length;
       const suspendedCount = allList.filter(u => u.status === "suspended").length;
@@ -1594,27 +2633,168 @@
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">該当するメンバーはいません</p>`;
         return;
       }
-      container.innerHTML = filtered.map(u => `
-        <div class="p-2.5 rounded-xl bg-navy-950 border border-slate-800 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-white truncate">${u.name || "名称未設定"} <span class="text-[10px] text-gold-300">[${u.status}]</span></p>
-            <p class="text-[10px] text-slate-400 truncate">${u.note || ""} (${(u.deviceId || "").slice(0, 10)})</p>
+      container.innerHTML = filtered.map(u => {
+        const safeUid = escapeJsAttr(u.uid);
+        const safeName = escapeHtml(u.name || "名称未設定");
+        const safeNote = escapeHtml(u.note || "");
+        const loginIdText = u.loginId ? escapeHtml(u.loginId) : "未設定";
+        const pwBadge = u.pwHash
+          ? (u.mustChangePw
+            ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 text-[9px] font-black">仮PW中</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black">PW済</span>`)
+          : `<span class="px-1.5 py-0.5 rounded bg-slate-700/80 text-slate-300 text-[9px] font-bold">PW未設定</span>`;
+        const roleTag = isAdminRole(u.role)
+          ? `<span class="px-1.5 py-0.5 rounded bg-gold-500/25 text-gold-300 text-[9px] font-black">👑管理者</span>`
+          : "";
+
+        return `
+          <div class="p-3 rounded-2xl bg-navy-950 border border-slate-800 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1">
+                  <p class="text-xs font-black text-white truncate">${safeName}</p>
+                  ${roleTag}
+                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-navy-900 border border-slate-700 text-gold-300 font-bold">${escapeHtml(u.status || "pending")}</span>
+                  ${pwBadge}
+                </div>
+                <p class="text-[10px] text-sky-300 font-mono truncate">ID: <strong>${loginIdText}</strong> <span class="text-slate-500">(${escapeHtml((u.uid || "").slice(0, 10))})</span></p>
+                ${safeNote ? `<p class="text-[10px] text-slate-400 truncate">${safeNote}</p>` : ""}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="openOwnerResetPwModal('${safeUid}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[10px] font-black active:scale-95">🔑 PW再設定</button>
+              <button type="button" onclick="updateMemberApprovalStatus('${safeUid}', 'approved')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">承認</button>
+              <button type="button" onclick="updateMemberApprovalStatus('${safeUid}', 'suspended')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-bold">停止</button>
+              <button type="button" onclick="removeMemberRecord('${safeUid}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-[10px] font-bold">削除</button>
+            </div>
           </div>
-          <div class="flex gap-1 shrink-0">
-            <button onclick="updateMemberApprovalStatus('${u.deviceId}', 'approved')" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">承認</button>
-            <button onclick="updateMemberApprovalStatus('${u.deviceId}', 'suspended')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">停止</button>
-            <button onclick="removeMemberRecord('${u.deviceId}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">削除</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+    }
+
+    function openOwnerResetPwModal(uid) {
+      const u = ownerUsersCache[uid];
+      if (!u) {
+        showToast("対象メンバーが見つかりません", "⚠️");
+        return;
+      }
+      resetPwTargetUid = uid;
+      document.getElementById("resetPwTargetName").textContent = u.name || "名称未設定";
+      document.getElementById("resetPwTargetUid").textContent = uid;
+      const pwStateLabel = u.pwHash ? (u.mustChangePw ? "仮PW中" : "PW済") : "PW未設定";
+      document.getElementById("resetPwCurrentStatus").textContent = `現在ID: ${u.loginId || "未設定"} ／ PW状態: ${pwStateLabel}`;
+      document.getElementById("resetPwLoginIdInput").value = u.loginId || "";
+      document.getElementById("resetPwTempInput").value = generateRandomTempPassword(6);
+      document.getElementById("resetPwErrorBox").classList.add("hidden");
+      document.getElementById("resetPwResultBox").classList.add("hidden");
+
+      const mEl = document.getElementById("ownerResetPwModal");
+      mEl.style.paddingTop = "max(2.75rem, calc(env(safe-area-inset-top) + 1.25rem))";
+      mEl.classList.remove("hidden");
+    }
+
+    function regenerateTempPassword() {
+      document.getElementById("resetPwTempInput").value = generateRandomTempPassword(6);
+    }
+
+    async function confirmOwnerResetPassword() {
+      if (!resetPwTargetUid) return;
+      const errBox = document.getElementById("resetPwErrorBox");
+      errBox.classList.add("hidden");
+
+      const rawLoginId = document.getElementById("resetPwLoginIdInput").value;
+      const tempPw = document.getElementById("resetPwTempInput").value.trim();
+
+      const idCheck = validateLoginIdFormat(rawLoginId);
+      if (!idCheck.ok) {
+        errBox.textContent = "⚠️ " + idCheck.msg;
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (!tempPw || tempPw.length < 4) {
+        errBox.textContent = "⚠️ 仮パスワードは4文字以上で入力してください";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const btn = document.getElementById("btnConfirmResetPw");
+      btn.disabled = true;
+      btn.textContent = "⏳ 発行中...";
+
+      try {
+        const allUsersObj = await fetchAllFirebaseUsersMap();
+        if (allUsersObj === null) {
+          errBox.textContent = "❌ 通信エラー：保存できませんでした";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        ownerUsersCache = allUsersObj;
+        const usersList = mapUsersObjectToList(allUsersObj);
+        const dup = usersList.find(u => u.uid !== resetPwTargetUid && normalizeLoginId(u.loginId || u.loginIdLower) === idCheck.lower);
+        if (dup) {
+          errBox.textContent = `⚠️ ログインID「${idCheck.clean}」は既に「${dup.name || "別メンバー"}」が使用しています`;
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const pwHash = await hashPassword(tempPw);
+        // PATCHで loginId / pwHash / mustChangePw のみを上書き（既存データ・権限・appDataは一切消さない）
+        await fbCall(`/hirocook_users/${resetPwTargetUid}.json`, "PATCH", {
+          loginId: idCheck.clean,
+          loginIdLower: idCheck.lower,
+          pwHash,
+          mustChangePw: true,
+          updatedAt: Date.now()
+        });
+
+        await loadFirebaseUsersList();
+        const targetUser = ownerUsersCache[resetPwTargetUid] || { name: "メンバー" };
+        if (resetPwTargetUid === DEVICE_ID) {
+          saveCurrentUserMeta({ ...targetUser, uid: DEVICE_ID, deviceId: DEVICE_ID });
+        }
+
+        const appUrl = getCleanAppUrl();
+        const lineText = [
+          "【HIROcook GOD Edition ログイン案内】",
+          `${targetUser.name || "メンバー"}さん、ログインIDと仮パスワードを発行しました！`,
+          "",
+          `▼ アプリURL（スマホ・PC共通）`,
+          appUrl,
+          "",
+          `🔑 ログインID：${idCheck.clean}`,
+          `🔐 仮パスワード：${tempPw}`,
+          "",
+          "※「🔑 ID・PWログイン」タブからログインしてください。",
+          "※ログイン後、自動で「👤 アカウント設定」が開きますので、ご自身のパスワードへ変更して保存してください。"
+        ].join("\n");
+
+        document.getElementById("resetPwLinePreview").value = lineText;
+        document.getElementById("resetPwResultBox").classList.remove("hidden");
+        showToast("仮パスワードを発行しました！LINE用テキストをコピーできます", "🔑");
+      } catch (e) {
+        errBox.textContent = "❌ 保存エラー：" + e.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ 仮パスワードを確定・上書き保存";
+      }
+    }
+
+    async function copyResetPwLineText() {
+      const text = document.getElementById("resetPwLinePreview").value;
+      const ok = await copyTextToClipboard(text);
+      if (ok) {
+        showToast("LINE送信用テキストをコピーしました！", "📋");
+      } else {
+        showToast("コピーに失敗しました。枠内を選択してコピーしてください", "⚠️");
+      }
     }
 
     async function updateMemberApprovalStatus(devId, status) {
       try {
-        const existing = ownerUsersCache[devId] || { deviceId: devId, name: "メンバー", role: "user" };
-        await fbCall(`/hirocook_users/${devId}.json`, "PUT", {
-          ...existing,
+        await fbCall(`/hirocook_users/${devId}.json`, "PATCH", {
           deviceId: devId,
+          uid: devId,
           status,
           updatedAt: Date.now()
         });
@@ -4484,6 +5664,9 @@ JSON配列形式（4件）:
     };
 
     window.addEventListener("load", () => {
+      if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
       initializeAppAuth();
     });
   </script>
